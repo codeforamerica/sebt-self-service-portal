@@ -27,6 +27,7 @@ public class GetHouseholdDataQueryHandler(
     ICardReplacementRequestRepository cardReplacementRepo,
     IIdentifierHasher identifierHasher,
     CoLoadedCohortFilterSettings coLoadedCohortFilter,
+    CoLoadedHouseholdLookupSettings coLoadedHouseholdLookup,
     IFeatureManager featureManager,
     ILogger<GetHouseholdDataQueryHandler> logger)
     : IQueryHandler<GetHouseholdDataQuery, HouseholdData>
@@ -62,7 +63,8 @@ public class GetHouseholdDataQueryHandler(
             includeCardService,
             cancellationToken);
 
-        if (householdData == null
+        if (coLoadedHouseholdLookup.FallbackToBenefitIdAndDob
+            && householdData == null
             && identifier.Type == PreferredHouseholdIdType.Email)
         {
             if (portalUserId != null)
@@ -73,7 +75,7 @@ public class GetHouseholdDataQueryHandler(
                     && user.DateOfBirth is { } verifiedDob
                     && !string.IsNullOrWhiteSpace(benefitIc))
                 {
-                    // DC's data team correlates warehouse calls against Socure records;
+                    // Passed through so the state backend can correlate lookups against Socure records if needed;
                     // absent (null) when the user never reached a Socure session.
                     var socureReferenceId = await docVerificationChallengeRepository
                         .GetLatestSocureReferenceIdByUserIdAsync(portalUserId.Value, cancellationToken);
@@ -101,6 +103,12 @@ public class GetHouseholdDataQueryHandler(
         {
             logger.LogWarning("Household data not found for authenticated user");
             return Result<HouseholdData>.PreconditionFailed(PreconditionFailedReason.NotFound, "Household data not found.");
+        }
+
+        var householdHash = identifierHasher.Hash(identifier.Value);
+        if (portalUserId != null && !string.IsNullOrEmpty(householdHash))
+        {
+            await TryRecordHouseholdIdentifierAsync(portalUserId.Value, identifier.Type, householdHash, cancellationToken);
         }
 
         // SECURITY: Never return household case data when the user has not met
@@ -157,7 +165,6 @@ public class GetHouseholdDataQueryHandler(
 
         // Hydrate CardRequestedAt from portal DB — the authoritative source for
         // replacement request timestamps. The frontend uses this to enforce cooldown UI.
-        var householdHash = identifierHasher.Hash(identifier.Value);
         if (householdHash != null)
         {
             foreach (var summerEbtCase in householdData.SummerEbtCases)
@@ -191,4 +198,20 @@ public class GetHouseholdDataQueryHandler(
         return Result<HouseholdData>.Success(householdData);
     }
 
+    // Note: Since this is for tracking, we won't block login if there's a write failure
+    private async Task TryRecordHouseholdIdentifierAsync(
+        Guid userId,
+        PreferredHouseholdIdType identifierType,
+        string identifierHash,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await userRepository.RecordHouseholdIdentifierAsync(userId, identifierType, identifierHash, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Failed to record household identifier for user {UserId}", userId);
+        }
+    }
 }
