@@ -50,7 +50,7 @@ public class DatabaseSeederExpiredScenarioTests : IAsyncLifetime
         using var context = SqlServerTestFixture.CreateContext(_connectionString);
         await CleanupDatabaseAsync(context);
 
-        var settings = new SeedingSettings { EmailPattern = "{0}@example.com", State = "dc" };
+        var settings = new SeedingSettings { EmailPattern = "{0}@example.com" };
         var dataSeeder = new DataSeeder(
             context,
             TestHasher,

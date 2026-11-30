@@ -30,10 +30,10 @@ public class MockHouseholdRepositoryTests
         _repository = new MockHouseholdRepository(logger, timeProvider: _timeProvider);
     }
 
-    private static MockHouseholdRepository CreateRepository(string emailPattern, string? state = null)
+    private static MockHouseholdRepository CreateRepository(string emailPattern, params string[] scenarioSets)
     {
         var logger = NullLogger<MockHouseholdRepository>.Instance;
-        var settings = Options.Create(new SeedingSettings { EmailPattern = emailPattern, State = state });
+        var settings = Options.Create(new SeedingSettings { EmailPattern = emailPattern, ScenarioSets = scenarioSets });
         return new MockHouseholdRepository(logger, settings, new FakeTimeProvider(FixedSeedTime));
     }
 
@@ -187,7 +187,7 @@ public class MockHouseholdRepositoryTests
     [Fact]
     public async Task GetHouseholdByEmailAsync_WhenDcCoLoadedPendingIdProofing_UsesDistinctPhoneAndCoLoadedCases()
     {
-        var repo = CreateRepository("{0}@example.com", state: "dc");
+        var repo = CreateRepository("{0}@example.com");
         const string email = "co-loaded-pending-id-proofing@example.com";
 
         var result = await repo.GetHouseholdByEmailAsync(email, FullPiiVisibility, UserIalLevel.None);
@@ -196,14 +196,14 @@ public class MockHouseholdRepositoryTests
         Assert.Equal(email, result!.Email);
         Assert.Equal("8185558438", result.Phone);
         Assert.NotNull(result.SummerEbtCases);
-        var snapCase = Assert.Single(result.SummerEbtCases, c => c.EbtCaseNumber == "SNAP-CO-001");
+        var snapCase = Assert.Single(result.SummerEbtCases, c => c.EbtCaseNumber == "SNAP-LINKED-001");
         Assert.True(snapCase.IsCoLoaded);
     }
 
     [Fact]
     public async Task GetHouseholdByIdentifierAsync_WhenPhone8185558438_AndDc_ReturnsCoLoadedPendingHousehold()
     {
-        var repo = CreateRepository("{0}@example.com", state: "dc");
+        var repo = CreateRepository("{0}@example.com");
         var identifier = HouseholdIdentifier.Phone("8185558438");
 
         var result = await repo.GetHouseholdByIdentifierAsync(identifier, FullPiiVisibility, UserIalLevel.None);
@@ -215,7 +215,7 @@ public class MockHouseholdRepositoryTests
     [Fact]
     public async Task GetHouseholdByEmailAsync_WhenDcCoLoadedNoApplication_HasCoLoadedCasesAndZeroApplications()
     {
-        var repo = CreateRepository("{0}@example.com", state: "dc");
+        var repo = CreateRepository("{0}@example.com");
         const string email = "co-loaded-no-application@example.com";
 
         var result = await repo.GetHouseholdByEmailAsync(email, FullPiiVisibility, UserIalLevel.IAL1plus);
@@ -336,10 +336,9 @@ public class MockHouseholdRepositoryTests
     [Fact]
     public async Task GetHouseholdByEmailAsync_ReturnsAllSeededScenarios()
     {
-        // Derive emails from the default catalog (no state set, so DC-only scenarios are excluded)
         var defaultSettings = new SeedingSettings();
         var expectedScenarios = SeedScenarios.AllScenarios
-            .Where(s => !SeedScenarios.DcOnlyScenarios.Contains(s));
+            .Where(defaultSettings.IncludesScenario);
 
         foreach (var scenario in expectedScenarios)
         {
@@ -348,6 +347,28 @@ public class MockHouseholdRepositoryTests
             Assert.NotNull(result);
             Assert.Equal(email, result.Email);
         }
+    }
+
+    [Fact]
+    public async Task GetHouseholdByEmailAsync_WhenScenarioSetOmitted_ReturnsNull()
+    {
+        var settings = new SeedingSettings
+        {
+            EmailPattern = "{0}@example.com",
+            ScenarioSets = [SeedScenarioSets.Core],
+        };
+        var repo = CreateRepository(settings.EmailPattern, SeedScenarioSets.Core);
+
+        var frozen = await repo.GetHouseholdByEmailAsync(
+            settings.BuildEmail(SeedScenarios.CardFrozen.Name), FullPiiVisibility, UserIalLevel.IAL1plus);
+        var summer = await repo.GetHouseholdByEmailAsync(
+            settings.BuildEmail(SeedScenarios.SummerActive.Name), FullPiiVisibility, UserIalLevel.IAL1plus);
+        var loaded = await repo.GetHouseholdByEmailAsync(
+            settings.BuildEmail(SeedScenarios.CoLoaded.Name), FullPiiVisibility, UserIalLevel.IAL1plus);
+
+        Assert.Null(frozen);
+        Assert.Null(summer);
+        Assert.NotNull(loaded);
     }
 
     [Fact]
@@ -764,8 +785,8 @@ public class MockHouseholdRepositoryTests
     public async Task GetHouseholdByEmailAsync_WithDcEmailPattern_ReturnsAllSeededScenarios()
     {
         const string pattern = "sebt.dc+{0}@codeforamerica.org";
-        var repo = CreateRepository(pattern, state: "dc");
-        var settings = new SeedingSettings { EmailPattern = pattern, State = "dc" };
+        var repo = CreateRepository(pattern);
+        var settings = new SeedingSettings { EmailPattern = pattern, ScenarioSets = [] };
 
         foreach (var scenario in SeedScenarios.AllScenarios)
         {
@@ -945,7 +966,7 @@ public class MockHouseholdRepositoryTests
     {
         // Arrange
         const string pattern = "sebt.dc+{0}@codeforamerica.org";
-        var repo = CreateRepository(pattern, state: "dc");
+        var repo = CreateRepository(pattern);
         var email = string.Format(pattern, scenarioName);
 
         // Act
