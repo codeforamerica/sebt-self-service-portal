@@ -545,12 +545,12 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
     /// <summary>
     /// Clears seeded test data from the database.
     /// Deletes users matching the configured email pattern to avoid deleting production data.
+    /// Covers every persona, not only the configured sets, so narrowing the sets removes stale users.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     public async Task ClearSeededDataAsync(CancellationToken cancellationToken = default)
     {
         var seededEmails = SeedScenarios.UserScenarios
-            .Where(_settings.IncludesScenario)
             .Select(scenario => EmailNormalizer.Normalize(_settings.BuildEmail(scenario.Name)))
             .ToList();
 

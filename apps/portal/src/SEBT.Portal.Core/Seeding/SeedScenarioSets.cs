@@ -41,28 +41,39 @@ public static class SeedScenarioSets
     /// <param name="configured">Values from <c>Seeding:ScenarioSets</c>.</param>
     public static IReadOnlySet<string> Resolve(IEnumerable<string>? configured)
     {
-        var names = configured?
-            .Select(set => set.Trim())
-            .Where(set => set.Length > 0)
-            .ToArray() ?? [];
+        var names = Normalize(configured);
 
         if (names.Length == 0)
         {
             return new HashSet<string>(All, StringComparer.OrdinalIgnoreCase);
         }
 
-        var unknown = names
-            .Where(set => !All.Any(known => string.Equals(known, set, StringComparison.OrdinalIgnoreCase)))
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .ToArray();
-        if (unknown.Length > 0)
+        var unknown = FindUnknown(names);
+        if (unknown.Count > 0)
         {
-            throw new InvalidOperationException(
-                $"Unknown seeding scenario set(s): {string.Join(", ", unknown)}. Known sets: {string.Join(", ", All)}.");
+            throw new InvalidOperationException(DescribeUnknown(unknown));
         }
 
         return new HashSet<string>(names, StringComparer.OrdinalIgnoreCase);
     }
+
+    /// <summary>Configured set names that are not in <see cref="All"/>, trimmed and without duplicates.</summary>
+    /// <param name="configured">Values from <c>Seeding:ScenarioSets</c>.</param>
+    public static IReadOnlyList<string> FindUnknown(IEnumerable<string>? configured) =>
+        Normalize(configured)
+            .Where(set => !All.Any(known => string.Equals(known, set, StringComparison.OrdinalIgnoreCase)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+    /// <summary>An error message naming <paramref name="unknown"/> and listing the known sets.</summary>
+    public static string DescribeUnknown(IEnumerable<string> unknown) =>
+        $"Unknown seeding scenario set(s): {string.Join(", ", unknown)}. Known sets: {string.Join(", ", All)}.";
+
+    private static string[] Normalize(IEnumerable<string>? configured) =>
+        configured?
+            .Select(set => set.Trim())
+            .Where(set => set.Length > 0)
+            .ToArray() ?? [];
 
     /// <summary>Whether <paramref name="scenario"/> belongs to a resolved set.</summary>
     public static bool Includes(IReadOnlySet<string> sets, SeedScenario scenario) =>

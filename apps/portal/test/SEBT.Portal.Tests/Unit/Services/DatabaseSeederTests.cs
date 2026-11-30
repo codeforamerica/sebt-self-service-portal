@@ -583,6 +583,29 @@ public class DatabaseSeederTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ClearSeededDataAsync_WhenScenarioSetsNarrowed_DeletesPersonasFromOmittedSets()
+    {
+        using var context = CreateContext();
+        await CleanupDatabaseAsync(context);
+        var settings = new SeedingSettings
+        {
+            EmailPattern = "{0}@example.com",
+            ScenarioSets = [SeedScenarioSets.Core],
+        };
+        var seeder = CreateSeeder(context, settings);
+
+        context.Users.AddRange(
+            UserEntityFactory.CreateUserEntity(e => e.Email = "co-loaded@example.com"),
+            UserEntityFactory.CreateUserEntity(e => e.Email = "summer-active@example.com"),
+            UserEntityFactory.CreateUserEntity(e => e.Email = "co-frozen@example.com"));
+        await context.SaveChangesAsync();
+
+        await seeder.ClearSeededDataAsync();
+
+        Assert.Empty(await context.Users.ToListAsync());
+    }
+
+    [Fact]
     public async Task SeedUsersAsync_ShouldCreateUsersWithValidData()
     {
         // Arrange

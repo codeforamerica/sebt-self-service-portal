@@ -758,8 +758,8 @@ public class MockHouseholdRepository : IHouseholdRepository
         IndexByPhone(multipleApps);
 
         // Approved Summer EBT with an undeliverable card.
-        var coUndeliverableEmail = _settings.BuildEmail(SeedScenarios.CardUndeliverable.Name);
-        var coUndeliverable = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+        var cardUndeliverableEmail = _settings.BuildEmail(SeedScenarios.CardUndeliverable.Name);
+        var cardUndeliverable = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
         {
             h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
             var app = h.Applications.FirstOrDefault();
@@ -789,15 +789,15 @@ public class MockHouseholdRepository : IHouseholdRepository
                 })
             };
         });
-        coUndeliverable.Email = coUndeliverableEmail;
-        coUndeliverable.Phone = "3035551005"; // Deterministic phone so CO DevelopmentPhoneOverride can route to this persona in dev
-        coUndeliverable.UserProfile = new UserProfile { FirstName = "Sandra", MiddleName = "Maria", LastName = "TorresMOCK" };
-        _households[coUndeliverableEmail] = coUndeliverable;
-        IndexByPhone(coUndeliverable);
+        cardUndeliverable.Email = cardUndeliverableEmail;
+        cardUndeliverable.Phone = "3035551005"; // Deterministic phone so DevelopmentPhoneOverride can route to this persona in dev
+        cardUndeliverable.UserProfile = new UserProfile { FirstName = "Sandra", MiddleName = "Maria", LastName = "TorresMOCK" };
+        _households[cardUndeliverableEmail] = cardUndeliverable;
+        IndexByPhone(cardUndeliverable);
 
         // Approved Summer EBT with a frozen card.
-        var coFrozenEmail = _settings.BuildEmail(SeedScenarios.CardFrozen.Name);
-        var coFrozen = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+        var cardFrozenEmail = _settings.BuildEmail(SeedScenarios.CardFrozen.Name);
+        var cardFrozen = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
         {
             h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
             var app = h.Applications.FirstOrDefault();
@@ -827,16 +827,16 @@ public class MockHouseholdRepository : IHouseholdRepository
                 })
             };
         });
-        coFrozen.Email = coFrozenEmail;
-        coFrozen.Phone = "3035551006"; // Deterministic phone so CO DevelopmentPhoneOverride can route to this persona in dev
-        coFrozen.UserProfile = new UserProfile { FirstName = "Miguel", MiddleName = "Angel", LastName = "RiveraMOCK" };
-        _households[coFrozenEmail] = coFrozen;
-        IndexByPhone(coFrozen);
+        cardFrozen.Email = cardFrozenEmail;
+        cardFrozen.Phone = "3035551006"; // Deterministic phone so DevelopmentPhoneOverride can route to this persona in dev
+        cardFrozen.UserProfile = new UserProfile { FirstName = "Miguel", MiddleName = "Angel", LastName = "RiveraMOCK" };
+        _households[cardFrozenEmail] = cardFrozen;
+        IndexByPhone(cardFrozen);
 
         // Approved Summer EBT with a card that has not been activated.
-        // Tester AC: Update address visible, Request replacement hidden (NotActivated is not in CO CardReplacement.AllowedCardStatuses).
-        var coNotActivatedEmail = _settings.BuildEmail(SeedScenarios.CardNotActivated.Name);
-        var coNotActivated = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+        // Tester AC: Update address visible; Request replacement hidden wherever CardReplacement.AllowedCardStatuses omits NotActivated.
+        var cardNotActivatedEmail = _settings.BuildEmail(SeedScenarios.CardNotActivated.Name);
+        var cardNotActivated = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
         {
             h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
             var app = h.Applications.FirstOrDefault();
@@ -866,16 +866,16 @@ public class MockHouseholdRepository : IHouseholdRepository
                 })
             };
         });
-        coNotActivated.Email = coNotActivatedEmail;
-        coNotActivated.Phone = "3035551007"; // Deterministic phone so CO DevelopmentPhoneOverride can route to this persona in dev
-        coNotActivated.UserProfile = new UserProfile { FirstName = "Teresa", MiddleName = "Luz", LastName = "MoralesMOCK" };
-        _households[coNotActivatedEmail] = coNotActivated;
-        IndexByPhone(coNotActivated);
+        cardNotActivated.Email = cardNotActivatedEmail;
+        cardNotActivated.Phone = "3035551007"; // Deterministic phone so DevelopmentPhoneOverride can route to this persona in dev
+        cardNotActivated.UserProfile = new UserProfile { FirstName = "Teresa", MiddleName = "Luz", LastName = "MoralesMOCK" };
+        _households[cardNotActivatedEmail] = cardNotActivated;
+        IndexByPhone(cardNotActivated);
 
         // Approved Summer EBT with a card the issuer deactivated.
-        // Tester AC: Update address visible, Request replacement hidden (DeactivatedByState is not in CO CardReplacement.AllowedCardStatuses).
-        var coDeactivatedByStateEmail = _settings.BuildEmail(SeedScenarios.CardDeactivated.Name);
-        var coDeactivatedByState = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+        // Tester AC: Update address visible; Request replacement hidden wherever CardReplacement.AllowedCardStatuses omits DeactivatedByState.
+        var cardDeactivatedEmail = _settings.BuildEmail(SeedScenarios.CardDeactivated.Name);
+        var cardDeactivated = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
         {
             h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
             var app = h.Applications.FirstOrDefault();
@@ -905,17 +905,17 @@ public class MockHouseholdRepository : IHouseholdRepository
                 })
             };
         });
-        coDeactivatedByState.Email = coDeactivatedByStateEmail;
-        coDeactivatedByState.Phone = "3035551008"; // Deterministic phone so CO DevelopmentPhoneOverride can route to this persona in dev
-        coDeactivatedByState.UserProfile = new UserProfile { FirstName = "Ana", MiddleName = "Sol", LastName = "NavarroMOCK" };
-        _households[coDeactivatedByStateEmail] = coDeactivatedByState;
-        IndexByPhone(coDeactivatedByState);
+        cardDeactivated.Email = cardDeactivatedEmail;
+        cardDeactivated.Phone = "3035551008"; // Deterministic phone so DevelopmentPhoneOverride can route to this persona in dev
+        cardDeactivated.UserProfile = new UserProfile { FirstName = "Ana", MiddleName = "Sol", LastName = "NavarroMOCK" };
+        _households[cardDeactivatedEmail] = cardDeactivated;
+        IndexByPhone(cardDeactivated);
 
         // Active cards with mixed benefit expiration dates so DisableDaysBeforeExpiration
         // can be verified live: two children inside the cutoff, one still outside, so the
         // household replacement CTA stays visible.
-        var coActiveEmail = _settings.BuildEmail(SeedScenarios.CardActive.Name);
-        var coActive = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+        var cardActiveEmail = _settings.BuildEmail(SeedScenarios.CardActive.Name);
+        var cardActive = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
         {
             h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
             var app = h.Applications.FirstOrDefault();
@@ -963,11 +963,11 @@ public class MockHouseholdRepository : IHouseholdRepository
                 })
             };
         });
-        coActive.Email = coActiveEmail;
-        coActive.Phone = "3035551009"; // Deterministic phone so CO DevelopmentPhoneOverride can route to this persona in dev
-        coActive.UserProfile = new UserProfile { FirstName = "Lorena", MiddleName = "Paz", LastName = "OrtizMOCK" };
-        _households[coActiveEmail] = coActive;
-        IndexByPhone(coActive);
+        cardActive.Email = cardActiveEmail;
+        cardActive.Phone = "3035551009"; // Deterministic phone so DevelopmentPhoneOverride can route to this persona in dev
+        cardActive.UserProfile = new UserProfile { FirstName = "Lorena", MiddleName = "Paz", LastName = "OrtizMOCK" };
+        _households[cardActiveEmail] = cardActive;
+        IndexByPhone(cardActive);
 
         // Scenario: names cased as state backends supply them (CBMS sends all caps). Other personas
         // are already well-cased, so this is the only mock household that exercises display casing.
@@ -1079,7 +1079,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             _households[summerActiveEmail] = summerActive;
             IndexByPhone(summerActive);
 
-            // Scenario 14: SummerEbt user with Lost card (eligible for card replacement per DC self-service rules)
+            // Scenario 14: SummerEbt user with Lost card, eligible for card replacement where self-service rules allow Lost.
             var summerLostEmail = _settings.BuildEmail(SeedScenarios.SummerLost.Name);
             var summerLost = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
             {
@@ -1118,8 +1118,8 @@ public class MockHouseholdRepository : IHouseholdRepository
             IndexByPhone(summerLost);
 
             // Mixed household: Summer EBT plus a benefit-linked SNAP case, so the co-loaded filter can be checked.
-            var dcMixedEmail = _settings.BuildEmail(SeedScenarios.MixedEligibility.Name);
-            var dcMixed = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+            var mixedEligibilityEmail = _settings.BuildEmail(SeedScenarios.MixedEligibility.Name);
+            var mixedEligibility = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
             {
                 h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
                 var app = h.Applications.FirstOrDefault();
@@ -1154,25 +1154,25 @@ public class MockHouseholdRepository : IHouseholdRepository
                     })
                 };
             });
-            dcMixed.Email = dcMixedEmail;
-            dcMixed.UserProfile = new UserProfile { FirstName = "Wei", MiddleName = null, LastName = "ChenMOCK" };
-            _households[dcMixedEmail] = dcMixed;
-            IndexByPhone(dcMixed);
+            mixedEligibility.Email = mixedEligibilityEmail;
+            mixedEligibility.UserProfile = new UserProfile { FirstName = "Wei", MiddleName = null, LastName = "ChenMOCK" };
+            _households[mixedEligibilityEmail] = mixedEligibility;
+            IndexByPhone(mixedEligibility);
 
             // Simple non-benefit-linked households with one child, Summer EBT, and active benefits.
-            var dcChildFaker = new Faker<Child>()
+            var simpleChildFaker = new Faker<Child>()
                 .RuleFor(c => c.FirstName, f => f.Name.FirstName())
                 .RuleFor(c => c.LastName, f => f.Name.LastName());
 
-            var dcUserFaker = new Faker();
+            var simpleUserFaker = new Faker();
 
-            SeedScenario[] dcScenarioList = [SeedScenarios.Simple1, SeedScenarios.Simple2, SeedScenarios.Simple3,
+            SeedScenario[] simpleScenarios = [SeedScenarios.Simple1, SeedScenarios.Simple2, SeedScenarios.Simple3,
                 SeedScenarios.Simple4, SeedScenarios.Simple5, SeedScenarios.Simple6, SeedScenarios.Simple7];
 
-            foreach (var dcScenario in dcScenarioList)
+            foreach (var simpleScenario in simpleScenarios)
             {
-                var dcEmail = _settings.BuildEmail(dcScenario.Name);
-                var dcHousehold = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+                var simpleEmail = _settings.BuildEmail(simpleScenario.Name);
+                var simpleHousehold = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
                 {
                     h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
                     var app = h.Applications.FirstOrDefault();
@@ -1180,30 +1180,30 @@ public class MockHouseholdRepository : IHouseholdRepository
                     {
                         app.BenefitIssueDate = now.AddDays(-20);
                         app.BenefitExpirationDate = now.AddDays(122);
-                        app.Children = dcChildFaker.Generate(1);
-                        var dcChild = app.Children.First();
+                        app.Children = simpleChildFaker.Generate(1);
+                        var simpleChild = app.Children.First();
                         h.SummerEbtCases = new List<SummerEbtCase>
                         {
-                            HouseholdFactory.CreateSummerEbtCase(dcChild.FirstName, dcChild.LastName, "NSLP")
+                            HouseholdFactory.CreateSummerEbtCase(simpleChild.FirstName, simpleChild.LastName, "NSLP")
                         };
                     }
                     h.AddressOnFile = new Address
                     {
-                        StreetAddress1 = dcUserFaker.Address.StreetAddress(),
+                        StreetAddress1 = simpleUserFaker.Address.StreetAddress(),
                         City = "Washington",
                         State = "DC",
                         PostalCode = "20002"
                     };
                 });
-                dcHousehold.Email = dcEmail;
-                dcHousehold.UserProfile = new UserProfile
+                simpleHousehold.Email = simpleEmail;
+                simpleHousehold.UserProfile = new UserProfile
                 {
-                    FirstName = dcUserFaker.Name.FirstName(),
+                    FirstName = simpleUserFaker.Name.FirstName(),
                     MiddleName = null,
-                    LastName = dcUserFaker.Name.LastName() + "MOCK"
+                    LastName = simpleUserFaker.Name.LastName() + "MOCK"
                 };
-                _households[dcEmail] = dcHousehold;
-                IndexByPhone(dcHousehold);
+                _households[simpleEmail] = simpleHousehold;
+                IndexByPhone(simpleHousehold);
             }
         }
 
