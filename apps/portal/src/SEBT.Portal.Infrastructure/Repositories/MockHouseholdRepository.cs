@@ -23,6 +23,7 @@ public class MockHouseholdRepository : IHouseholdRepository
     private readonly ConcurrentDictionary<string, HouseholdData> _households;
     private readonly ConcurrentDictionary<string, HouseholdData> _householdsByPhone;
     private readonly SeedingSettings _settings;
+    private readonly IReadOnlySet<string> _omittedPersonaEmails;
     private readonly ILogger<MockHouseholdRepository> _logger;
     private readonly TimeProvider _timeProvider;
 
@@ -36,6 +37,10 @@ public class MockHouseholdRepository : IHouseholdRepository
         _timeProvider = timeProvider ?? TimeProvider.System;
         _households = new ConcurrentDictionary<string, HouseholdData>();
         _householdsByPhone = new ConcurrentDictionary<string, HouseholdData>();
+        _omittedPersonaEmails = SeedScenarios.AllScenarios
+            .Where(scenario => !_settings.IncludesScenario(scenario))
+            .Select(scenario => EmailNormalizer.Normalize(_settings.BuildEmail(scenario.Name)))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         SeedMockData();
     }
 
@@ -1209,30 +1214,15 @@ public class MockHouseholdRepository : IHouseholdRepository
 
     /// <summary>
     /// Removes personas whose set is not listed in <c>Seeding:ScenarioSets</c>.
-    /// Each persona is built in place; this is the single selection step.
+    /// Each persona is built in place; <see cref="IndexByPhone"/> has already skipped them.
     /// </summary>
     private void OmitDisabledScenarios()
     {
-        foreach (var scenario in SeedScenarios.AllScenarios)
+        foreach (var key in _households.Keys)
         {
-            if (_settings.IncludesScenario(scenario))
+            if (_omittedPersonaEmails.Contains(EmailNormalizer.Normalize(key)))
             {
-                continue;
-            }
-
-            var email = _settings.BuildEmail(scenario.Name);
-            if (!_households.TryRemove(email, out var household)
-                && !_households.TryRemove(EmailNormalizer.Normalize(email), out household))
-            {
-                continue;
-            }
-
-            var phone = NormalizePhone(household.Phone);
-            if (phone != null
-                && _householdsByPhone.TryGetValue(phone, out var indexed)
-                && ReferenceEquals(indexed, household))
-            {
-                _householdsByPhone.TryRemove(phone, out _);
+                _households.TryRemove(key, out _);
             }
         }
     }
@@ -1268,6 +1258,13 @@ public class MockHouseholdRepository : IHouseholdRepository
 
     private void IndexByPhone(HouseholdData household)
     {
+        // An omitted persona must not displace an included one that shares its phone.
+        if (household.Email != null
+            && _omittedPersonaEmails.Contains(EmailNormalizer.Normalize(household.Email)))
+        {
+            return;
+        }
+
         var normalized = NormalizePhone(household.Phone);
         if (!string.IsNullOrEmpty(normalized))
         {

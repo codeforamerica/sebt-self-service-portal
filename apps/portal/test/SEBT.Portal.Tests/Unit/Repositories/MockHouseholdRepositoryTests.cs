@@ -367,6 +367,34 @@ public class MockHouseholdRepositoryTests
     }
 
     [Fact]
+    public async Task GetHouseholdByIdentifierAsync_WhenScenarioSetOmitted_DoesNotFindOmittedPersonaByPhone()
+    {
+        var repo = CreateRepository("{0}@example.com", SeedScenarioSets.Core);
+
+        var frozen = await repo.GetHouseholdByIdentifierAsync(
+            HouseholdIdentifier.Phone("3035551006"), FullPiiVisibility, UserIalLevel.IAL1plus);
+
+        Assert.Null(frozen);
+    }
+
+    [Theory]
+    [InlineData(SeedScenarioSets.BenefitMatchEdges, "co-loaded-no-children@example.com")]
+    [InlineData(SeedScenarioSets.Core, "non-co-loaded@example.com")]
+    public async Task GetHouseholdByIdentifierAsync_WhenSharedPhoneOwnerOmitted_FindsIncludedPersona(
+        string scenarioSet,
+        string expectedEmail)
+    {
+        // co-loaded-no-children and non-co-loaded share this phone but belong to different sets.
+        var repo = CreateRepository("{0}@example.com", scenarioSet);
+
+        var result = await repo.GetHouseholdByIdentifierAsync(
+            HouseholdIdentifier.Phone("8185558439"), FullPiiVisibility, UserIalLevel.IAL1plus);
+
+        Assert.NotNull(result);
+        Assert.Equal(expectedEmail, result!.Email);
+    }
+
+    [Fact]
     public async Task GetHouseholdByEmailAsync_VerifiedScenario_HasCorrectData()
     {
         // Arrange
