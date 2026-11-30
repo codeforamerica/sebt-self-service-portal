@@ -1,3 +1,4 @@
+import { i18n } from '@sebt/design-system/client'
 import { render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -86,14 +87,13 @@ describe('ErrorResultPage — closed season', () => {
     expect(screen.getByTestId('check-another-child')).toBeInTheDocument()
   })
 
-  // The prompt sits on the `Closed - Body 4` row. CO ships that row, so its
-  // text shows here rather than the key.
+  // The prompt sits on the `Closed - Body 4` row.
   it('words the next check for a season that is over', () => {
     vi.stubEnv('NEXT_PUBLIC_STATE', 'dc')
     renderErrorPage()
     expect(
       within(screen.getByTestId('check-another-child')).getByText(
-        coResult.applyForSebtClosedBody4.replace(/\*\*/g, '')
+        i18n.t('applyForSebtClosedBody4', { ns: 'result' }).replace(/\*\*/g, '')
       )
     ).toBeInTheDocument()
   })

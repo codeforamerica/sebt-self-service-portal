@@ -99,6 +99,8 @@ S1 - Optional ID Information - Label Enter Medicaid ID,Enter their Medicaid iden
 S1 - Optional ID Information - Label Enter SNAP Case Number,Enter their SNAP case number,Ingrese su número de caso SNAP
 S1 - Optional ID Information - Label Enter TANF ID,Enter their Colorado Works (TANF) identification number,Ingrese su número de identificación Colorado Works (TANF)
 S1 - Optional ID Information - Alert Action Log Into Portal,Contact us if you can't provide any of the suggested ID numbers.,Contáctanos si no puedes proporcionar ninguno de los números de identificación sugeridos.
+S1 - Processing - Title,!N/A!,!N/A!
+S1 - Processing - Body 1,!N/A!,!N/A!
 S1 - Result - Title,Here's the information we found,Aquí está la información que encontramos
 S1 - Result - Apply for SEBT - Title,!N/A!,!N/A!
 S1 - Result - Apply for SEBT - Body,Children may not be automatically enrolled because we don't have enough information to determine their eligibility. But parents or guardians can apply to see if they are eligible.,"A veces los niños no se inscriben automáticamente porque no tenemos toda la información necesaria para ver si pueden participar. Sin embargo, igual podrían calificar."
@@ -154,6 +156,8 @@ S1 - Result - Streamlined Enrolled - Card 2 Title,!N/A!,!N/A!
 S1 - Result - Streamlined Enrolled - Card 2 Body,!N/A!,!N/A!
 S1 - Result - Streamlined Enrolled - Card 2 Action,!N/A!,!N/A!
 S1 - Result - Streamlined Enrolled - Steps Heading,Next steps,próximos pasos
+S1 - Result - Streamlined Enrolled - Step 1 Heading,!N/A!,!N/A!
+S1 - Result - Streamlined Enrolled - Step 2 Heading,!N/A!,!N/A!
 S1 - Result - Streamlined Enrolled - Closed - Title,!N/A!,
 S1 - Result - Streamlined Enrolled - Closed - Body 1,The following children were enrolled in Summer EBT for 2026,Los siguientes niños fueron inscritos en Summer EBT para 2026
 S1 - Result - Streamlined Enrolled - Closed - Body 2,The following children **were NOT enrolled** in Summer EBT for 2026,Los siguientes niños **NO fueron inscritos** en Summer EBT para 2026.
@@ -175,6 +179,7 @@ S1 - Result - None - Body 2,!N/A!,!N/A!
 S1 - Result - No Results - Closed - Body 4,Children may not have been enrolled because we didn’t have enough information to determine their eligibility.,Es posible que algunos niños no hayan sido inscritos porque no teníamos suficiente información para determinar si calificaban.
 S1 - Result - Error - Title,Something went wrong on our end,Algo salió mal de nuestro lado
 S1 - Result - Error - Body,We aren’t able to able to share enrollment information for your children. You may try to check again later or continue with these next steps.,No podemos compartir información de inscripción de tus niños en este momento. Puedes intentar revisar de nuevo más tarde o continuar con estos siguientes pasos.
+S1 - Result - Error - Steps Heading,!N/A!,!N/A!
 S2 - Log In Disclaimer - Title,Access the Summer EBT portal,Accede a tu cuenta de Summer EBT
 S2 - Log In Disclaimer - Log In Disclaimer - Body 1,"After tapping ""Sign in"", you'll be redirected to sign in using **your myColorado® account**. If you don't have an account, you'll be able to create a **new one** using your name, email address, phone number, and date of birth. An ID is not required.","Después de tocar “Sign in”, te vamos a redirigir para que inicies sesión con **tu cuenta de myColorado®**. Si no tienes una cuenta, podrás crear **una nueva** usando tu nombre, correo electrónico, número de teléfono y fecha de nacimiento. No necesitas una identificación."
 S2 - Log In Disclaimer - Details Help,Get help accessing the portal,Obtén ayuda para entrar al portal

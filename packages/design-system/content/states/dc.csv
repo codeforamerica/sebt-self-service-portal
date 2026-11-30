@@ -101,6 +101,8 @@ S1 - Optional ID Information - Label Enter Medicaid ID,!N/A!,!N/A!,!N/A!
 S1 - Optional ID Information - Label Enter SNAP Case Number,Enter their SNAP case number,Ingresa su número de caso SNAP,የSNAP የጉዳይ(Case) ቁጥራቸውን ያስገቡ
 S1 - Optional ID Information - Label Enter TANF ID,Enter their TANF identification number,Ingresa su número de identificación TANF,የTANF መለያ ቁጥራቸውን ያስገቡ
 S1 - Optional ID Information - Alert Action Log Into Portal,!N/A!,!N/A!,!N/A!
+S1 - Processing - Title,!N/A!,!N/A!,!N/A!
+S1 - Processing - Body 1,!N/A!,!N/A!,!N/A!
 S1 - Result - Title,!N/A!,!N/A!,!N/A!
 S1 - Result - Apply for SEBT - Title,We recommend that you fill out an application for this student,"Para ayudarnos a decidir, te recomendamos que completes una solicitud para este estudiante",ለዚህ ተማሪ ማመልከቻ እንዲሞሉ እንመክራለን
 S1 - Result - Apply for SEBT - Body,"Students may not be automatically enrolled because we do not have enough information to confirm their eligibility. But, they may still be eligible.","A veces los estudiantes no se inscriben automáticamente porque no tenemos toda la información necesaria para ver si pueden participar. Sin embargo, igual podrían calificar.",ተማሪዎች ብቁ መሆናቸውን ለማረጋገጥ የሚያስችል በቂ መረጃ ስለሌለን በራስ-ሰር ላይመዘገቡ ይችላሉ። ግን፣ አሁንም ብቁ ሊሆኑ ይችላሉ።
@@ -160,6 +162,8 @@ S1 - Result - Streamlined Enrolled - Card 2 Title,Do you have other students in 
 S1 - Result - Streamlined Enrolled - Card 2 Body,"To check if you need to submit a DC SUN Bucks application for any other students in your household, please provide their information by clicking on the button below.","Para verificar si necesitas aplicar para DC SUN Bucks para algún otro estudiante en tu hogar, proporciona su información haciendo clic en el botón a continuación.",በቤተሰብዎ ውስጥ ላሉ ሌሎች ተማሪዎች የDC SUN Bucks ማመልከቻ ማስገባት እንዳለብዎት ለማረጋገጥ፣ እባክዎን ከታች ያለውን አዝራር ጠቅ በማድረግ መረጃቸውን ያቅርቡ።
 S1 - Result - Streamlined Enrolled - Card 2 Action,Check another student,Revisar otro estudiante,ሌላ ተማሪን ያረጋግጡ
 S1 - Result - Streamlined Enrolled - Steps Heading,!N/A!,!N/A!,!N/A!
+S1 - Result - Streamlined Enrolled - Step 1 Heading,!N/A!,!N/A!,!N/A!
+S1 - Result - Streamlined Enrolled - Step 2 Heading,!N/A!,!N/A!,!N/A!
 S1 - Result - Streamlined Enrolled - Closed - Title,Looks like your student was enrolled in DC SUN Bucks for Summer 2026,Parece que tu estudiante fue inscrito en DC SUN Bucks para el verano de 2026,ተማሪዎ ለ2026 የበጋ ወቅት በDC SUN Bucks የተመዘገቡ ይመስላል
 S1 - Result - Streamlined Enrolled - Closed - Body 1,!N/A!,!N/A!,!N/A!
 S1 - Result - Streamlined Enrolled - Closed - Body 2,!N/A!,!N/A!,!N/A!
@@ -185,6 +189,7 @@ S1 - Result - None - Body 2,!N/A!,!N/A!,!N/A!
 S1 - Result - No Results - Closed - Body 4,!N/A!,!N/A!,!N/A!
 S1 - Result - Error - Title,Something went wrong on our end,Algo salió mal de nuestro lado,በእኛ በኩል የሆነ ስህተት ተፈጥሯል
 S1 - Result - Error - Body,We can't check if your students are signed up right now.,En este momento no podemos verificar si tus estudiantes están inscritos.,ተማሪዎችዎ አሁን ተመዝግበው እንደሆነ ማረጋገጥ አንችልም።
+S1 - Result - Error - Steps Heading,!N/A!,!N/A!,!N/A!
 S2 - Log In Disclaimer - Title,!N/A!,!N/A!,!N/A!
 S2 - Log In Disclaimer - Log In Disclaimer - Body 1,!N/A!,!N/A!,!N/A!
 S2 - Log In Disclaimer - Details Help,!N/A!,!N/A!,!N/A!
