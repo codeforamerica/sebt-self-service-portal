@@ -11,7 +11,9 @@ USWDS's sr-only helper is position: absolute; left: -999em.
 
 @use 'uswds-core' as *;
 
+// Stays out of flow: taking layout space moves the page under a click in progress.
 h1.usa-sr-only:focus {
-  position: static;
   left: auto;
+  z-index: z-index(100);
+  background-color: color('white');
 }
