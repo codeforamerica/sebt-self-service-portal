@@ -40,9 +40,10 @@ module "app" {
   project           = var.project
   sender_email      = var.sender_email
   state             = var.state
-  passive_waf       = true
-  enable_appconfig  = false
-  log_as_json       = true
+  # A public link: block what the WAF flags (managed rules and the rate limit), not just count it.
+  passive_waf      = false
+  enable_appconfig = false
+  log_as_json      = true
 
   # Load balancer and target group names leave out the state, so the default
   # would collide with dev-co's in this account.
@@ -82,6 +83,15 @@ module "app" {
     "FeatureManagement__bypass_otp"              = "false"
     # Every start (a deploy, scaling up, or power.sh reset) is a fresh demo.
     "Seeding__ClearDataOnStartup" = "true"
+    # Colorado's behaviour (appsettings.co.example.json). With AppConfig off and no
+    # overlay file in the image, the demo would otherwise get base appsettings.json's values.
+    "FeatureManagement__defer_ebt_card_data_loading"                                       = "true"
+    "FeatureManagement__enable_activate_card"                                              = "true"
+    "FeatureManagement__show_application_date"                                             = "false"
+    "SelfServiceRules__CardReplacement__DisableDaysBeforeExpiration"                       = "4"
+    "SelfServiceRules__CardReplacement__ByIssuanceType__SummerEbt__AllowedCardStatuses__0" = "Active"
+    "SelfServiceRules__CardReplacement__ByIssuanceType__SummerEbt__AllowedCardStatuses__1" = "Undeliverable"
+    "SelfServiceRules__CardReplacement__ByIssuanceType__SummerEbt__AllowedCardStatuses__2" = "Frozen"
     # The demo state has no connector of its own; it runs Colorado's on mock data.
     "PluginAssemblyPaths__0"                           = "plugins-co"
     "Socure__Enabled"                                  = "false"
