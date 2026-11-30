@@ -40,6 +40,16 @@
                     <input type="hidden" id="id-hidden-input" name="credentialId" <#if auth.selectedCredential?has_content>value="${auth.selectedCredential}"</#if>/>
                     <@buttons.loginButton />
                 </form>
+                <#-- Fixture users from the realm import; this realm serves only previews, the demo and local dev. -->
+                <details class="sebt-demo-accounts">
+                    <summary>${msg("sebtDemoAccountsTitle")}</summary>
+                    <p>${msg("sebtDemoAccountsIntro")}</p>
+                    <ul>
+                        <#list ["verified", "pending", "denied", "co-active", "co-frozen", "co-undeliverable", "expired", "largefamily"] as demoUser>
+                            <li><code>${demoUser}</code></li>
+                        </#list>
+                    </ul>
+                </details>
             </#if>
             </div>
         </div>
