@@ -699,7 +699,8 @@ public class DatabaseSeederTests : IAsyncLifetime
 
         // Assert
         var users = await context.Users.ToListAsync();
-        Assert.Equal(SeedScenarios.UserScenarios.Count(settings.IncludesScenario), users.Count);
+        // 15 core personas + 5 card-status personas.
+        Assert.Equal(20, users.Count);
 
         var emails = users.Select(u => TestPortalCryptography.StoredEmailPlaintext(u.Email!)).ToHashSet();
         Assert.Contains("sebt.co+co-loaded@codeforamerica.org", emails);
@@ -736,7 +737,7 @@ public class DatabaseSeederTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task SeedTestUsersAsync_WithMockHouseholdData_AndStateDc_ShouldSeedCoLoadedPendingIdProofingUser()
+    public async Task SeedTestUsersAsync_WithMockHouseholdData_ShouldSeedCoLoadedPendingIdProofingUser()
     {
         using var context = CreateContext();
         await CleanupDatabaseAsync(context);
@@ -808,7 +809,7 @@ public class DatabaseSeederTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task SeedTestUsersAsync_WithMockHouseholdData_AndStateDc_NoIal0Or1UserHasIdProofingCompletedAt()
+    public async Task SeedTestUsersAsync_WithMockHouseholdData_NoIal0Or1UserHasIdProofingCompletedAt()
     {
         using var context = CreateContext();
         await CleanupDatabaseAsync(context);
