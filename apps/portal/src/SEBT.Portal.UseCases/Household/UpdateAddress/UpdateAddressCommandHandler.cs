@@ -96,16 +96,20 @@ public class UpdateAddressCommandHandler(
             if (stateValidationOnNormalized.Reason != "abbreviated")
             {
                 logger.LogInformation(
-                    "Address failed state-specific validation: {Reason}",
-                    stateValidationOnNormalized.Reason);
+                    "Address failed state-specific validation: {Reason} (street length {StreetLength}, limit {MaxStreetAddressLength})",
+                    stateValidationOnNormalized.Reason,
+                    normalizedAddress!.StreetAddress1?.Length,
+                    stateValidationOnNormalized.MaxStreetAddressLength);
                 return Result<AddressValidationResult>.Success(stateValidationOnNormalized);
             }
 
             if (!command.AcceptEnteredAddress)
             {
                 logger.LogInformation(
-                    "Address failed state-specific validation: {Reason}",
-                    stateValidationOnNormalized.Reason);
+                    "Address failed state-specific validation: {Reason} (street length {StreetLength}, limit {MaxStreetAddressLength})",
+                    stateValidationOnNormalized.Reason,
+                    normalizedAddress!.StreetAddress1?.Length,
+                    stateValidationOnNormalized.MaxStreetAddressLength);
                 return Result<AddressValidationResult>.Success(stateValidationOnNormalized);
             }
 
@@ -132,8 +136,10 @@ public class UpdateAddressCommandHandler(
             if (!enteredStateValidation.IsValid)
             {
                 logger.LogInformation(
-                    "User-opted entered address failed state-specific validation: {Reason}",
-                    enteredStateValidation.Reason);
+                    "User-opted entered address failed state-specific validation: {Reason} (street length {StreetLength}, limit {MaxStreetAddressLength})",
+                    enteredStateValidation.Reason,
+                    enteredAddressModel.StreetAddress1.Length,
+                    enteredStateValidation.MaxStreetAddressLength);
                 return Result<AddressValidationResult>.Success(enteredStateValidation);
             }
 
