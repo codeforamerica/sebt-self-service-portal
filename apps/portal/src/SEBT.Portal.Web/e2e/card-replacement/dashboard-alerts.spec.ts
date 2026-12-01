@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import { setupApiRoutes } from '../fixtures/api-routes'
 import { injectAuth } from '../fixtures/auth'
+import { copyFor } from '../fixtures/copy'
 
 test.describe('DashboardAlerts', () => {
   test.beforeEach(async ({ page }) => {
@@ -23,8 +24,7 @@ test.describe('DashboardAlerts', () => {
     const alerts = page.locator('.usa-alert[role="alert"]')
     await expect(alerts).toHaveCount(1)
     await expect(alerts).toHaveClass(/usa-alert--warning/)
-    // Substring shared by the DC and CO English banner titles.
-    await expect(alerts).toContainText('expire 122 days after issuance')
+    await expect(alerts).toContainText(copyFor('dashboard', 'alertTitleExpungement'))
   })
 
   test('shows address updated alert on ?addressUpdated=true', async ({ page }) => {
@@ -56,7 +56,7 @@ test.describe('DashboardAlerts', () => {
     await page.goto('/dashboard?addressUpdateFailed=true')
     await expect(
       page.locator('.usa-alert--warning', {
-        hasText: 'There was an issue updating your mailing address.'
+        hasText: copyFor('dashboard', 'alertAddressUpdateError')
       })
     ).toBeVisible()
   })
@@ -65,7 +65,7 @@ test.describe('DashboardAlerts', () => {
     await page.goto('/dashboard?contactUpdateFailed=true')
     await expect(
       page.locator('.usa-alert--warning', {
-        hasText: 'There was an issue updating your contact preferences.'
+        hasText: copyFor('dashboard', 'alertContactUpdateError')
       })
     ).toBeVisible()
   })

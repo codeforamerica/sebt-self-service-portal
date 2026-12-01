@@ -11,7 +11,8 @@ const ENTERED_BY_STATE: Record<
   { street: string; city: string; state: string; zip: string }
 > = {
   dc: { street: '1 Nowhere Rd NW', city: 'Washington', state: 'DC', zip: '20002' },
-  co: { street: '1 Nowhere Rd', city: 'Denver', state: 'CO', zip: '80203' }
+  co: { street: '1 Nowhere Rd', city: 'Denver', state: 'CO', zip: '80203' },
+  demo: { street: '1 Nowhere Rd', city: 'Denver', state: 'CO', zip: '80203' }
 }
 const ENTERED = forCurrentState(ENTERED_BY_STATE)
 

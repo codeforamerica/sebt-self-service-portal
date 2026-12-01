@@ -206,6 +206,13 @@ export const ADDRESS_DEFAULTS: Record<StateCode, MockAddress> = {
     city: 'Denver',
     state: 'CO',
     postalCode: '80203'
+  },
+  demo: {
+    streetAddress1: '200 E Colfax Ave',
+    streetAddress2: null,
+    city: 'Denver',
+    state: 'CO',
+    postalCode: '80203'
   }
 }
 

@@ -14,7 +14,7 @@ describe('state asset files', () => {
   it.each(STATE_CODES)('ships every image the %s config references', (state) => {
     const { logo, seal, icons } = getStateConfig(state).assets
 
-    for (const src of [logo.src, seal.src, ...Object.values(icons)]) {
+    for (const src of [logo.src, ...(seal ? [seal.src] : []), ...Object.values(icons)]) {
       const file = path.join(__dirname, '../../public', src)
       // eslint-disable-next-line security/detect-non-literal-fs-filename -- test-only read; path comes from the static state config
       expect(existsSync(file), `${src} missing from public/`).toBe(true)

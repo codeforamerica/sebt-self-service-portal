@@ -7,12 +7,13 @@
 
 import type {
   HouseholdSourceCapability,
+  HouseholdSourceContext,
   HouseholdSourceProvider,
 } from "./contract.mjs";
 
-// The context is not in the parameter list, because this provider needs nothing from it.
-// The type of HouseholdSourceProvider still accepts this function.
-function provision(): Promise<HouseholdSourceCapability> {
+function provision({
+  config,
+}: HouseholdSourceContext): Promise<HouseholdSourceCapability> {
   return Promise.resolve({
     requirements: {
       settings: [
@@ -33,7 +34,7 @@ function provision(): Promise<HouseholdSourceCapability> {
         },
         {
           key: "Seeding__State",
-          value: "co",
+          value: config.state,
           why: "Tells the seed which state to make households for.",
         },
         // appsettings.co.example.json sets Phone, and the base appsettings.json sets

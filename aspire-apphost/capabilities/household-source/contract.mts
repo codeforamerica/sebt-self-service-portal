@@ -56,6 +56,7 @@ export interface HouseholdSourceProvider {
 const providers: Record<SupportedState, HouseholdSourceProvider> = {
   dc: dcSourceDatabase,
   co: coMockCbms,
+  demo: coMockCbms,
 };
 
 export function householdSourceProviderFor(
