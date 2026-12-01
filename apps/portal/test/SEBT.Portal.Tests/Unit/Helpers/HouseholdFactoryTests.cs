@@ -351,6 +351,20 @@ public class HouseholdFactoryTests
     }
 
     [Fact]
+    public void CreateSummerEbtCase_WithBenefitStart_RunsBenefitsFromThatDate()
+    {
+        // Arrange
+        var benefitStart = new DateTime(2026, 11, 1);
+
+        // Act
+        var result = HouseholdFactory.CreateSummerEbtCase("Jane", "Doe", "NSLP", benefitStart: benefitStart);
+
+        // Assert
+        Assert.Equal(benefitStart, result.BenefitAvailableDate);
+        Assert.Equal(benefitStart.AddDays(122), result.BenefitExpirationDate);
+    }
+
+    [Fact]
     public void CreateSummerEbtCase_ShouldGenerateChildDateOfBirth()
     {
         // Act

@@ -27,6 +27,10 @@ public static class SeedScenarios
     public static readonly SeedScenario CoNotActivated = new("co-notactivated", UserIalLevel.IAL1plus);
     public static readonly SeedScenario CoDeactivatedByState = new("co-deactivatedbystate", UserIalLevel.IAL1plus);
     public static readonly SeedScenario CoActive = new("co-active", UserIalLevel.IAL1plus);
+    public static readonly SeedScenario CoDamaged = new("co-damaged", UserIalLevel.IAL1plus);
+    public static readonly SeedScenario CoStolen = new("co-stolen", UserIalLevel.IAL1plus);
+    public static readonly SeedScenario CoLost = new("co-lost", UserIalLevel.IAL1plus);
+    public static readonly SeedScenario CoProcessed = new("co-processed", UserIalLevel.IAL1plus);
     /// <summary>Uniformly-cased names (e.g. "DELLA") beside a mixed-case one ("MacDonald"), to check frontend display casing both ways. Seeded for every state.</summary>
     public static readonly SeedScenario NameCasing = new("name-casing", UserIalLevel.IAL1plus);
 
@@ -70,6 +74,7 @@ public static class SeedScenarios
         NonCoLoaded, IdProofInProgress, NotStarted, Pending, Minimal, Denied,
         Review, Cancelled, Unknown, SummerActive, SummerLost,
         DcMixed, CoUndeliverable, CoFrozen, CoNotActivated, CoDeactivatedByState, CoActive,
+        CoDamaged, CoStolen, CoLost, CoProcessed,
         NameCasing,
         Simple1, Simple2, Simple3, Simple4, Simple5, Simple6, Simple7
     ];
