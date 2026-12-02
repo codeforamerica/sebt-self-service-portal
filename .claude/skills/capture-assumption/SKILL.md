@@ -1,7 +1,7 @@
 ---
 name: capture-assumption
 description: Add proposed entries to the project assumptions registry (docs/assumptions.md). Use when a broad assumption about state backends, connectors, config, deployment, or business rules is stated, questioned, or contradicted in a session or PR discussion — or to harvest assumptions from a PR's review threads.
-allowed-tools: Read, Edit, Grep, Bash(gh pr view:*), Bash(gh api:*), Bash(git log:*), Bash(git diff:*)
+allowed-tools: Read, Edit, Grep, Bash(gh pr view:*), Bash(git log:*), Bash(git diff:*)
 argument-hint: [PR number | free-text assumption] (default: current conversation)
 ---
 
@@ -63,7 +63,7 @@ Add each entry under the best-fitting `##` area heading (create one if none fits
 ```markdown
 - **Assumption:** <one sentence, stated as a testable fact>
   - **Scope:** <states / components affected>
-  - **Source:** <file:line, PR #, or Jira ticket; people by role, never by name>
+  - **Source:** <repo-relative file path plus a symbol or heading, PR #, or Jira ticket; people by role, plus GitHub username for team members, never by real name>
   - **Status:** proposed
   - **Last verified:** never
   - **Revisit by:** <YYYY-MM-DD>   (optional)
@@ -72,6 +72,7 @@ Add each entry under the best-fitting `##` area heading (create one if none fits
 Rules:
 
 - **Source** must be traceable to something a reviewer can open. Never add an entry without one.
+- Cite a symbol (`ColoradoAddressUpdateService`) or heading (`"Context"`), never a line number; line numbers drift. Write file paths repo-relative so the review workflow can check they still exist.
 - If the source itself hedges or calls the point an open question, say so in **Source** (e.g. "flagged as open question in …").
 - Add **Revisit by** only when the fact has a known expiry (a program year, a planned rollout, a dated commitment). Never guess a date.
 - Dates are always `YYYY-MM-DD`; `.github/workflows/scripts/assumptions-review.js` parses them.
@@ -84,7 +85,7 @@ End with a one-line summary in chat: N added, N duplicates skipped, N contradict
 When a human explicitly confirms, disputes, rejects, or corrects an entry in the session:
 
 - Set **Status** to what they said, and **Last verified** to today.
-- Append to **Source** how it was verified, by role (e.g. "confirmed by CO product owner, 2026-10-27").
+- Append to **Source** how it was verified, by role and GitHub username (e.g. "confirmed by CO product owner @octocat, 2026-10-27"). If you don't know their username, ask.
 - If they're unsure, leave the entry as-is and note who could answer.
 
 Never infer a decision from silence, approval of unrelated work, or a merged PR.

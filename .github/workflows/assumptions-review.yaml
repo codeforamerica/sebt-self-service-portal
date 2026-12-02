@@ -2,7 +2,7 @@ name: Assumptions Review
 
 # Monthly, opens or updates one issue listing docs/assumptions.md entries that need a
 # human. On PRs that touch the registry or this check, only runs the tests, which also
-# catch registry entries the parser can't read.
+# catch registry entries the parser can't read or that cite missing files.
 on:
   schedule:
     - cron: '0 14 1 * *'  # Monthly: 1st of the month at 2pm UTC
