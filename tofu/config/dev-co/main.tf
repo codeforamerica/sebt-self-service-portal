@@ -50,6 +50,8 @@ module "app" {
   enable_appconfig       = true
   desired_containers     = 2
 
+  seeding_scenario_sets = ["core", "card-status"]
+
   state_secrets_doppler_config = "dev_co_state_secrets"
 
   state_secrets = {

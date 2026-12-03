@@ -1,5 +1,5 @@
 // CO has no local stand-in for CBMS. Thus this capability makes no resource. It turns
-// on the 2 mock switches and it tells the seed which state to make data for.
+// on the 2 mock switches and it chooses which seed personas to load.
 //
 // This is the smallest shape that a provider can have. It shows that a capability is
 // about the requirement, and not about the infrastructure: CO answers the same question
@@ -32,9 +32,14 @@ function provision(): Promise<HouseholdSourceCapability> {
           why: "Stops the CO connector from asking for CBMS credentials that a local checkout does not have.",
         },
         {
-          key: "Seeding__State",
-          value: "co",
-          why: "Tells the seed which state to make households for.",
+          key: "Seeding__ScenarioSets__0",
+          value: "core",
+          why: "Loads the baseline personas. Card status is a separate set.",
+        },
+        {
+          key: "Seeding__ScenarioSets__1",
+          value: "card-status",
+          why: "Loads the frozen, undeliverable, active, and related card personas.",
         },
         // appsettings.co.example.json sets Phone, and the base appsettings.json sets
         // Email. Email cannot resolve after an OIDC login, because that login stores a

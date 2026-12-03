@@ -11,17 +11,25 @@
  *   node packages/design-system/content/scripts/generate-locales.js --validate  # Check content only: writes nothing, exits 1 on a content error
  *
  * CSV Files:
- *   content/shared.csv     # Optional state-agnostic base (see merge-content.js)
- *   content/states/dc.csv  # DC-specific content (downloaded from DC tab)
- *   content/states/co.csv  # CO-specific content (downloaded from CO tab)
+ *   content/shared.csv     # Optional state-agnostic base, the SOURCE tab (see merge-content.js)
+ *   content/states/dc.csv  # DC-specific content, from the DC "Ready to publish" tab
+ *   content/states/co.csv  # CO-specific content, from the CO "Ready to publish" tab
  *
  * States come from STATE_CODES (src/lib/state.ts). A state's CSV is optional when
  * shared.csv exists; a state row replaces the shared row for the same key entirely.
  * --states dc,co overrides the list (test fixtures).
  *
- * CSV Format:
- *   Variable Name/Key,🟢 CO English,⚪ SOURCE English,🟢 CO Español,⚪ SOURCE Español,Notes
- *   S1 - Landing Page - Action Español,Aplica ahora,¿Necesito aplicar?,Apply now,Do I need to apply?,
+ * CSV Format (columns are found by header text; any other column is ignored):
+ *   Variable Name/Key,🟢 CO English Current,🟢 CO Español Current
+ *   S1 - Landing Page - Action,Apply now,Aplica ahora
+ *
+ *   Required: the key column, "... English Current"
+ *   The key column is "Variable Name/Key", or the first column when its header is blank.
+ *   Optional: "... Español Current", "... Amharic Current"
+ *   shared.csv may use plain "... English" columns instead, as the SOURCE tab does.
+ *   A row whose English cell is "!N/A!" is left out, the same as a row deleted
+ *   from the sheet, except that a state's marked row still hides the shared row for its key.
+ *   "!N/A!" in another language leaves the key out of that language.
  *
  * Content Key Format (supports two formats):
  *   3-part: "{Section} - {Page} - {Key}"
@@ -66,6 +74,7 @@ import * as path from 'path';
 import { dirname, join, relative } from 'path';
 import { fileURLToPath } from 'url';
 import {
+  contentHeaderProblems,
   loadStateRows,
   locateContent,
   resolveStates,
@@ -321,8 +330,9 @@ function buildStateLocaleData(rows) {
     for (const locale of sourceLocales) {
       // eslint-disable-next-line security/detect-object-injection -- locale comes from a fixed list
       const value = row[locale];
-      // A language is only emitted when the source CSV has a column for it
-      if (value === undefined) continue;
+      // A language is only emitted when the source CSV has a column for it. A marked cell is
+      // skipped, so the key stays out of that language and falls back to English at runtime.
+      if (value === undefined || value === ignoredStringIndicator) continue;
 
       // Don't overwrite a non-empty value with an empty one
       // (handles key collisions where multiple CSV rows map to the same namespace+key)
@@ -740,6 +750,13 @@ function main() {
     process.exit(1);
   }
   const stateFiles = content.states;
+
+  // Checked first, so a CSV the generator cannot read fails before any output is deleted.
+  const headerProblems = contentHeaderProblems(content);
+  if (headerProblems.length > 0) {
+    headerProblems.forEach((problem) => console.error(`❌ ${problem}`));
+    process.exit(1);
+  }
 
   if (validateOnly) {
     process.exit(validateContentOnly(content));

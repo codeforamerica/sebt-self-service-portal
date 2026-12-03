@@ -9,6 +9,8 @@
  *   node ../../packages/design-system/content/scripts/generate-backend-email.js \
  *     --out-dir ../SEBT.Portal.Infrastructure/Templates/Email
  *
+ *   --csv-dir <dir> reads the state CSVs from another directory.
+ *
  * Output:
  *   EmailContent.dc.json  (embedded in SEBT.Portal.Infrastructure assembly)
  *   EmailContent.co.json
