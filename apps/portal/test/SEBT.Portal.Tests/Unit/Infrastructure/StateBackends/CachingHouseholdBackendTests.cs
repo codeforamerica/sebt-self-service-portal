@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using RichardSzalay.MockHttp;
 using SEBT.Portal.Core.AppSettings;
@@ -33,7 +34,8 @@ public class CachingHouseholdBackendTests
     {
         var inner = new ConfigurableStateBackend(
             configuration ?? StateBackendTestConfig.DcLookup(), _http.ToHttpClient());
-        return new CachingHouseholdBackend(inner, _cache, Hasher, _settings);
+        return new CachingHouseholdBackend(
+            inner, _cache, Hasher, _settings, NullLogger<CachingHouseholdBackend>.Instance);
     }
 
     private static HouseholdLookupRequest EmailLookup(string email, bool isProofed = true) =>
@@ -143,6 +145,49 @@ public class CachingHouseholdBackendTests
     }
 
     [Fact]
+    public async Task LookupHouseholdAsync_NotFoundWithZeroNegativeTtl_IsNotCached()
+    {
+        _settings.NegativeCacheSeconds = 0;
+        MockedRequest lookup = _http.When(HttpMethod.Post, LookupUrl).Respond("application/json", NotFoundResponse);
+        CachingHouseholdBackend backend = CreateBackend();
+
+        HouseholdLookupResult first = await backend.LookupHouseholdAsync(EmailLookup("nobody@example.test"));
+        await backend.LookupHouseholdAsync(EmailLookup("nobody@example.test"));
+
+        Assert.Equal(HouseholdLookupStatus.NotFound, first.Status);
+        Assert.Equal(2, _http.GetMatchCount(lookup));
+        Assert.Empty(_cache.Keys);
+    }
+
+    [Fact]
+    public async Task LookupHouseholdAsync_NotFoundWhenCacheWriteFails_LeavesNothingCached()
+    {
+        MockedRequest lookup = _http.When(HttpMethod.Post, LookupUrl).Respond("application/json", NotFoundResponse);
+        CachingHouseholdBackend backend = CreateBackend();
+
+        _cache.FailWrites = true;
+        HouseholdLookupResult first = await backend.LookupHouseholdAsync(EmailLookup("nobody@example.test"));
+        _cache.FailWrites = false;
+        await backend.LookupHouseholdAsync(EmailLookup("nobody@example.test"));
+
+        Assert.Equal(HouseholdLookupStatus.NotFound, first.Status);
+        Assert.Equal(2, _http.GetMatchCount(lookup));
+    }
+
+    [Fact]
+    public async Task LookupHouseholdAsync_WhenCacheWriteFails_ReturnsBackendResult()
+    {
+        _http.When(HttpMethod.Post, LookupUrl).Respond("application/json", FoundResponse);
+        CachingHouseholdBackend backend = CreateBackend();
+        _cache.FailWrites = true;
+
+        HouseholdLookupResult result = await backend.LookupHouseholdAsync(EmailLookup("ada@example.test"));
+
+        Assert.Equal(HouseholdLookupStatus.Found, result.Status);
+        Assert.Empty(_cache.Keys);
+    }
+
+    [Fact]
     public async Task LookupHouseholdAsync_WithoutHouseholdIdentifier_BypassesCache()
     {
         MockedRequest lookup = _http.When(HttpMethod.Post, LookupUrl).Respond("application/json", FoundResponse);
@@ -227,6 +272,28 @@ public class CachingHouseholdBackendTests
         await backend.LookupHouseholdAsync(EmailLookup("ada@example.test"));
 
         Assert.Equal(2, _http.GetMatchCount(lookup));
+    }
+
+    [Fact]
+    public async Task UpdateAddressAsync_WhenInvalidationFails_ReturnsWriteResult()
+    {
+        _http.When(HttpMethod.Post, AddressUrl).Respond("application/json", """{ "resultCode": "OK" }""");
+        CachingHouseholdBackend backend = CreateBackend(StateBackendTestConfig.DcLookup().WithAddressUpdate(AddressUpdate()));
+        _cache.FailWrites = true;
+
+        WriteResult result = await backend.UpdateAddressAsync(AddressRequest("ada@example.test"));
+
+        Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public async Task RequestCardReplacementAsync_WhenInvalidationFails_SurfacesBackendException()
+    {
+        CachingHouseholdBackend backend = CreateBackend();
+        _cache.FailWrites = true;
+
+        await Assert.ThrowsAsync<NotSupportedException>(() => backend.RequestCardReplacementAsync(
+            new CardReplacementRequest(["case-token"]) { HouseholdIdentifier = "ada@example.test" }));
     }
 
     [Fact]

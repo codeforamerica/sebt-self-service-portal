@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Hybrid;
+using Microsoft.Extensions.Logging;
 using SEBT.Portal.Core.Services;
 using SEBT.Portal.Core.StateBackends;
 
@@ -17,10 +18,16 @@ public sealed class CachingHouseholdBackend :
     private const string KeyPrefix = "state-backend:household:";
     private const string TagPrefix = "state-backend:household-id:";
 
+    private static readonly HybridCacheEntryOptions ReadOnlyOptions = new()
+    {
+        Flags = HybridCacheEntryFlags.DisableLocalCacheWrite | HybridCacheEntryFlags.DisableDistributedCacheWrite,
+    };
+
     private readonly ConfigurableStateBackend _inner;
     private readonly HybridCache _cache;
     private readonly IIdentifierHasher _hasher;
     private readonly StateBackendCacheSettings _settings;
+    private readonly ILogger<CachingHouseholdBackend> _logger;
     private readonly HybridCacheEntryOptions _foundOptions;
     private readonly HybridCacheEntryOptions _notFoundOptions;
 
@@ -29,17 +36,20 @@ public sealed class CachingHouseholdBackend :
         ConfigurableStateBackend inner,
         HybridCache cache,
         IIdentifierHasher hasher,
-        StateBackendCacheSettings settings)
+        StateBackendCacheSettings settings,
+        ILogger<CachingHouseholdBackend> logger)
     {
         ArgumentNullException.ThrowIfNull(inner);
         ArgumentNullException.ThrowIfNull(cache);
         ArgumentNullException.ThrowIfNull(hasher);
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(logger);
 
         _inner = inner;
         _cache = cache;
         _hasher = hasher;
         _settings = settings;
+        _logger = logger;
         _foundOptions = new HybridCacheEntryOptions
         {
             Expiration = TimeSpan.FromMinutes(settings.TtlMinutes),
@@ -68,29 +78,21 @@ public sealed class CachingHouseholdBackend :
         string[] tags = [TagFor(request.HouseholdIdentifier)];
         var fetch = new LookupFetch(_inner, request);
 
+        // GetOrCreateAsync can't vary the TTL by result, so it only reads here; a fresh fetch is
+        // stored below once we know whether it found a household.
         string responseJson = await _cache.GetOrCreateAsync(
             key,
             fetch,
             static (state, ct) => state.FetchAsync(ct),
-            _foundOptions,
+            ReadOnlyOptions,
             tags,
             cancellationToken).ConfigureAwait(false);
 
         HouseholdLookupResult result = _inner.MapHouseholdResponseJson(responseJson);
 
-        // GetOrCreateAsync uses one TTL for every result. Shorten not-found entries, but only on the
-        // fetch that created them so repeat hits don't extend the TTL.
-        if (fetch.Fetched && result.Status == HouseholdLookupStatus.NotFound)
+        if (fetch.Fetched)
         {
-            if (_settings.NegativeCacheSeconds == 0)
-            {
-                await _cache.RemoveAsync(key, cancellationToken).ConfigureAwait(false);
-            }
-            else
-            {
-                await _cache.SetAsync(key, responseJson, _notFoundOptions, tags, cancellationToken)
-                    .ConfigureAwait(false);
-            }
+            await TryStoreAsync(key, responseJson, tags, result.Status).ConfigureAwait(false);
         }
 
         return result;
@@ -128,8 +130,30 @@ public sealed class CachingHouseholdBackend :
         }
     }
 
-    // Runs after failed writes too, since the backend may have applied them. Ignores cancellation
-    // so an aborted request still clears the entry.
+    // A cache failure is logged and swallowed so it never replaces the lookup result.
+    private async Task TryStoreAsync(
+        string key, string responseJson, string[] tags, HouseholdLookupStatus status)
+    {
+        bool found = status == HouseholdLookupStatus.Found;
+        if (!found && _settings.NegativeCacheSeconds == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await _cache.SetAsync(
+                key, responseJson, found ? _foundOptions : _notFoundOptions, tags, CancellationToken.None)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to cache a household lookup; the next lookup will call the state backend.");
+        }
+    }
+
+    // Runs after failed writes too, since the backend may have applied them. Ignores cancellation,
+    // and logs cache failures instead of throwing so the write's own result reaches the caller.
     private async Task InvalidateAsync(string? householdIdentifier)
     {
         if (string.IsNullOrWhiteSpace(householdIdentifier))
@@ -137,7 +161,17 @@ public sealed class CachingHouseholdBackend :
             return;
         }
 
-        await _cache.RemoveByTagAsync(TagFor(householdIdentifier), CancellationToken.None).ConfigureAwait(false);
+        try
+        {
+            await _cache.RemoveByTagAsync(TagFor(householdIdentifier), CancellationToken.None).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(
+                ex,
+                "Failed to invalidate cached household lookups after a write; they may be stale for up to {TtlMinutes} minutes.",
+                _settings.TtlMinutes);
+        }
     }
 
     // Uses HashExact because Hash strips dashes, which would give a-b@x.test and ab@x.test the same key.

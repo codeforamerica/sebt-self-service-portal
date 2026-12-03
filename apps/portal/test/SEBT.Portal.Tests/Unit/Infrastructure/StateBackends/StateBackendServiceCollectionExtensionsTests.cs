@@ -161,6 +161,7 @@ public class StateBackendServiceCollectionExtensionsTests
             services.AddSingleton<IConfiguration>(config);
             services.AddSingleton<HybridCache>(new RecordingHybridCache());
             services.AddSingleton(Substitute.For<IIdentifierHasher>());
+            services.AddLogging();
 
             services.AddConfigurableStateBackend(config);
 

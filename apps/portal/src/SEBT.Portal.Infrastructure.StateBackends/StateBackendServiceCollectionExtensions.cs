@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using SEBT.Portal.Core.Services;
 using SEBT.Portal.Core.StateBackends;
 using SEBT.Portal.Core.StateBackends.Configuration;
@@ -81,7 +82,8 @@ public static class StateBackendServiceCollectionExtensions
                 sp.GetRequiredService<ConfigurableStateBackend>(),
                 sp.GetRequiredService<HybridCache>(),
                 sp.GetRequiredService<IIdentifierHasher>(),
-                cacheSettings));
+                cacheSettings,
+                sp.GetRequiredService<ILogger<CachingHouseholdBackend>>()));
             services.AddSingleton<IHouseholdLookupBackend>(sp => sp.GetRequiredService<CachingHouseholdBackend>());
             services.AddSingleton<ICardReplacementBackend>(sp => sp.GetRequiredService<CachingHouseholdBackend>());
             services.AddSingleton<IAddressUpdateBackend>(sp => sp.GetRequiredService<CachingHouseholdBackend>());
