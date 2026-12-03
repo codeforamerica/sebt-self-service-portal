@@ -39,7 +39,9 @@ export default function RequestReplacementCardsPage() {
 
   return (
     <div className="grid-container maxw-tablet padding-top-4 padding-bottom-4">
-      <PageHeading className="font-sans-xl text-primary">{tOptional('title')}</PageHeading>
+      <PageHeading className="font-sans-xl text-primary">
+        {tOptional('cardSelectionTitle')}
+      </PageHeading>
       <CardSelection confirmPath="/cards/request/confirm" />
     </div>
   )

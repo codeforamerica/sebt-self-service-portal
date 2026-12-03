@@ -30,7 +30,7 @@ type ParityCase = {
   translations: { lang: string; value: string }[]
 }
 
-// DC optionalId.cardNumber is intentionally absent: it is empty for DC (only CO
+// DC optionalId.cardSelectionCardNumber is intentionally absent: it is empty for DC (only CO
 // shows a card number), so there is no English baseline to anchor against.
 const CASES: ParityCase[] = [
   {
@@ -42,11 +42,11 @@ const CASES: ParityCase[] = [
     ]
   },
   {
-    id: "dc optionalId.who'sCard",
-    english: enDcOptionalId["who'sCard"],
+    id: "dc optionalId.cardSelectionWho'sCard",
+    english: enDcOptionalId["cardSelectionWho'sCard"],
     translations: [
-      { lang: 'es', value: esDcOptionalId["who'sCard"] },
-      { lang: 'am', value: amDcOptionalId["who'sCard"] }
+      { lang: 'es', value: esDcOptionalId["cardSelectionWho'sCard"] },
+      { lang: 'am', value: amDcOptionalId["cardSelectionWho'sCard"] }
     ]
   },
   {
@@ -55,14 +55,14 @@ const CASES: ParityCase[] = [
     translations: [{ lang: 'es', value: esCoResult['pre-title'] }]
   },
   {
-    id: "co optionalId.who'sCard",
-    english: enCoOptionalId["who'sCard"],
-    translations: [{ lang: 'es', value: esCoOptionalId["who'sCard"] }]
+    id: "co optionalId.cardSelectionWho'sCard",
+    english: enCoOptionalId["cardSelectionWho'sCard"],
+    translations: [{ lang: 'es', value: esCoOptionalId["cardSelectionWho'sCard"] }]
   },
   {
-    id: 'co optionalId.cardNumber',
-    english: enCoOptionalId['cardNumber'],
-    translations: [{ lang: 'es', value: esCoOptionalId['cardNumber'] }]
+    id: 'co optionalId.cardSelectionCardNumber',
+    english: enCoOptionalId['cardSelectionCardNumber'],
+    translations: [{ lang: 'es', value: esCoOptionalId['cardSelectionCardNumber'] }]
   }
 ]
 

@@ -443,6 +443,69 @@ describe('AddressForm', () => {
     }
   })
 
+  describe('street-length copy with a {{limit}} placeholder', () => {
+    let bundle: Record<string, string>
+
+    beforeEach(() => {
+      bundle = structuredClone(i18n.getResourceBundle('en', 'confirmInfo')) as Record<
+        string,
+        string
+      >
+      i18n.addResourceBundle(
+        'en',
+        'confirmInfo',
+        {
+          helperStreetAddress: 'Enter a street address shorter than {{limit}} characters.',
+          validationStreetAddress: 'Use fewer than {{limit}} characters.',
+          alertBody: 'There was an issue. Enter a street address shorter than {{limit}} characters.'
+        },
+        true,
+        true
+      )
+    })
+
+    afterEach(() => {
+      i18n.removeResourceBundle('en', 'confirmInfo')
+      i18n.addResourceBundle('en', 'confirmInfo', bundle, true, true)
+    })
+
+    it('fills in the limit for a street address the form rejects', async () => {
+      const { user } = renderForm()
+
+      await user.type(getStreetInput(), '1234567890 Northeast Pennsylvania Ave NW')
+      await user.type(getPostalInput(), '20001')
+      await user.click(screen.getByRole('button', { name: /continue/i }))
+
+      await waitFor(() => {
+        expect(document.querySelector('.usa-error-message')).toHaveTextContent(
+          'Enter a street address shorter than 30 characters.'
+        )
+        expect(document.getElementById('site-alerts')).toHaveTextContent(
+          'Enter a street address shorter than 30 characters.'
+        )
+      })
+    })
+
+    it('fills in the limit for a street address the backend rejects as too long', async () => {
+      server.use(
+        http.put('/api/household/address', () =>
+          HttpResponse.json({ status: 'invalid', reason: 'too_long' }, { status: 422 })
+        )
+      )
+      const { user } = renderForm()
+
+      await user.type(getStreetInput(), '123 Main St NW')
+      await user.type(getPostalInput(), '20001')
+      await user.click(screen.getByRole('button', { name: /continue/i }))
+
+      await waitFor(() => {
+        expect(document.querySelector('.usa-error-message')).toHaveTextContent(
+          'Use fewer than 30 characters.'
+        )
+      })
+    })
+  })
+
   it('shows page-level error alert with contact link when backend rejects an unabbreviatable long address', async () => {
     server.use(
       http.put('/api/household/address', () =>

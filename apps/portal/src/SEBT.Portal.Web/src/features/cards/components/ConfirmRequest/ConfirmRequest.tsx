@@ -138,10 +138,10 @@ export function ConfirmRequest({ cases, address, onBack }: ConfirmRequestProps) 
             <ul className="usa-list">
               {cases.map((c) => (
                 <li key={c.summerEBTCaseID}>
-                  {fillCardPlaceholders(tOptional("who'sCard"), c)}
+                  {fillCardPlaceholders(tOptional("cardSelectionWho'sCard"), c)}
                   {identifiesCardByLastFour && c.ebtCardLastFour && (
                     <span className="display-block">
-                      {fillCardPlaceholders(tOptional('cardNumber'), c)}
+                      {fillCardPlaceholders(tOptional('cardSelectionCardNumber'), c)}
                     </span>
                   )}
                 </li>

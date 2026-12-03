@@ -16,10 +16,10 @@ export function OtpLoginPage({ state }: { state: StateCode }) {
             id="login-title"
             className="font-sans-xl text-bold line-height-sans-1 margin-bottom-3"
           >
-            {t('title')}
+            {t('otpTitle')}
           </PageHeading>
 
-          <p className="margin-top-4 font-sans-sm">{t('body')}</p>
+          <p className="margin-top-4 font-sans-sm">{t('otpBody')}</p>
           <LoginForm />
 
           <p className="margin-top-4 font-sans-sm">

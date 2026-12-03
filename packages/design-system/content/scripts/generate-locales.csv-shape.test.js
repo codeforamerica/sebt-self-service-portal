@@ -60,6 +60,7 @@ function generate(rows, { runDir = join(dir, `run-${runCount++}`), args = [] } =
       '--out-dir', join(runDir, 'locales'),
       '--ts-out', join(runDir, 'resources.ts'),
       '--app', 'portal',
+      '--states', 'dc',
       ...args
     ],
     { encoding: 'utf8' }
@@ -153,7 +154,10 @@ describe('two pages that write to one namespace', () => {
   ])('keep the card selection and bulk confirm titles apart, %s', (_order, rows) => {
     const optionalId = localesFrom([header, ...rows])['en/dc/optionalId.json']
 
-    expect(optionalId).toEqual({ title: 'Which cards need to be replaced?', confirmTitle: 'A few things to know' })
+    expect(optionalId).toEqual({
+      cardSelectionTitle: 'Which cards need to be replaced?',
+      confirmTitle: 'A few things to know'
+    })
   })
 
   it.each([

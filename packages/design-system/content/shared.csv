@@ -1,0 +1,1232 @@
+ ,Figma Preview URL,⚪ SOURCE English,⚪ SOURCE Español,Status,Environment,Notes,👓,Suggestions,Suggested Machine Translation
+S1 - Landing Page - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=118-15521&t=QplL0t454OGRq59s-4,Find out if your child will get $120 in summer food benefits,¿Su hijo o hija recibirá $120 para alimentos este verano?,Ready,,,3.7,"Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",Averigua si tu hijo recibirá 120 dólares en beneficios alimentarios de verano.
+S1 - Landing Page - Body,,"Each eligible child can get **one $120 payment**. Summer EBT (SUN Bucks) benefits are available for [YYYY].
+
+Tap “Check enrollment” and enter your child’s information to find out if they were automatically enrolled.","Cada niño o niña que califica puede recibir un **pago único de $120**. Los beneficios de Summer EBT (SUN Bucks) están disponibles para [YYYY].
+
+Toque “Verificar inscripción” e ingrese los datos de su hijo o hija para saber si fue inscrito automáticamente.",Ready,,,8.1,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""automatically enrolled"" → ""already signed up"", ""eligible"" → ""qualify""","Cada niño elegible puede recibir **un pago de $120**. Los beneficios de Summer EBT (SUN Bucks) están disponibles para [AAAA].
+
+Toca “Verificar inscripción” e ingresa la información de tu hijo para saber si se inscribió automáticamente."
+S1 - Landing Page - Action,,Check enrollment,Verificar inscripción,Ready,,,8.8,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""enroll"" → ""sign up"", ""enrollment"" → ""sign-up""",Verificar inscripción
+S1 - Landing Page - Action Español,,Verificar inscripción,Check enrollment,Ready,,,,,Verificar inscripción
+S1 - Landing Page - Action Amharic,,ምዝገባን ያረጋግጡ,ምዝገባን ያረጋግጡ,—,,,,,ምዝገባን ያረጋግጡ
+S1 - Landing Page - Action Subtext,,Safe and secure,Seguro y protegido,!N/A!,!N/A!,Deprecated,,,Seguro y protegido
+S1 - Landing Page - Accordion Title,,How do I know if my child can get Summer EBT?,¿Cómo sé si mi hijo o hija califica para recibir Summer EBT?,Ready,,,1.6,Looks good! Text is clear and readable.,¿Cómo puedo saber si mi hijo puede recibir la tarjeta EBT de verano?
+S1 - Landing Page - Body 2,,Your child may be automatically enrolled if they attend a school that offers the National School Lunch Program (NSLP) or School Breakfast Program (SBP) **and** meet one of these requirements:,Es posible que su hijo o hija ya esté inscrito automáticamente si asiste a una escuela que participa en el Programa Nacional de Almuerzos Escolares (NSLP) o el Programa de Desayunos Escolares (SBP) **y** cumple alguno de estos requisitos:,Ready,,,14.6,"Sentences are very long (avg 30 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""automatically enrolled"" → ""already signed up"", ""requirement"" → ""rule"", ""enroll"" → ""sign up""",Su hijo/a puede ser inscrito/a automáticamente si asiste a una escuela que ofrece el Programa Nacional de Almuerzo Escolar (NSLP) o el Programa de Desayuno Escolar (SBP) **y** cumple con uno de estos requisitos:
+S1 - Landing Page - Body 3,,"They received SNAP (formerly food stamps) or TANF (cash assistance) benefits, 
+They live in a household with a low income. We can help you find out if your household income qualifies.
+They get Medicaid, or you submitted an income form to their school.
+Were houseless, between homes, in foster care, or in the Migrant Education Program.","Recibe SNAP (antes conocido como cupones para alimentos) o TANF (ayuda en efectivo).
+Vive en un hogar con bajos ingresos. Podemos ayudarle a saber si su hogar califica.
+Recibe Medicaid o usted entregó un formulario con los ingresos de su hogar a la escuela.
+No tiene un lugar donde vivir, se queda en distintas casas, vive en un hogar de acogida (foster care) o participa en el Programa de Educación para Estudiantes Migrantes.",Ready,,,7.1,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""submit"" → ""send"", ""assistance"" → ""help""","Recibieron beneficios de SNAP (antes cupones de alimentos) o TANF (asistencia en efectivo).
+Viven en un hogar con bajos ingresos. Podemos ayudarle a determinar si los ingresos de su hogar califican.
+
+Reciben Medicaid o usted presentó un formulario de ingresos a su escuela.
+
+Estaban sin hogar, entre hogares, en hogares de acogida o en el Programa de Educación para Migrantes."
+S1 - Landing Page - Body 4,,Children ages 6–17 who do not attend a school that offers NSLP or SBP may also be automatically enrolled if they meet one of these requirements.,Los niños de 6 a 17 años que no asisten a una escuela con estos programas de comidas también podrían estar inscritos automáticamente si cumplen alguno de estos requisitos.,Ready,,,13,"Sentences are a bit long (avg 25 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""automatically enrolled"" → ""already signed up"", ""requirement"" → ""rule"", ""enroll"" → ""sign up""",Los niños de entre 6 y 17 años que no asistan a una escuela que ofrezca el Programa Nacional de Almuerzos Escolares (NSLP) o el Programa de Preparación Escolar (SBP) también pueden ser inscritos automáticamente si cumplen con alguno de estos requisitos.
+S1 - Landing Page - Body 5,,"Other children may be eligible, but their parent or guardian needs to apply.","Otros niños también podrían calificar, pero sus padres, cuidadores o tutores deben aplicar.",Ready,,,7.6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""eligible"" → ""qualify""","Otros niños pueden ser elegibles, pero su padre, madre o tutor legal debe presentar la solicitud."
+S1 - Landing Page - Body 6,,Tap “Check enrollment” to find out if your child was automatically enrolled.,"Para saber si su hijo o hija está inscrito, ingrese sus datos en “Verificar inscripción”.",Ready,,,9.7,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""automatically enrolled"" → ""already signed up"", ""enroll"" → ""sign up"", ""enrollment"" → ""sign-up""",Pulsa “Comprobar inscripción” para averiguar si tu hijo/a se ha inscrito automáticamente.
+S1 - Landing Page - Closed - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=91-26032&t=QplL0t454OGRq59s-4,Enrollment in Summer EBT (SUN Bucks) for [YYYY] is now closed,Las inscripciones para Summer EBT (SUN Bucks) de [YYYY] ya están cerradas,Ready,,Uses program year,4.8,"Simpler alternatives: ""enroll"" → ""sign up"", ""enrollment"" → ""sign-up""",La inscripción para el programa Summer EBT (SUN Bucks) para [AAAA] ya está cerrada.
+S1 - Landing Page - Closed - Subtitle,,Find out if your child got $120 in summer food benefits,¿Su hijo o hija recibió $120 para alimentos este verano?,Ready,,,3.7,"Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",Averigua si tu hijo recibió $120 en beneficios alimentarios de verano.
+S1 - Landing Page - Closed - Body,,"Each eligible child got **one $120 payment** for summer groceries. Most eligible children got this payment automatically. Some families needed to submit an application.
+
+Tap ""Check enrollment"" and enter your child's information to see if they were enrolled. ","Cada niño que calificaba recibió un **pago único de $120** para alimentos este verano. La mayoría de los niños que calificaban recibieron el pago automáticamente. Algunas familias tuvieron que aplicar.
+
+Toque “Verificar inscripción” e ingrese los datos de su hijo o hija para saber si estuvo inscrito.",Ready,,,9.4,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Possible passive voice: ""were enrolled"". Try active voice.
+
+Simpler alternatives: ""application"" → ""form to apply"", ""an application"" → ""the form to apply for"", ""submit"" → ""send"", ""eligible"" → ""qualify""","Cada niño elegible recibió **un pago de $120** para la compra de alimentos durante el verano. La mayoría de los niños elegibles recibieron este pago automáticamente. Algunas familias tuvieron que presentar una solicitud.
+
+Toca ""Verificar inscripción"" e ingresa la información de tu hijo para comprobar si está inscrito."
+S1 - Landing Page - Closed - Action,,Check enrollment,Verificar inscripción,Ready,,,8.8,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""enroll"" → ""sign up"", ""enrollment"" → ""sign-up""",Verificar inscripción
+S1 - Landing Page - Closed - Action Español,,Verificar inscripción,Check enrollment,Ready,,,,,Verificar inscripción
+S1 - Landing Page - Closed - Action Amharic,,ምዝገባን ያረጋግጡ,ምዝገባን ያረጋግጡ,Ready,,,,,ምዝገባን ያረጋግጡ
+S1 - Landing Page - Closed - Accordion Title,,How do I know if my child got Summer EBT?,¿Cómo sé si mi hijo o hija recibió Summer EBT?,Ready,,,1.3,Looks good! Text is clear and readable.,¿Cómo puedo saber si mi hijo recibió el programa EBT de verano?
+S1 - Landing Page - Closed - Body 2,,Your child may have been automatically enrolled if they went to a school that offered the National School Lunch Program (NSLP) or School Breakfast Program (SBP) **and** met one of these requirements:,Es posible que tu hijo o hija haya sido inscrito automáticamente si asistía a una escuela que ofrece el Programa Nacional de Desayunos o Almuerzos Escolares (NSLP) **y** se encontraba en alguna de estas situaciones:,Ready,,"Uses program year
+Uses application closing date",15,"Sentences are very long (avg 32 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""automatically enrolled"" → ""already signed up"", ""requirement"" → ""rule"", ""enroll"" → ""sign up""",Es posible que su hijo haya sido inscrito automáticamente si asistió a una escuela que ofrecía el Programa Nacional de Almuerzos Escolares (NSLP) o el Programa de Desayunos Escolares (SBP) **y** cumplía con uno de estos requisitos:
+S1 - Landing Page - Closed - Body 3,,"They received SNAP (formerly food stamps) or TANF (cash assistance) benefits, 
+They live in a household with a low income. We can help you find out if your household income qualifies.
+They get Medicaid, or you submitted an income form to their school.
+Were houseless, between homes, in foster care, or in the Migrant Education Program.","Recibía SNAP (antes conocido como cupones para alimentos) o TANF (ayuda en efectivo).
+Vivía en un hogar con bajos ingresos. Podemos ayudarle a saber si su hogar califica.
+Recibía Medicaid o usted entregó un formulario con los ingresos de su hogar a la escuela.
+No tenía un lugar donde vivir, se quedaba en distintas casas, vivía en un hogar de acogida (foster care) o participaba en el Programa de Educación para Estudiantes Migrantes",Ready,,,7.1,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""submit"" → ""send"", ""assistance"" → ""help""","Recibieron beneficios de SNAP (antes cupones de alimentos) o TANF (asistencia en efectivo).
+Viven en un hogar con bajos ingresos. Podemos ayudarle a determinar si los ingresos de su hogar califican.
+
+Reciben Medicaid o usted presentó un formulario de ingresos a su escuela.
+
+Estaban sin hogar, entre hogares, en hogares de acogida o en el Programa de Educación para Migrantes."
+S1 - Landing Page - Closed - Body 4,,"Children ages 6–17 who did not attend a school that offered NSLP or SBP may also have been automatically enrolled if they met one of these requirements.
+
+Other children may have been eligible, but their parent or guardian needed to apply.","Los niños de 6 a 17 años que no asistían a una escuela con estos programas de comidas también podrían haber sido inscritos automáticamente si cumplían alguno de estos requisitos.
+
+Otros niños podrían haber calificado, pero sus padres, cuidadores o tutores tenían que aplicar.",Ready,,,11.1,"Sentences are a bit long (avg 20 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""automatically enrolled"" → ""already signed up"", ""eligible"" → ""qualify"", ""requirement"" → ""rule"", ""enroll"" → ""sign up""
+
+Adverbs to review: automatically, apply. Consider removing or rephrasing.","Los niños de entre 6 y 17 años que no asistían a una escuela que ofreciera el Programa Nacional de Almuerzos Escolares (NSLP) o el Programa de Preparación Escolar (SBP) también podrían haber sido inscritos automáticamente si cumplían con alguno de estos requisitos.
+
+Otros niños podrían haber sido elegibles, pero sus padres o tutores debían solicitarlo."
+S1 - Landing Page - Closed - Body 6,,Tap “Check enrollment” to find out if your child was automatically enrolled.,"Para saber si su hijo o hija estuvo inscrito, ingrese sus datos en “Verificar inscripción”.",Ready,,,9.7,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""automatically enrolled"" → ""already signed up"", ""enroll"" → ""sign up"", ""enrollment"" → ""sign-up""",Pulsa “Comprobar inscripción” para averiguar si tu hijo/a se ha inscrito automáticamente.
+S1 - Disclaimer - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=125-13749&t=QplL0t454OGRq59s-4,"First, we’ll check if your child is already enrolled","Primero, revisaremos si su hijo o hija ya está inscrito",Ready,,,5,"Simpler alternatives: ""enroll"" → ""sign up""","Primero, comprobaremos si su hijo ya está matriculado."
+S1 - Disclaimer - Body 1,,!N/A!,!N/A!,!N/A!,!N/A!,,-3.4,Looks good! Text is clear and readable.,!¡N / A!
+S1 - Disclaimer - Body 2,,"If they are, we can tell you how we issued the benefit to them.","Si lo estaba, le diremos cómo se enviaron sus beneficios.",Ready,,,4.2,"Simpler alternatives: ""benefit"" → ""help""","Si es así, podemos explicarle cómo les otorgamos el beneficio."
+S1 - Disclaimer - Body 3,,The information you provide will be kept private and secure.,Su información se mantendrá privada y segura.,Ready,,,7.2,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""provide"" → ""give"", ""information"" → ""details""",La información que proporcione se mantendrá privada y segura.
+S1 - Disclaimer - Body 4,,Using this tool will not affect your potential Summer EBT benefits or other benefits you get.,Usar esta herramienta no afectará tus posibles beneficios de Summer EBT ni otros beneficios que recibes.,Ready,,,9.8,"Sentences are a bit long (avg 16 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",El uso de esta herramienta no afectará sus posibles beneficios de EBT de verano ni otros beneficios que reciba.
+S1 - Disclaimer - Closed - Body 1,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=94-26624&t=QplL0t454OGRq59s-4,"First, we'll check if your child was enrolled.","Primero, revisaremos si su hijo o hija estaba inscrito.",Ready,,,2.3,"Possible passive voice: ""was enrolled"". Try active voice.
+
+Simpler alternatives: ""enroll"" → ""sign up""","Primero, comprobaremos si su hijo/a está matriculado/a."
+S1 - Disclaimer - Closed - Body 2,,!N/A!,!N/A!,!N/A!,!N/A!,,-3.4,Looks good! Text is clear and readable.,!¡N / A!
+S1 - Disclaimer - Closed - Body 4,,Using this tool will not affect your potential Summer EBT benefits or other benefits you get.,Usar esta herramienta no afectará los beneficios de Summer EBT que podría recibir ni otros beneficios que ya recibe.,Ready,,,9.8,"Sentences are a bit long (avg 16 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",El uso de esta herramienta no afectará sus posibles beneficios de EBT de verano ni otros beneficios que reciba.
+S1 - Personal Information - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=125-13751&t=QplL0t454OGRq59s-4,Check if your child is already enrolled in Summer EBT,¿Su hijo o hija ya está inscrito en Summer EBT?,Ready,,,6,"Simpler alternatives: ""enroll"" → ""sign up""",Compruebe si su hijo ya está inscrito en el programa Summer EBT.
+S1 - Personal Information - Body,,Please provide your child's information in the required fields below.,Ingrese los datos de su hijo o hija en los campos obligatorios.,Ready,,,8.4,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""provide"" → ""give"", ""information"" → ""details""","Por favor, complete los campos obligatorios a continuación con la información de su hijo/a."
+S1 - Personal Information - Label First Name,,Child’s first name,Primer nombre de su hijo o hija ,Ready,,,-2.6,Looks good! Text is clear and readable.,Nombre del niño
+S1 - Personal Information - Label Middle Name,,Child’s middle name,Segundo nombre de su hijo o hija,Ready,,,-2.6,Looks good! Text is clear and readable.,Segundo nombre del niño
+S1 - Personal Information - Label Last Name,,Child’s last name,Primer apellido de su hijo o hija,Ready,,,-2.6,Looks good! Text is clear and readable.,Apellido del niño
+S1 - Personal Information - Label Birthdate,,Child’s birthdate,Fecha de nacimiento de su hijo o hija,Ready,,,2.9,Looks good! Text is clear and readable.,Fecha de nacimiento del niño
+S1 - Personal Information - Label Month,,Month,Mes,Ready,,,-3.4,Looks good! Text is clear and readable.,Mes
+S1 - Personal Information - Label Day,,Day,Día,Ready,,,-3.4,Looks good! Text is clear and readable.,Día
+S1 - Personal Information - Label Year,,Year,Año,Ready,,,-3.4,Looks good! Text is clear and readable.,Año
+S1 - Personal Information - Closed - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=95-26925&t=QplL0t454OGRq59s-4,Check if your child was enrolled in Summer EBT for Summer [YYYY],¿Su hijo o hija estuvo inscrito en Summer EBT para el verano de [YYYY]?,Ready,,Uses program year,4.8,"Possible passive voice: ""was enrolled"". Try active voice.
+
+Simpler alternatives: ""enroll"" → ""sign up""",Verifique si su hijo estuvo inscrito en el programa EBT de verano para el verano [AAAA].
+S1 - Personal Information - Closed - Body,,Please provide your child's information in the required fields below.,Ingrese los datos de su hijo o hija en los campos obligatorios.,Ready,,,8.4,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""provide"" → ""give"", ""information"" → ""details""","Por favor, complete los campos obligatorios a continuación con la información de su hijo/a."
+S1 - Confirm Personal Information - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=125-13753&t=QplL0t454OGRq59s-4,Review your children’s information,Revise los datos de sus hijos,Ready,,,12.5,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""information"" → ""details""",Revise la información de sus hijos
+S1 - Confirm Personal Information - Body,,"Review your children’s information below. You may add another child to see if they were enrolled, too. 
+
+Tap ""Check enrollment"" if you've finished adding children.","Revise los datos a continuación. Puede agregar a otro hijo o hija para saber si también estaba inscrito.
+
+Cuando termine de agregar a sus hijos, toque “Verificar inscripción”.",Ready,,,7,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""were enrolled"". Try active voice.
+
+Simpler alternatives: ""information"" → ""details"", ""enroll"" → ""sign up"", ""enrollment"" → ""sign-up""","Revisa la información de tus hijos a continuación. Puedes añadir otro hijo para comprobar si también está inscrito.
+
+Pulsa «Comprobar inscripción» cuando hayas terminado de añadir a tus hijos."
+S1 - Confirm Personal Information - Table Name Heading,,Name,Nombre,Ready,,,-3.4,Looks good! Text is clear and readable.,Nombre
+S1 - Confirm Personal Information - Table Name Value,,[First name] [M.] [Last name],[Nombre] [Inicial del segundo nombre] [Primer apellido],Ready,,,-2.8,Looks good! Text is clear and readable.,[Nombre] [Sr.] [Apellido]
+S1 - Confirm Personal Information - Table Birthdate Heading,,Birthdate,Fecha de nacimiento,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Fecha de nacimiento
+S1 - Confirm Personal Information - Table Birthdate Value,,"[Month], [Day] [Year]",[día] de [mes] de [año],Ready,,Note alternate date formatting in Español.,-2.6,Looks good! Text is clear and readable.,"[Mes], [Día] [Año]"
+S1 - Confirm Personal Information - Table Action,,Update this child's details,Actualizar datos,Ready,,,3.7,Looks good! Text is clear and readable.,Actualizar los datos de este niño
+S1 - Confirm Personal Information - Action Add,,Add another child,Agregar otro hijo o hija,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Agregar otro niño
+S1 - Confirm Personal Information - Closed - Body,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=95-27052&t=QplL0t454OGRq59s-4,"Review your children’s information below. You may add another child to see if they were enrolled, too. 
+
+Tap ""Check enrollment"" if you've finished adding children.","Revise los datos a continuación. Puede agregar a otro hijo o hija para saber si también estaba inscrito.
+
+Cuando termine de agregar a sus hijos, toque “Verificar inscripción”.",Ready,,Deprecated,7,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""were enrolled"". Try active voice.
+
+Simpler alternatives: ""information"" → ""details"", ""enroll"" → ""sign up"", ""enrollment"" → ""sign-up""","Revisa la información de tus hijos a continuación. Puedes añadir otro hijo para comprobar si también está inscrito.
+
+Pulsa «Comprobar inscripción» cuando hayas terminado de añadir a tus hijos."
+S1 - Optional ID Information - Title,,We checked our records and need more information to see if this child can get Summer EBT (SUN Bucks),Revisamos nuestros registros y necesitamos más información para ver si este niño/a puede recibir Summer EBT (SUN Bucks),!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Hemos revisado nuestros registros y necesitamos más información para determinar si este niño puede recibir el programa Summer EBT (SUN Bucks).
+S1 - Optional ID Information - Body,,"We suggest providing either the child's school ID, SNAP (food stamps), TANF (cash assistance), or Medicaid number, if you have them. We can give you a better answer about whether they are pre-approved.","Sugerimos que proporciones el número de identificación estudiantil, número de SNAP, TANF (cash assistance) o Medicaid del niño/a, si los tienes. Así podemos darte una mejor respuesta sobre si ya están preaprobados.",!N/A!,!N/A!,"Add where to find resource. Screen was never implemented, but saving content for future purposes.",,,"Le sugerimos que proporcione la identificación escolar del niño, el número de SNAP (cupones de alimentos), TANF (asistencia económica) o Medicaid, si los tiene. Así podremos darle una respuesta más precisa sobre si están preaprobados."
+S1 - Optional ID Information - Label Which ID,,Which ID number can you provide?,¿Qué número de identificación puedes proporcionar?,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,¿Qué número de identificación puede proporcionar?
+S1 - Optional ID Information - Option Child ID,,School ID,Identificación de estudiante única,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Carné escolar
+S1 - Optional ID Information - Option Helper Child ID,,This number is the universal school ID number for your child.,Este es el número de identificación universal de estudiante de tu niño/a,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Este número es el número de identificación escolar universal de su hijo/a.
+S1 - Optional ID Information - Option Medicaid ID,,Medicaid identification number (CIN / I-CIN),Número de identificación de Medicaid (CIN / I-CIN),!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Número de identificación de Medicaid (CIN / I-CIN)
+S1 - Optional ID Information - Option Helper Medicaid ID,,This number can be found on your child's Medicaid program notices and is typically 7 or 8 digits long.,Este número se puede encontrar en los avisos del programa Medicaid de tu niño/a y suele tener entre 7 y 8 dígitos.,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Este número se puede encontrar en los avisos del programa Medicaid de su hijo y suele tener 7 u 8 dígitos.
+S1 - Optional ID Information - Option SNAP Case Number,,SNAP case number,Número de caso de SNAP,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Número de caso de SNAP
+S1 - Optional ID Information - Option Helper SNAP Case Number,,This number can be found on your child's SNAP program notices and is typically 7 or 8 digits long.,Este número se puede encontrar en los avisos del programa SNAP de tu niño/a y suele tener 7 u 8 dígitos.,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Este número se puede encontrar en los avisos del programa SNAP de su hijo y suele tener 7 u 8 dígitos.
+S1 - Optional ID Information - Option TANF ID,,TANF identification number,Número de identificación de TANF,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Número de identificación de TANF
+S1 - Optional ID Information - Option Helper TANF ID,,This number can be found on your child's TANF program notices and is typically 7 or 8 digits long.,Este número se puede encontrar en los avisos del programa TANF de tu niño/a y suele tener 7 u 8 dígitos.,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Este número se puede encontrar en los avisos del programa TANF de su hijo y suele tener 7 u 8 dígitos.
+S1 - Optional ID Information - Label Enter Child ID,,Enter their school ID,Ingresa su ID de estudiante único,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Ingrese su número de identificación escolar
+S1 - Optional ID Information - Label Enter Medicaid ID,,Enter their Medicaid identification number (CIN / I-CIN),Ingresa su número de identificación de Medicaid (CIN / I-CIN),!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Ingrese su número de identificación de Medicaid (CIN / I-CIN)
+S1 - Optional ID Information - Label Enter SNAP Case Number,,Enter their SNAP case number,Ingresa su número de caso SNAP,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Ingrese su número de caso de SNAP
+S1 - Optional ID Information - Label Enter TANF ID,,Enter their TANF identification number,Ingresa su número de identificación TANF,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Ingrese su número de identificación TANF
+S1 - Optional ID Information - Alert Action Log Into Portal,,Contact us if you can't provide any of the suggested ID numbers.,Contáctanos si no puedes proporcionar ninguno de los números de identificación sugeridos.,!N/A!,!N/A!,"Screen was never implemented, but saving content for future purposes.",,,Póngase en contacto con nosotros si no puede proporcionar ninguno de los números de identificación sugeridos.
+S1 - Processing - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=125-13755&t=lvrN5TDy0OGaOsOX-4,Checking enrollment,Verificando inscripción,Ready,,,,,
+S1 - Processing - Body 1,,Keep this page open while we check your children’s enrollment.,Mantenga esta página abierta mientras verificamos la inscripción de sus hijos.,Ready,,,,,
+S1 - Result - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=125-13759&t=QplL0t454OGRq59s-4,Here's the information we found,Esta es la información que encontramos,Ready,,Used on all results screens.,7.6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""information"" → ""details""",Esta es la información que encontramos
+S1 - Result - Apply for SEBT - Title,,We recommend that you fill out an application for this child,Le recomendamos completar una solicitud para este niño o niña.,!N/A!,!N/A!,Used for DC only,,,
+S1 - Result - Apply for SEBT - Body,,We don’t have enough information to enroll these children automatically. You can apply to find out if they’re eligible.,No tenemos suficientes datos para inscribirlos automáticamente. Puede aplicar para saber si califican.,Ready,,Used here and on mixed results screen,8.6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""eligible"" → ""qualify"", ""information"" → ""details"", ""enroll"" → ""sign up""
+
+Adverbs to review: automatically, apply. Consider removing or rephrasing.",No tenemos suficiente información para inscribir a estos niños automáticamente. Puede solicitar información para saber si cumplen los requisitos.
+S1 - Result - Apply for SEBT - Body 1,,The following children may not be automatically enrolled:,Es posible que los siguientes niños no estén inscritos automáticamente:,Ready,,Used here and on mixed results screen,14.1,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""automatically enrolled"" → ""already signed up"", ""enroll"" → ""sign up""",Los siguientes niños podrían no ser inscritos automáticamente:
+S1 - Result - Apply for SEBT - Action Apply,,We recommend submitting a Summer EBT (SUN Bucks) application for them,Le recomendamos que envíe una solicitud de Summer EBT (SUN Bucks) para ellos.,!N/A!,!N/A!,Used for DC only,,,Recomendamos presentar una solicitud de Summer EBT (SUN Bucks) para ellos.
+S1 - Result - Apply for SEBT - Body 2,,"Children may not be automatically enrolled because we do not have enough information to determine their eligibility. However, they may still be eligible.","Es posible que estos niños no estén inscritos automáticamente porque no tenemos suficiente información para determinar si cumplen con los requisitos. Sin embargo, aún podrían cumplirlos.",!N/A!,!N/A!,Used for DC only,,,"Es posible que los niños no se inscriban automáticamente porque no contamos con suficiente información para determinar si cumplen con los requisitos. Sin embargo, aún podrían ser elegibles."
+S1 - Result - Apply for SEBT - Body 3,,"To get summer [YYYY] food benefits, you must apply by [Month] [DD]. Applying for Summer EBT usually takes 10 minutes or less.","Para recibir beneficios de alimentos para el verano de [YYYY], debe aplicar a más tardar el [DD] de [mes]. Aplicar para Summer EBT suele tomar 10 minutos o menos.",Ready,,"Uses program year
+Uses application deadline
+Used here and on mixed results screen",6.5,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""
+
+Adverbs to review: apply, usually. Consider removing or rephrasing.","Para recibir los beneficios de alimentos de verano [AAAA], debe presentar su solicitud antes del [Mes] [DD]. Solicitar el EBT de verano generalmente toma 10 minutos o menos."
+S1 - Result - Apply for SEBT - Body 4,,"After you apply, you will be contacted once your application is reviewed.",Le avisaremos cuando hayamos revisado su solicitud.,Ready,,Used here and on mixed results screen,9.7,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""be contacted"", ""is reviewed"". Try active voice.
+
+Simpler alternatives: ""application"" → ""form to apply""","Tras enviar su solicitud, nos pondremos en contacto con usted una vez que esta haya sido revisada."
+S1 - Result - Apply for SEBT - Accordion Title,,How do I know if they're eligible?,¿Cómo sé si califican?,Ready,,Used here and on mixed results screen,2.3,"Simpler alternatives: ""eligible"" → ""qualify""",¿Cómo puedo saber si cumplen los requisitos?
+S1 - Result - Apply for SEBT - Accordion Body 1,,"Your child may be eligible if they attend a school that participates in the National School Lunch Program (NSLP) or School Breakfast Program (SBP).
+
+Your child may also be eligible if your household income is within the yearly income limit.","Su hijo o hija podría calificar si asiste a una escuela que participa en el Programa Nacional de Almuerzos Escolares (NSLP) o el Programa de Desayunos Escolares (SBP).
+
+También podría calificar si los ingresos de su hogar no superan el límite anual.",Ready,,Used here and on mixed results screen,10.5,"Sentences are a bit long (avg 20 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""eligible"" → ""qualify"", ""household"" → ""family or home""","Su hijo podría ser elegible si asiste a una escuela que participa en el Programa Nacional de Almuerzos Escolares (NSLP) o en el Programa de Desayunos Escolares (SBP).
+
+Su hijo también podría ser elegible si los ingresos de su hogar se encuentran dentro del límite anual establecido."
+S1 - Result - Apply for SEBT - Accordion Body 2,,Continue your application,Continuar con su solicitud,Ready,,Used here and on mixed results screen,17,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""application"" → ""form to apply""",Continúa con tu solicitud
+S1 - Result - Apply for SEBT - Accordion Body 3,,Select the number of people in your household to see the yearly income limit.,Seleccione cuántas personas viven en su hogar para ver el límite de ingresos anuales.,Ready,,Used here and on mixed results screen,7.6,"Simpler alternatives: ""household"" → ""family or home""",Seleccione el número de personas que viven en su hogar para ver el límite de ingresos anuales.
+S1 - Result - Apply for SEBT - Accordion Label Select Number People,,Number of people in your household,Número de personas en su hogar,Ready,,Used here and on mixed results screen,4.5,"Simpler alternatives: ""household"" → ""family or home""",Número de personas en su hogar
+S1 - Result - Apply for SEBT - Accordion Body Alert Income,,"If your household's total gross income is less than [$99,999] every year, you are likely to be eligible. Gross income is the amount before any deductions, taxes, or expenses are taken out.","Si el ingreso bruto total de su hogar es menor de [$99,999] al año, es probable que sus hijos califiquen. El ingreso bruto es lo que se recibe antes de restar deducciones, impuestos o gastos.",Ready,,Used here and on mixed results screen,9.5,"Sentences are a bit long (avg 16 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""eligible"" → ""qualify"", ""household"" → ""family or home""","Si el ingreso bruto total de su hogar es inferior a $99,999 anuales, es probable que cumpla con los requisitos. El ingreso bruto es la cantidad antes de deducciones, impuestos o gastos."
+S1 - Result - Apply for SEBT - Card 1 Title,,"To receive benefits for this summer, you must apply by [Month] [DD]",Para recibir beneficios para este verano debe presentar su solicitud antes del [DD] de [month],!N/A!,!N/A!,"Used for DC only
+Uses application deadline",,,"Para recibir los beneficios de este verano, debe presentar su solicitud antes del [Mes] [DD]."
+S1 - Result - Apply for SEBT - Card 1 Body,,"The sooner you apply, the sooner your application will be reviewed. Applying for Summer EBT usually takes 10 minutes or less.","Mientras más pronto envíes tu solicitud, más pronto la vamos a revisar. Solicitar Summer EBT normalmente toma 15 minutos o menos.",Ready,,Used here and on mixed results screen,9,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""be reviewed"". Try active voice.
+
+Simpler alternatives: ""application"" → ""form to apply""
+
+Adverbs to review: apply, usually. Consider removing or rephrasing.","Cuanto antes presentes tu solicitud, antes se revisará. Solicitar el programa EBT de verano suele tardar 10 minutos o menos."
+S1 - Result - Apply for SEBT - Card 1 Action,,Apply for Summer EBT (SUN Bucks),Aplicar para Summer EBT (SUN Bucks),!N/A!,!N/A!,Deprecated,,,
+S1 - Result - Apply for SEBT - Library Applications,,Copies of the paper application are also available year-round at public libraries.,También puede obtener copias de la solicitud en papel durante todo el año en las bibliotecas públicas.,!N/A!,!N/A!,Used for DC only,,,También se pueden obtener copias del formulario de solicitud en papel durante todo el año en las bibliotecas públicas.
+S1 - Result - Apply for SEBT - Notify Success ,,Your email address has been submitted. We’ll notify you when the online application is available.,Recibimos su correo electrónico. Le avisaremos cuando la solicitud en línea esté disponible.,!N/A!,!N/A!,"Used for DC only
+Possible we may use this feature in the future",,,Tu dirección de correo electrónico ha sido enviada. Te avisaremos cuando la solicitud en línea esté disponible.
+S1 - Result - Apply for SEBT - Card 2 Title,,Do you have other children in your household?,¿Hay otros niños en su hogar?,!N/A!,!N/A!,Used for DC only,,,¿Tienes otros hijos en casa?
+S1 - Result - Apply for SEBT - Card 2 Body,,"To check if you need to submit a Summer EBT (SUN Bucks) application for any other school-age children in your household, please provide their information by tapping the button below.","Para saber si necesita enviar una solicitud de Summer EBT (SUN Bucks) para otros niños en edad escolar de su hogar, toque el botón de abajo e ingrese sus datos.",!N/A!,!N/A!,Used for DC only,,,"Para comprobar si necesita presentar una solicitud de Summer EBT (SUN Bucks) para otros niños en edad escolar de su hogar, proporcione su información pulsando el botón que aparece a continuación."
+S1 - Result - Apply for SEBT - Card 2 Action,,Check another child,Verificar otro niño o niña,!N/A!,!N/A!,Used for DC only,,,Revisa otro niño
+S1 - Result - Apply for SEBT - Notify Title,,Online applications open [Month] [DD] — sign up to be notified when you can apply:,Podrá aplicar en línea a partir del [DD] de [mes]. Regístrese para recibir un aviso cuando pueda aplicar:,!N/A!,!N/A!,"Uses application open date
+Used for DC only
+Possible we may use this feature in the future",,,Se abre el plazo de solicitud en línea [Mes] [DD] — regístrese para recibir una notificación cuando pueda presentar su solicitud:
+S1 - Result - Apply for SEBT - Notify Label Email,,Enter your email address,Ingrese su correo electrónico,!N/A!,!N/A!,"Used for DC only
+Possible we may use this feature in the future",,,Introduce tu dirección de correo electrónico
+S1 - Result - Apply for SEBT - Closed - Title,,Your child was **not** enrolled in Summer EBT (SUN Bucks) for Summer [YYYY],Su hijo o hija **no** estuvo inscrito en Summer EBT (SUN Bucks) para el verano de [YYYY].,!N/A!,!N/A!,"Uses program year
+Used for DC only",,,Su hijo **no** fue inscrito en Summer EBT (SUN Bucks) para el verano [AAAA].
+S1 - Result - Apply for SEBT - Closed - Card 2 Body,,To see if another child was enrolled tap “Check another child” and provide their information.,"Para saber si otro niño o niña estuvo inscrito, toque “Verificar otro niño o niña” e ingrese sus datos.",!N/A!,!N/A!,Used for DC only,,,"Para comprobar si hay otro niño matriculado, pulse “Comprobar con otro niño” e introduzca su información."
+S1 - Result - Apply for SEBT - Closed - Body 1,,The following children were NOT enrolled in Summer EBT (SUN Bucks) for [YYYY],Los siguientes niños NO estuvieron inscritos en Summer EBT (SUN Bucks) para [YYYY].,!N/A!,!N/A!,"Uses program year
+Used for DC only
+Uses stronger language that we may prefer",,,Los siguientes niños NO fueron inscritos en Summer EBT (SUN Bucks) para [AAAA]
+S1 - Result - Apply for SEBT - Closed - Body 2,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=100-13923&t=QplL0t454OGRq59s-4,Enrollment in Summer EBT for [YYYY] is now closed.,Las inscripciones para Summer EBT de [YYYY] ya están cerradas.,Ready,,"Uses program year
+Used here and on mixed results screen
+New content WHEN applications are closed for the summer",5,"Simpler alternatives: ""enroll"" → ""sign up"", ""enrollment"" → ""sign-up""",El plazo de inscripción para el programa EBT de verano para [AAAA] ya ha finalizado.
+S1 - Result - Apply for SEBT - Closed - Body 3,,Tap here to submit an application if you want your child to be considered for benefits for summer [YYYY].,Toque aquí para enviar una solicitud si quiere que se evalúe si su hijo o hija puede recibir beneficios para el verano de [YYYY].,!N/A!,!N/A!,"Uses NEXT program year
+Used for CO only
+We didn't use this content, but we may want to in the future",,,Pulsa aquí para enviar una solicitud si quieres que tu hijo sea considerado para recibir ayudas para el verano [AAAA].
+S1 - Result - Apply for SEBT - Closed - Body 4,,**After you submit you will hear back about your application in summer [YYYY].**,"Después de enviar su solicitud, recibirá una respuesta en el verano de [YYYY].",!N/A!,!N/A!,"Uses NEXT program year
+Used for CO only
+We didn't use this content, but we may want to in the future",,,"**Tras enviar su solicitud, recibirá una respuesta en verano [AAAA].**"
+S1 - Result - Apply for SEBT - Closed - Action Apply,,Submit a [YYYY] Summer EBT (SUN Bucks) application for children who aren't enrolled.,Envíe una solicitud de Summer EBT (SUN Bucks) para [YYYY] para los niños que no están inscritos.,!N/A!,!N/A!,"Uses NEXT program year
+Used for CO only
+We didn't use this content, but we may want to in the future",,,Envíe una solicitud de EBT de verano (SUN Bucks) [AAAA] para niños que no estén inscritos.
+S1 - Result - Streamlined Enrolled - Title,,"Looks like your child is eligible, and you DO NOT need to submit an application for this child",Parece que su hijo o hija cumple con los requisitos y NO necesita enviar una solicitud para este niño o niña.,!N/A!,!N/A!,Used for DC only,,,Parece que su hijo cumple los requisitos y NO necesita presentar una solicitud para este niño.
+S1 - Result - Streamlined Enrolled - Body,,"Based on our records, we already have all the information we need to determine your child's Summer EBT (SUN Bucks) eligibility for [YYYY].
+
+[YYYY] Summer EBT (SUN Bucks) benefits were issued beginning in [Month] [YYYY] and expire 122 days after issuance.","Según nuestros registros, ya tenemos toda la información necesaria para determinar si su hijo o hija cumple con los requisitos de Summer EBT (SUN Bucks) para [YYYY]
+
+Los beneficios de Summer EBT (SUN Bucks) para [YYYY] comenzaron a emitirse en [mes] de [YYYY] y vencen 122 días después de su emisión.",!N/A!,!N/A!,"Used for DC only
+Uses program year
+Uses issue date (month)",,,"Según nuestros registros, ya contamos con toda la información necesaria para determinar si su hijo/a cumple con los requisitos para recibir el programa Summer EBT (SUN Bucks) correspondiente al mes de [AAAA].
+
+Los beneficios del programa Summer EBT (SUN Bucks) del mes de [AAAA] se emitieron a partir del mes de [AAAA] y vencen 122 días después de su emisión."
+S1 - Result - Streamlined Enrolled - Body 1,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=125-13757&t=QplL0t454OGRq59s-4,The following children are likely already enrolled in Summer EBT for [YYYY]:,Es probable que los siguientes niños ya estén inscritos en Summer EBT para [YYYY]:,Ready,,"Uses program year
+Used here and on mixed results screen",10.7,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""enroll"" → ""sign up""",Es probable que los siguientes niños ya estén inscritos en el programa Summer EBT para [AAAA]:
+S1 - Result - Streamlined Enrolled - Alert Title,,Visit your Summer EBT account to check which card your children’s benefits will be added to.,Entre a su cuenta de Summer EBT para saber en qué tarjeta recibirá los beneficios de sus hijos.,Ready,,Used here and on mixed results screen,7.6,"Sentences are a bit long (avg 16 words). Aim for under 14.
+
+Possible passive voice: ""be added"". Try active voice.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",Visita tu cuenta de Summer EBT para comprobar a qué tarjeta se añadirán las prestaciones de tus hijos.
+S1 - Result - Streamlined Enrolled - Alert Body,,"If they received the food benefit for a previous summer, we may issue their one-time $120 payment to the same Summer EBT (SUN Bucks) card.
+
+We’ll mail a new card to the address we have on file for any child who is new to Summer EBT (SUN Bucks) or needs a replacement card.","Si recibieron beneficios de alimentos en un verano anterior, podríamos depositar el pago único de $120 en la misma tarjeta Summer EBT (SUN Bucks).
+
+Si alguno de sus hijos recibe Summer EBT (SUN Bucks) por primera vez o necesita una tarjeta de reemplazo, enviaremos una nueva a la dirección que tenemos registrada.",Ready,,"Content for SEBT cards. If the state issues SEBT cards and doesn't co-load SNAP/TANF EBT cards.
+
+Used here and on mixed results screen",10,"Sentences are very long (avg 26 words). Aim for under 14.
+
+Simpler alternatives: ""benefit"" → ""help""","Si recibieron el beneficio alimentario el verano anterior, podríamos emitirles un pago único de $120 a la misma tarjeta Summer EBT (SUN Bucks).
+
+Enviaremos una tarjeta nueva a la dirección que tenemos registrada para cualquier niño que sea nuevo en Summer EBT (SUN Bucks) o necesite una tarjeta de reemplazo."
+S1 - Result - Streamlined Enrolled - Alert Body Co-loaded,,"If they received a Summer EBT card for a previous summer or your family participates in SNAP or TANF, we may issue their one-time $120 payment to the same EBT card.
+
+If your child is new to Summer EBT, or their previous Summer EBT card needs to be replaced, we will mail a new card to the address we have on file.","Si sus hijos recibieron una tarjeta de Summer EBT un verano anterior o su familia participa en SNAP o TANF, es posible que reciban el pago único de $120 en la misma tarjeta EBT.
+
+Si su hijo o hija recibirá Summer EBT por primera vez o necesita reemplazar su tarjeta de Summer EBT, enviaremos una nueva por correo a la dirección que tenemos registrada.",Ready,,"Content for co-loaded EBT cards. If the state co-loads SNAP/TANF EBT cards and doesn't issue SEBT cards.
+
+This key is not used by the coded application. If a state co-loads, replace the ""S1 - Result - Streamlined Enrolled - Alert Body"" content with this.
+
+Used here and on mixed results screen",12.2,"Sentences are very long (avg 31 words). Aim for under 14.
+
+Possible passive voice: ""be replaced"". Try active voice.",
+S1 - Result - Streamlined Enrolled - Alert Action,,"To check the mailing address we have on file, sign into the Summer EBT (SUN Bucks) Portal","Para verificar la dirección de envío que tenemos registrada, inicia sesión en el portal de Summer EBT (SUN Bucks)",!N/A!,!N/A!,Used for DC only,,,"Para verificar la dirección postal que tenemos registrada, inicie sesión en el portal de Summer EBT (SUN Bucks)."
+S1 - Result - Streamlined Enrolled - Body 2,,We recommend signing into the Summer EBT (SUN Bucks) portal to confirm,Recomendamos iniciar sesión en el portal de Summer EBT (SUN Bucks) para confirmar,!N/A!,!N/A!,Used for DC only,,,Recomendamos iniciar sesión en el portal Summer EBT (SUN Bucks) para confirmar
+S1 - Result - Streamlined Enrolled - Body 3,,Scroll down to view information we found about your other children.,Desliza hacia abajo para ver la información que encontramos sobre tus otros niños.,!N/A!,!N/A!,Deprecated,,,Desplácese hacia abajo para ver la información que encontramos sobre sus otros hijos.
+S1 - Result - Streamlined Enrolled - Action,,Go to your Summer EBT account,Ir a su cuenta de Summer EBT,Ready,,Used here and on mixed results screen,2.5,Looks good! Text is clear and readable.,Ve a tu cuenta de Summer EBT
+S1 - Result - Streamlined Enrolled - Card 1 Title,,Enrolled in SNAP (food stamps) or TANF (cash assistance)?,¿Está inscrito en el SNAP o TANF (cash assistance)?,!N/A!,!N/A!,Deprecated,,,
+S1 - Result - Streamlined Enrolled - Card 1 Body,,"If your child has SNAP or TANF (cash assistance), your Summer EBT (SUN Bucks) will be loaded on the existing SNAP or TANF card on that date.","Si tu estudiante tiene SNAP o TANF (cash assistance), sus beneficios de Summer EBT (SUN Bucks) se cargarán en la tarjeta de SNAP o TANF que ya tiene en esa fecha.",!N/A!,!N/A!,Deprecated,,,
+S1 - Result - Streamlined Enrolled - Card 2 Title,,Do you have other children in your household?,¿Tiene otros niños en tu hogar?,Ready,!N/A!,Used for DC only,,,
+S1 - Result - Streamlined Enrolled - Card 2 Body,,"To check if you need to submit a Summer EBT (SUN Bucks) application for any other school-age children in your household, please provide their information by clicking on the button below.","Para verificar si necesita presentar una solicitud de Summer EBT (SUN Bucks) para algún otro niño/a en tu hogar que está en edad escolar, proporciona su información haciendo clic en el botón a continuación.",Ready,!N/A!,Used for DC only,,,
+S1 - Result - Streamlined Enrolled - Card 2 Action,,Check another child,Revisar otro(a) niño/a,!N/A!,!N/A!,Used for DC only,,,
+S1 - Result - Streamlined Enrolled - Steps Heading,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=132-13764&t=QplL0t454OGRq59s-4,Next steps,próximos pasos  ,Ready,,Used only on mixed results screen,,,
+S1 - Result - Streamlined Enrolled - Step 1 Heading,,If your children aren’t already enrolled,Si sus hijos aún no están inscritos,Ready,,,,,
+S1 - Result - Streamlined Enrolled - Step 2 Heading,,If your children are already enrolled,Si sus hijos ya están inscritos,Ready,,,,,
+S1 - Result - Streamlined Enrolled - Closed - Title,,Looks like your child was enrolled in Summer EBT (SUN Bucks) for Summer [YYYY],Parece que tu estudiante estuvo inscrito en Summer EBT (SUN Bucks) para el verano de [YYYY],!N/A!,!N/A!,Uses program year,,,Parece que su hijo fue inscrito en Summer EBT (SUN Bucks) para el verano [AAAA].
+S1 - Result - Streamlined Enrolled - Closed - Body 1,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=110-14985&t=QplL0t454OGRq59s-4,These children were enrolled in Summer EBT for [YYYY].,Los siguientes niños estuvieron inscritos en Summer EBT para [YYYY]:,Ready,,"Uses program year
+New content WHEN applications are closed for the summer",5,"Possible passive voice: ""were enrolled"". Try active voice.
+
+Simpler alternatives: ""enroll"" → ""sign up""",Estos niños fueron inscritos en el programa EBT de verano para [AAAA].
+S1 - Result - Streamlined Enrolled - Closed - Body 2,,The following children were not enrolled in Summer EBT for [YYYY]:,Los siguientes niños no estuvieron inscritos en Summer EBT para [YYYY]:,Ready,,New content WHEN applications are closed for the summer,6.9,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""enroll"" → ""sign up""",Los siguientes niños no fueron inscritos en el programa Summer EBT para [AAAA]:
+S1 - Result - Streamlined Enrolled - Closed - Body,,"Most children received their Summer [YYYY] Summer EBT (SUN Bucks) in [Month] [YYYY]. If you were approved for benefits later in the summer, your benefits arrived later. Benefits expire 122 days after issuance.","La mayoría de los estudiantes recibieron sus Summer EBT (SUN Bucks) del verano de [YYYY] en [month] de [YYYY]. Si tus beneficios fueron aprobados más tarde en el verano, tus beneficios llegaron más tarde. Los beneficios vencen 122 días después de que se emiten.",Ready,,"Uses program year
+Usess issue date (month)
+New content WHEN applications are closed for the summer",8.1,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""were approved"". Try active voice.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""","La mayoría de los niños recibieron sus beneficios de verano (SUN Bucks) el [Mes] [AAAA]. Si su solicitud de beneficios se aprobó más adelante en el verano, estos llegaron después. Los beneficios vencen 122 días después de su emisión."
+S1 - Result - Streamlined Enrolled - Closed - Alert Title,,Check your Summer EBT account to see where your enrolled children received their benefits and when they expire.,Revisa su cuenta de Summer EBT para saber dónde recibieron los beneficios tus hijos inscritos y cuándo vencen.,Ready,,New content WHEN applications are closed for the summer,9.8,"Sentences are a bit long (avg 18 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""enroll"" → ""sign up""",Consulta tu cuenta de Summer EBT para ver dónde recibieron sus beneficios tus hijos inscritos y cuándo vencen.
+S1 - Result - Streamlined Enrolled - Closed - Alert Body,,"If they received the food benefit for a previous summer, we may have issued their one-time $120 payment to the same Summer EBT (SUN Bucks) card.
+
+If your children were new to Summer EBT, we mailed a new card to the address we had on file.
+
+Summer EBT benefits expire 122 days after they are issued.","Si sus hijos recibieron beneficios de alimentos un verano anterior, es posible que hayamos depositado el pago único de $120 en la misma tarjeta de Summer EBT (SUN Bucks).
+
+Si sus hijos recibieron Summer EBT por primera vez, enviamos tarjetas nuevas por correo a la dirección que teníamos registrada.
+
+Los beneficios de Summer EBT vencen 122 días después de que se emiten.",Ready,,"Content for SEBT cards. If the state issues SEBT cards and doesn't co-load SNAP/TANF EBT cards.
+
+New content WHEN applications are closed for the summer",7.8,"Sentences are a bit long (avg 18 words). Aim for under 14.
+
+Possible passive voice: ""are issued"". Try active voice.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""","Si recibieron el beneficio alimentario el verano anterior, es posible que les hayamos enviado el pago único de $120 a la misma tarjeta Summer EBT (SUN Bucks).
+
+Si sus hijos eran nuevos en Summer EBT, les enviamos una nueva tarjeta a la dirección que teníamos registrada.
+
+Los beneficios de Summer EBT vencen 122 días después de su emisión."
+S1 - Result - Streamlined Enrolled - Closed - Alert Body Co-loaded,,"If they received a Summer EBT (SUN Bucks) card for a previous summer or your family participates in SNAP (food stamps) or TANF (cash assistance), we may have issued their one-time $120 payment to the same EBT card.
+
+If your child was new to Summer EBT, or their previous Summer EBT card needed to be replaced, we mailed a new card to the address we had on file. 
+
+Summer EBT benefits expire 122 days after they are issued.","Si recibieron una tarjeta de Summer EBT (SUN Bucks) en un verano anterior o tu familia participa en SNAP (food stamps) o TANF (cash assistance), es posible que hayamos emitido su pago único de $120 a la misma tarjeta EBT.
+
+Si tu estudiante era nuevo en Summer EBT o si fue necesario reemplazar su tarjeta anterior de Summer EBT, enviamos una tarjeta nueva por correo a la dirección que teníamos registrada.
+
+Los beneficios de Summer EBT vencen 122 días después de la fecha de emisión.",Ready,,"Content for co-loaded EBT cards. If the state co-loads SNAP/TANF EBT cards and doesn't issue SEBT cards.
+
+This key is not used by the coded application. If a state co-loads, replace the ""S1 - Result - Streamlined Enrolled - Closed - Alert Body"" content with this.
+
+New content WHEN applications are closed for the summer",10.9,"Sentences are very long (avg 25 words). Aim for under 14.
+
+Possible passive voice: ""be replaced"", ""are issued"". Try active voice.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""assistance"" → ""help""",
+S1 - Result - Streamlined Enrolled - Closed - Alert Action,,"To check the mailing address we had on file, log in to the Summer EBT (SUN Bucks) Portal","Para revisar la dirección postal que teníamos registrada, entra al portal de Summer EBT (SUN Bucks)",Ready,,New content WHEN applications are closed for the summer,5.9,"Sentences are a bit long (avg 18 words). Aim for under 14.
+
+Simpler alternatives: ""log in"" → ""sign in""","Para verificar la dirección postal que tenemos registrada, inicie sesión en el portal de Summer EBT (SUN Bucks)."
+S1 - Result - None - Body 1,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=132-13762&t=QplL0t454OGRq59s-4,We don't have enough information for the following children.,No tenemos suficiente información para los siguientes niños,Draft,,,8.9,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""information"" → ""details""",No tenemos suficiente información sobre los siguientes niños.
+S1 - Result - None - Body 2,,We recommend logging into the Summer EBT (SUN Bucks) portal to confirm if they are automatically enrolled.,Recomendamos iniciar sesión en el portal de Summer EBT (SUN Bucks) para confirmar si están automaticamente inscritos.,!N/A!,!N/A!,Deprecated,,,Recomendamos iniciar sesión en el portal Summer EBT (SUN Bucks) para confirmar si están inscritos automáticamente.
+S1 - Result - No Results - Closed - Body 4,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=104-14433&t=QplL0t454OGRq59s-4,Children may not have been enrolled because we didn’t have enough information to determine their eligibility.,Es posible que algunos niños no hayan sido inscritos porque no teníamos suficientes datos para determinar si calificaban.,Ready,,,13.5,"Sentences are a bit long (avg 16 words). Aim for under 14.
+
+Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Possible passive voice: ""been enrolled"". Try active voice.
+
+Simpler alternatives: ""eligibility"" → ""who qualifies"", ""information"" → ""details"", ""determine"" → ""find out"", ""enroll"" → ""sign up""",Es posible que algunos niños no hayan sido inscritos porque no teníamos suficiente información para determinar si cumplían los requisitos.
+S1 - Result - Error - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=132-13769&t=QplL0t454OGRq59s-4,We couldn’t check your children’s enrollment,No pudimos verificar la inscripción de sus hijos,Ready,,,4.5,"Simpler alternatives: ""enroll"" → ""sign up"", ""enrollment"" → ""sign-up""",No pudimos comprobar la matrícula de sus hijos.
+S1 - Result - Error - Body,,"Try again later, or use one of the options below.",Intente de nuevo más tarde o use una de las opciones a continuación.,Ready,,,4.8,Looks good! Text is clear and readable.,Inténtalo de nuevo más tarde o utiliza alguna de las opciones que aparecen a continuación.
+S1 - Result - Error - Steps Heading,,What you can do,Qué puedo hacer,Ready,,,-2.2,Looks good! Text is clear and readable.,
+S2 - Log In Disclaimer - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2014-14609&t=QplL0t454OGRq59s-4,Sign into your Summer EBT (SUN Bucks) account,Inicie sesión en su cuenta de Summer EBT (SUN Bucks),Ready,,,3.8,Looks good! Text is clear and readable.,Inicia sesión en tu cuenta de Summer EBT (SUN Bucks).
+S2 - Log In Disclaimer - Log In Disclaimer - Body 1,,"If you don’t have an account, you can **create one** using your name, email address, phone number, and date of birth. You don’t need a driver’s license or state-issued ID.","Si no tiene una cuenta, puede **crear una** con su nombre, correo electrónico, número de teléfono y fecha de nacimiento. No necesita una licencia de conducir ni una identificación estatal.",Ready,,"Can add any indication of an SSO administered by the state here, for example: 
+'After tapping ""Sign in"", you'll be redirected to sign in using myColorado.'",5.6,Sentences are a bit long (avg 15 words). Aim for under 14.,"Si no tienes una cuenta, puedes **crear una** con tu nombre, correo electrónico, número de teléfono y fecha de nacimiento. No necesitas licencia de conducir ni identificación oficial."
+S2 - Log In Disclaimer - Details Help,,Get more help accessing my account,¿Necesita ayuda para acceder a su cuenta?,Ready,,,4.5,Looks good! Text is clear and readable.,Obtén más ayuda para acceder a mi cuenta.
+S2 - Log In Disclaimer - Details Body,,"A driver’s license or state-issued ID is NOT required to create an account.
+
+ebtEDGE accounts cannot be used to access your account.","No necesitas una licencia de conducir ni una identificación emitida por el estado para crear una cuenta.
+
+No puedes usar una cuenta de ebtEDGE para acceder a tu cuenta.",Ready,,"Can add any state-specific SSO guidance here.
+
+Swap out ebtEDGE with EBT card vendor.",7.5,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""be used"". Try active voice.","No se requiere licencia de conducir ni identificación oficial para crear una cuenta.
+
+Las cuentas de ebtEDGE no se pueden usar para acceder a su cuenta."
+S2 - Log In Disclaimer - Log In Disclaimer - Body 2,,Contact us for help signing in.,Contáctenos si necesita ayuda para iniciar sesión.,Ready,,,2.5,Looks good! Text is clear and readable.,Contáctanos si necesitas ayuda para iniciar sesión.
+S2 - Log In Disclaimer - Log In Disclaimer - Body 3,,Contact Support,Comunícate con la ayuda,Ready,,,8.8,"Many complex words detected. Use shorter, simpler alternatives where possible.",Contactar con soporte
+S2 - Log In Disclaimer - Card Title,,About your Summer EBT account,Acerca de su cuenta de Summer EBT,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Acerca de su cuenta EBT de verano
+S2 - Log In Disclaimer - Card Body 1,,"Use your account to manage your family’s Summer EBT benefits online.
+
+If you’re the main parent or guardian on file, you can:","Use su cuenta para administrar los beneficios de Summer EBT de su familia por internet.
+
+Si aparece en nuestros registros como padre, madre o cuidador principal, puede:",Ready,,,5.9,"Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""","Usa tu cuenta para administrar en línea los beneficios EBT de verano de tu familia.
+
+Si eres el padre, madre o tutor principal registrado, puedes:"
+S2 - Log In Disclaimer - Card Body 2,,"Request a new Summer EBT card if your child’s is lost, stolen, or damaged.
+Update your mailing address so you don’t miss important mail.
+Check benefits and card status for all enrolled children in your household.
+Check the status of applications you’ve submitted.
+Sign up for emails about your benefits.","Solicitar una tarjeta de reemplazo de Summer EBT si la de su hijo o hija se perdió, fue robada o está dañada.
+Actualizar su dirección de correspondencia para no perderse información importante.
+Consultar los beneficios y el estado de las tarjetas de todos los niños inscritos de su hogar.
+Consultar el estado de las solicitudes que ha enviado.
+Registrarse para recibir correos electrónicos sobre sus beneficios.",Ready,,,6.7,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""application"" → ""form to apply"", ""submit"" → ""send""","Solicita una nueva tarjeta EBT de verano si la de tu hijo/a se ha perdido, ha sido robada o está dañada.
+
+Actualiza tu dirección postal para no perderte correo importante.
+
+Consulta los beneficios y el estado de la tarjeta de todos los niños inscritos en tu hogar.
+
+Consulta el estado de las solicitudes que has enviado.
+
+Regístrate para recibir correos electrónicos sobre tus beneficios."
+S2 - Portal Dashboard - Alert Address Updated,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2077-13552&t=QplL0t454OGRq59s-4,Your mailing address has been updated,Tu dirección ha sido actualizada,Ready,,,6.4,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""been updated"". Try active voice.",Tu dirección postal ha sido actualizada.
+S2 - Portal Dashboard - Alert Address Title,,"A replacement for the card[s] ending in [[9999], [9999], and [9999],] will be sent to:","La[s] tarjeta[s] terminada[s] en [[9999], [9999], y [9999],] va[n] a ser remplazada[s] y enviada[s] a:",Ready,,,4.8,Looks good! Text is clear and readable.,"Se enviará un reemplazo para la(s) tarjeta(s) que terminan en [[9999], [9999] y [9999], a:"
+S2 - Portal Dashboard - Alert Address Body,,New cards usually arrive in your mailbox within 7–10 business days. Check back here in 1–2 business days to see your updated card details.,Las tarjetas nuevas suelen llegar por correo en un plazo de 7 a 10 días hábiles. Regrese en 1 o 2 días hábiles para ver los datos actualizados de sus tarjetas.,Ready,,,6.9,Some complex words detected. Consider simpler alternatives.,Las tarjetas nuevas suelen llegar a su buzón en un plazo de 7 a 10 días hábiles. Vuelva a consultar esta página en 1 o 2 días hábiles para ver la información actualizada de su tarjeta.
+S2 - Portal Dashboard - Alert Contact Updated,,Your contact preferences have been updated,Sus preferencias de contacto se actualizaron.,Ready,,,10.4,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Possible passive voice: ""been updated"". Try active voice.",Tus preferencias de contacto se han actualizado.
+S2 - Portal Dashboard - Alert Address Update Error,,We couldn’t update your mailing address. Please try again later.,No pudimos actualizar su dirección de correspondencia. Intente de nuevo más tarde.,Ready,,,4.1,Looks good! Text is clear and readable.,No pudimos actualizar tu dirección postal. Inténtalo de nuevo más tarde.
+S2 - Portal Dashboard - Alert Contact Update Error,,We couldn’t update your contact preferences. Please try again later.,No pudimos actualizar sus preferencias de contacto. Intente de nuevo más tarde.,Ready,,,6.4,Some complex words detected. Consider simpler alternatives.,No pudimos actualizar tus preferencias de contacto. Inténtalo de nuevo más tarde.
+S2 - Portal Dashboard - Alert Card Replace Error,,There was an issue requesting your replacement card. Please try again later.,"Hubo un problema al solicitar su tarjeta de reemplazo. Por favor, inténtelo de nuevo más tarde.",Ready,,,6.4,Some complex words detected. Consider simpler alternatives.,Se produjo un problema al solicitar su tarjeta de reemplazo. Inténtelo de nuevo más tarde.
+S2 - Portal Dashboard - Alert Check Address Title,,Is your address correct?,¿Esta es su dirección?,Ready,,,3.7,Looks good! Text is clear and readable.,¿Su dirección es correcta?
+S2 - Portal Dashboard - Alert Check Address Body,,Make sure this is where you want us to send Summer EBT cards and other mail.,Confirme que esta es la dirección donde quiere recibir las tarjetas de Summer EBT y otra correspondencia.,Ready,,,3.9,Sentences are a bit long (avg 16 words). Aim for under 14.,Asegúrese de que esta sea la dirección a la que desea que enviemos las tarjetas EBT de verano y demás correspondencia.
+S2 - Portal Dashboard - Alert Check Address Link 1,,"Yes, this is my address","Sí, esta es mi dirección",Ready,,,0.5,Looks good! Text is clear and readable.,"Sí, esta es mi dirección."
+S2 - Portal Dashboard - Alert Check Address Link 2,,"No, change my mailing address","No, necesito cambiarla",Ready,,,2.9,Looks good! Text is clear and readable.,"No, cambia mi dirección postal"
+S2 - Portal Dashboard - Alert Title Expungement,,Summer EBT benefits for [YYYY] started going out in [Month] [YYYY]. Benefits expire 122 days after they’re issued.,Los beneficios de Summer EBT para [YYYY] comenzaron a enviarse en [mes] de [YYYY]. Los beneficios vencen 122 días después de que se depositan.,Ready,,"Uses program year
+Uses issue date (month)",5.8,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",Los beneficios de EBT de verano para [AAAA] comenzaron a distribuirse en [Mes] [AAAA]. Los beneficios vencen 122 días después de su emisión.
+S2 - Portal Dashboard - Alert Body Expungement,,Check each enrolled child here to see when their benefits expire.,Consulte la información de cada niño inscrito aquí para saber cuándo vencen sus beneficios.,Ready,,,5.9,"Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""enroll"" → ""sign up""",Consulta aquí la fecha de vencimiento de los beneficios de cada niño inscrito.
+S2 - Portal Dashboard - Logout,,Sign out,Cerrar sesión,Ready,,,-3,Looks good! Text is clear and readable.,desconectar
+S2 - Portal Dashboard - Action Navigation - Lead,,I want to,Quiero,Ready,,,-2.6,Looks good! Text is clear and readable.,Yo quiero
+S2 - Portal Dashboard - Action Navigation - Check Existing Cards,,Check existing cards,Revisar mis tarjetas existentes,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Consultar las tarjetas existentes
+S2 - Portal Dashboard - Action Navigation - Check Benefit Expiration,,See when benefits expire,Ver cuándo vencen los beneficios,Ready,,,6.6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",Consulta cuándo expiran los beneficios.
+S2 - Portal Dashboard - Action Navigation - Order replacement cards,,Request replacement cards,Pedir tarjetas de reemplazo,Ready,,,13.1,"Many complex words detected. Use shorter, simpler alternatives where possible.",Solicitar tarjetas de reemplazo
+S2 - Portal Dashboard - Action Navigation - Change my mailing address,,Change my mailing address,Cambiar mi dirección de correspondencia,Ready,,,3.7,Looks good! Text is clear and readable.,Cambiar mi dirección postal
+S2 - Portal Dashboard - Action Navigation - Change my contact information,,Change my contact information,Cambiar mi información de contacto,Ready,,,9.6,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""information"" → ""details""",Cambiar mi información de contacto
+S2 - Portal Dashboard - Action Navigation - Pre-Step Up - Change my mailing address,,View or change my mailing address,Ver o cambiar mi dirección de correspondencia,Ready,,,2.5,Looks good! Text is clear and readable.,
+S2 - Portal Dashboard - Action Navigation - Pre-Step Up - Change my contact information,,View or change my contact information,Ver o cambiar mi información de contacto,Ready,,,6.4,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""information"" → ""details""",
+S2 - Portal Dashboard - Action Navigation - Check existing applications,,Check existing applications,Revisar solicitudes pendientes,Ready,,,17,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""application"" → ""form to apply""",Consultar las aplicaciones existentes
+S2 - Portal Dashboard - Action Navigation - Activate Card,,Activate a card,Activar una tarjeta,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Activar una tarjeta
+S2 - Portal Dashboard - Action Navigation - Apply,,Apply for Summer EBT,Aplicar para Summer EBT,Ready,,,3.7,Looks good! Text is clear and readable.,Solicita el programa EBT de verano.
+S2 - Portal Dashboard - Profile Table - Parent Name,,[First name] [Last name],[Nombre] [Apellido],Ready,,,,,
+S2 - Portal Dashboard - Profile Table - Heading Status,,Status,Estado,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Estado
+S2 - Portal Dashboard - Profile Table - Statuses,,[Enrolled/Application pending/Application denied],[Inscrito/Aplicación pendiente/Aplicación rechazada],Ready,,,,,
+S2 - Portal Dashboard - Profile Table - Status Enrolled,,Enrolled,Inscrito,Ready,,,20.2,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""enroll"" → ""sign up""",matriculado
+S2 - Portal Dashboard - Profile Table - Status Application In-Progress,,Application pending,Aplicación pendiente,Ready,,,20.6,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""application"" → ""form to apply""",Solicitud pendiente
+S2 - Portal Dashboard - Profile Table - Status Application Denied,,Application denied,Aplicación rechazada,Ready,,,20.6,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""application"" → ""form to apply""",Solicitud denegada
+S2 - Portal Dashboard - Profile Table - Status Enrolled Description,,Your children are enrolled because we have enough information to confirm their eligibility.,Tus niños están inscritos porque tenemos suficiente información para confirmar que califican.,Ready,,,14,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Possible passive voice: ""are enrolled"". Try active voice.
+
+Simpler alternatives: ""eligibility"" → ""who qualifies"", ""information"" → ""details"", ""enroll"" → ""sign up""",Sus hijos están inscritos porque tenemos suficiente información para confirmar que cumplen los requisitos.
+S2 - Portal Dashboard - Profile Table - Expired - Status Enrolled Description,,Your child(ren) were enrolled in Summer EBT (SUN Bucks) for [YYYY]. Benefits for one or more of your children have expired.,Tus estudiantes fueron inscritos en Summer EBT (SUN Bucks) para [YYYY]. Los beneficios de uno o más de tus estudiantes ya vencieron.,Ready,,Uses program year,5.4,"Possible passive voice: ""were enrolled"". Try active voice.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""enroll"" → ""sign up"", ""expired"" → ""ended""",Su(s) hijo(s) estuvieron inscritos en el programa Summer EBT (SUN Bucks) para [AAAA]. Los beneficios de uno o más de sus hijos han expirado.
+S2 - Portal Dashboard - Profile Table - Status Check Address,,Check mailing address,Revisar dirección postal,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Verifique la dirección postal
+S2 - Portal Dashboard - Profile Table - Heading Contact,,Your preferred contact,Tu método de contacto preferido,Ready,,,9.2,"Many complex words detected. Use shorter, simpler alternatives where possible.",Su contacto preferido
+S2 - Portal Dashboard - Profile Table - Contact Emails On,,Getting emailed notices at [email]@[domain].,Recibiendo avisos por correo electrónico a [email]@[domain],Ready,,,17,"Many complex words detected. Use shorter, simpler alternatives where possible.",Recibir notificaciones por correo electrónico en [email]@[domain].
+S2 - Portal Dashboard - Profile Table - Contact Emails Off,,Getting mailed notices to my physical address.,Recibiendo avisos por correo postal a mi dirección física.,Ready,,,10.7,"Many complex words detected. Use shorter, simpler alternatives where possible.",Recibo notificaciones por correo en mi domicilio físico.
+S2 - Portal Dashboard - Profile Table - Contact Text On,,Getting text messages at ([999]) 999-9999.,Recibiendo mensajes de texto al ([999]) 999-9999.,Ready,,,6.6,Some complex words detected. Consider simpler alternatives.,Recibir mensajes de texto al ([999]) 999-9999.
+S2 - Portal Dashboard - Profile Table - Contact Text Off,,Not getting text messages.,No está recibiendo mensajes de texto,Ready,,,6.6,Some complex words detected. Consider simpler alternatives.,No recibo mensajes de texto.
+S2 - Portal Dashboard - Profile Table - Heading Address,,Your mailing address,Tu dirección de correspondencia,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Su dirección postal
+S2 - Portal Dashboard - Profile Table - Co-loaded Address,,How we determine your mailing address,Cómo determinamos tu dirección de correspondencia,Ready,,,6.4,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""determine"" → ""find out""",Cómo determinamos su dirección postal
+S2 - Portal Dashboard - Profile Table - Update your profile,,Update your profile,Actualiza tu perfil,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Actualiza tu perfil
+S2 - Portal Dashboard - Profile Table - Physical Mail,,Physical mail,Correo físico,Ready,,,8.8,"Many complex words detected. Use shorter, simpler alternatives where possible.",Correo físico
+S2 - Portal Dashboard - Profile Table - Action Change Address,,Change my mailing address,Cambiar mi dirección de correspondencia,Ready,,,3.7,Looks good! Text is clear and readable.,Cambiar mi dirección postal
+S2 - Portal Dashboard - Profile Table - Action Change Contact,,Change my contact preferences,Cambiar mi información de contacto,Ready,,,9.6,"Many complex words detected. Use shorter, simpler alternatives where possible.",Cambiar mis preferencias de contacto
+S2 - Portal Dashboard - Section - Cards Heading,,Summer EBT Cards,Tarjetas Summer EBT,Ready,,,1.3,Looks good! Text is clear and readable.,Tarjetas EBT de verano
+S2 - Portal Dashboard - Section - Cards Body,,Here are your children's Summer EBT cards we have on file.,Estas son las tarjetas Summer EBT de tus niños que tenemos registradas. ,Ready,,,2.6,Looks good! Text is clear and readable.,Aquí están las tarjetas EBT de verano de sus hijos que tenemos registradas.
+S2 - Portal Dashboard - Section - Cards Alert Body,,"If your child is eligible for Summer EBT (SUN Bucks) through SNAP (food stamps) or TANF (cash assistance) participation, they will not have a Summer EBT (SUN Bucks) card. Their benefits will be loaded onto the SNAP or TANF EBT card.","Si tu niño/a califica para Summer EBT (SUN Bucks) a través de la participación en SNAP o TANF (cash assistance), no tendrá una tarjeta Summer EBT (SUN Bucks). Sus beneficios se cargarán en la tarjeta EBT de SNAP o TANF.",!N/A!,,Deprecated,,,
+S2 - Portal Dashboard - Card Table - Child Name,,[First name] [M.] [Last name],[Nombre] [Inicial del segundo nombre] [Apellido],Ready,,,,,
+S2 - Portal Dashboard - Card Table - Heading SEBT ID,,Summer EBT ID,ID Summer EBT,Ready,,,1.3,Looks good! Text is clear and readable.,ID de EBT de verano
+S2 - Portal Dashboard - Card Table - Heading Issued,,Benefit issue date,Fecha en que se emitieron los beneficios,Ready,,,9.2,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""benefit"" → ""help""",Fecha de emisión del beneficio
+S2 - Portal Dashboard - Card Table - Issue Date Format,,[MM/DD/YYYY],[MM/DD/YYYY],Ready,,,,,
+S2 - Portal Dashboard - Card Table - Heading Exp Date,,Benefit expiration date,Fecha de vencimiento del beneficio,Ready,,,17,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""benefit"" → ""help""",Fecha de vencimiento del beneficio
+S2 - Portal Dashboard - Card Table - Exp Date Format,,[MM/DD/YYYY],[MM/DD/YYYY],Ready,,,,,
+S2 - Portal Dashboard - Card Table - Expiring,,Use their benefits by [MM/DD/YYYY].,Los beneficios vencen el [DD/MM/YYYY]. Asegúrate de usarlos antes de que venzan.,Ready,,Note the date format in Español is [DD/MM/YYYY,2.9,"Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",Utilice sus beneficios antes del [MM/DD/AAAA].
+S2 - Portal Dashboard - Card Table - Expired,,This child’s benefits expired [MM/DD/YYYY].,Los beneficios de este estudiante vencieron el [DD/MM/YYYY].,Ready,,Note the date format in Español is [DD/MM/YYYY],7.6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""expired"" → ""ended""",Las prestaciones de este niño expiraron el [MM/DD/AAAA].
+S2 - Portal Dashboard - Card Table - Heading Card Type,,Benefit issued to,Beneficios asignados a,Ready,,,9.2,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""benefit"" → ""help""",Beneficio emitido a
+S2 - Portal Dashboard - Card Table - Types,,[Summer EBT/Household SNAP EBT/Household TANF EBT] Card,Tarjeta [Summer EBT/SNAP EBT del hogar/TANF EBT del hogar],Ready,,,10.7,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""household"" → ""family or home""",
+S2 - Portal Dashboard - Card Table - Types Co-loaded,,Household [SNAP EBT/TANF EBT] Card,Tarjeta [SNAP EBT/TANF EBT] del hogar ,Ready,,,5.2,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""household"" → ""family or home""",
+S2 - Portal Dashboard - Card Table - Type SEBT,,Summer EBT Card,Tarjeta Summer EBT,Ready,,,1.3,Looks good! Text is clear and readable.,Tarjeta EBT de verano
+S2 - Portal Dashboard - Card Table - Type SNAP,,Household SNAP EBT Card,Tarjeta SNAP EBT del hogar,Ready,,,3.7,"Simpler alternatives: ""household"" → ""family or home""",
+S2 - Portal Dashboard - Card Table - Type TANF,,Household TANF EBT Card,Tarjeta TANF EBT del hogar,Ready,,,3.7,"Simpler alternatives: ""household"" → ""family or home""",
+S2 - Portal Dashboard - Card Table - Heading Card Number,,Card number,Número de tarjeta,Ready,,,2.9,Looks good! Text is clear and readable.,Número de tarjeta
+S2 - Portal Dashboard - Card Table - Last Four Digits,,[9999] (last 4 digits),[9999] (últimos 4 dígitos),Ready,,,2.9,Looks good! Text is clear and readable.,[9999] (últimos 4 dígitos)
+S2 - Portal Dashboard - Card Table - Heading Card Status,,Card status,Estado de la tarjeta,Ready,,,2.9,Looks good! Text is clear and readable.,Estado de la tarjeta
+S2 - Portal Dashboard - Card Table - Heading Mailing address,,Mailing address,Dirección de correspondencia,Ready,,,8.8,"Many complex words detected. Use shorter, simpler alternatives where possible.",Dirección de envio
+S2 - Portal Dashboard - Card Table - Status Requested,,Requested on [MM/DD/YYYY],Solicitada [DD/MM/YYYY],Ready,,The date format in Español is [DD/MM/YYYY],5.2,Some complex words detected. Consider simpler alternatives.,Solicitado el [MM/DD/AAAA]
+S2 - Portal Dashboard - Card Table - Status Issued,,Issued on [MM/DD/YYYY],Emitida el [DD/MM/YYYY],Ready,,The date format in Español is [DD/MM/YYYY],1.3,Looks good! Text is clear and readable.,Emitido el [MM/DD/AAAA]
+S2 - Portal Dashboard - Card Table - Status Mailed,,Mailed on [MM/DD/YYYY],Enviada por correo el [DD/MM/YYYY],Ready,,The date format in Español is [DD/MM/YYYY],1.3,Looks good! Text is clear and readable.,Enviado por correo el [MM/DD/AAAA]
+S2 - Portal Dashboard - Card Table - Status Active,,Active,Activa,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Activo
+S2 - Portal Dashboard - Card Table - Status Deactivated,,Deactivated,Desactivada,Ready,,,#ERROR!,"Many complex words detected. Use shorter, simpler alternatives where possible.",Desactivado
+S2 - Portal Dashboard - Card Table - Status Inactive,,Inactive,Inactiva,Ready,,,20.2,"Many complex words detected. Use shorter, simpler alternatives where possible.",Inactivo
+S2 - Portal Dashboard - Card Table - Status Frozen,,Frozen,Congelada,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Congelado
+S2 - Portal Dashboard - Card Table - Status Undeliverable,,Undeliverable,No se pudo entregar,Ready,,,43.8,"Many complex words detected. Use shorter, simpler alternatives where possible.",No entregable
+S2 - Portal Dashboard - Card Table - Status Message Requested 1,,We've requested a new Summer EBT card that will arrive in the mail within 2–3 weeks. Check back here to see when the card has been mailed.,Hemos solicitado una nueva tarjeta de Summer EBT que llegará por correo en un plazo de 2 a 3 semanas. Regresa aquí para ver cuándo se envió la tarjeta.,Ready,,"For new enrollees, created for NY, not used by DC or CO",4,"Possible passive voice: ""been mailed"". Try active voice.",Hemos solicitado una nueva tarjeta EBT de verano que llegará por correo en un plazo de 2 a 3 semanas. Consulta esta página para saber cuándo se ha enviado la tarjeta.
+S2 - Portal Dashboard - Card Table - Status Message Requested 2,,"A replacement card will arrive in the mail in around 7-10 business days. Once replacement cards are created, the previous cards will be permanently deactivated. Any remaining balance on the previous card will automatically be rolled over to the replacement card.
+
+If your card hasn’t arrived after 10 business days, you can request another replacement here.","La tarjeta de reemplazo llegará por correo en unos 7 a 10 días hábiles. Cuando se crea una tarjeta de reemplazo, la anterior se desactiva de forma permanente. El saldo que quede en la tarjeta anterior se transferirá automáticamente a la tarjeta de reemplazo.
+
+Si su tarjeta no llega después de 10 días hábiles, puede pedir otra de reemplazo aquí.",Ready,,For replacement cards,10.9,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""are created"", ""be rolled"". Try active voice.
+
+Adverbs to review: permanently, automatically. Consider removing or rephrasing.","Recibirás una tarjeta de reemplazo por correo en aproximadamente 7 a 10 días hábiles. Una vez emitidas las tarjetas de reemplazo, las anteriores se desactivarán permanentemente. El saldo restante de la tarjeta anterior se transferirá automáticamente a la tarjeta de reemplazo.
+
+Si no has recibido tu tarjeta después de 10 días hábiles, puedes solicitar otra aquí."
+S2 - Portal Dashboard - Card Table - Status Message Mailed,,"After the new card is mailed, it should arrive in around 5–7 days. If it doesn't arrive after two weeks, you can request a replacement card.","Una vez que se envíe por correo la nueva tarjeta, debería llegar en un plazo de 5 a 7 días. Si no llega después de dos semanas, puedes solicitar una tarjeta de reemplazo.",Ready,,"Created for NY, not used by DC or CO.",5.8,"Possible passive voice: ""is mailed"". Try active voice.","Una vez enviada la nueva tarjeta, debería llegar en unos 5 a 7 días. Si no llega después de dos semanas, puede solicitar una tarjeta de reemplazo."
+S2 - Portal Dashboard - Card Table - Status Message Active,,"We’ve mailed this card to you. Once it arrives, call [EBT Customer Service] at ([999]) [999]-[9999] to set a PIN. You can then use the card to buy food.
+
+[When asked to enter the date of birth, enter your child’s birthdate and use the format MM-DD-YYYY (month-day-year).]
+
+When asked to ""enter the primary cardholder's"" ZIP Code, enter the ZIP Code of the address where we mailed the card.","Le enviamos esta tarjeta por correo. Cuando llegue, llame al [Servicio al Cliente de EBT] al [(999)] [999]-[9999] para crear un PIN. Después podrá usar la tarjeta para comprar alimentos.
+
+[Cuando le pidan la fecha de nacimiento, ingrese la de su hijo o hija en el formato MM-DD-YY (mes-día-año).]
+
+Cuando le pidan el código postal del titular principal de la tarjeta, ingrese el código postal de la dirección a la que enviamos la tarjeta.",Ready,,"Uses the customer service name for EBT cards and phone number. Alternatives are ""Fidelity Information Services (FIS)""
+
+Card pinning instructions vary state by state.",4.3,Looks good! Text is clear and readable.,"Le hemos enviado esta tarjeta por correo. Una vez que la reciba, llame al Servicio de Atención al Cliente de EBT al (999) [999]-[9999] para establecer un PIN. Luego podrá usar la tarjeta para comprar alimentos.
+
+[Cuando se le solicite la fecha de nacimiento, ingrese la fecha de nacimiento de su hijo/a en formato MM-DD-AAAA (mes-día-año).]
+
+Cuando se le solicite el código postal del titular principal de la tarjeta, ingrese el código postal de la dirección a la que enviamos la tarjeta."
+S2 - Portal Dashboard - Card Table - Status Message Deactivated,,"This card was reported as lost, stolen, damaged, or otherwise inactive.","Esta tarjeta fue reportada como perdida, robada, dañada o inactiva.",Ready,,"Deactivated by State, no reissue (State reported)",10.2,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Possible passive voice: ""was reported"". Try active voice.","Esta tarjeta fue reportada como perdida, robada, dañada o inactiva por cualquier otro motivo."
+S2 - Portal Dashboard - Card Table - Status Message Inactive,,"This card was reported as lost, stolen, damaged, or otherwise inactive.","Esta tarjeta fue reportada como perdida, robada, dañada o inactiva.",Ready,,"Lost, stolen, damaged (client-reported statuses)",10.2,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Possible passive voice: ""was reported"". Try active voice.","Esta tarjeta fue reportada como perdida, robada, dañada o inactiva por cualquier otro motivo."
+S2 - Portal Dashboard - Card Table - Status Message Frozen,,"You can’t use this card while it’s frozen. To use it again, unfreeze it in the ebtEDGE or Propel app.","No puede usar esta tarjeta mientras esté bloqueada. Para volver a usarla, desbloquéela en la aplicación de ebtEDGE o Propel.",Ready,,"Can add any additional self-service EBT portal administered by the state here. For example:
+
+""This can be done with the ebtEDGE, myCoBenefits, or Propel apps.""",3.1,Looks good! Text is clear and readable.,"No puedes usar esta tarjeta mientras esté bloqueada. Para volver a usarla, desbloquéala en la aplicación ebtEDGE o Propel."
+S2 - Portal Dashboard - Card Table - Status Message Undeliverable,,The card could not be delivered to the address on file. ,No se pudo entregar la tarjeta a la dirección que tenemos registrada.,Ready,,,4.8,"Possible passive voice: ""be delivered"". Try active voice.",No se pudo entregar la tarjeta en la dirección registrada.
+S2 - Portal Dashboard - Card Table - Action Update Mailing Address,,Update this card's mailing address,Actualizar la dirección de correspondencia de esta tarjeta,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Actualizar la dirección postal de esta tarjeta
+S2 - Portal Dashboard - Card Table - Action Request Replacement,,Request a replacement card,Solicitar una tarjeta de reemplazo,Ready,,,9.6,"Many complex words detected. Use shorter, simpler alternatives where possible.",Solicitar una tarjeta de reemplazo
+S2 - Portal Dashboard - Card Table - Action Contact for Replacement,,Contact us if you need a replacement card,Comunícate con nosotros si necesitas una tarjeta de reemplazo.,Ready,,,5.2,Looks good! Text is clear and readable.,Póngase en contacto con nosotros si necesita una tarjeta de reemplazo.
+S2 - Portal Dashboard - Card Table - Action How to Replace,,How to get a replacement EBT card,Cómo conseguir una tarjeta EBT de reemplazo,Ready,,,4,Looks good! Text is clear and readable.,Cómo obtener una tarjeta EBT de reemplazo
+S2 - Portal Dashboard - Card Table - Action Update Request,,Update your address and order a replacement card,Actualiza tu dirección y pide una tarjeta de reemplazo,Ready,,,8.2,Some complex words detected. Consider simpler alternatives.,Actualiza tu dirección y solicita una tarjeta de reemplazo.
+S2 - Portal Dashboard - Alert EBT Edge - Title,,Check balance or change PIN,Consultar el saldo o cambiar el PIN,Ready,,,0.5,Looks good! Text is clear and readable.,Consultar saldo o cambiar PIN
+S2 - Portal Dashboard - Alert EBT Edge - Body,,Add your cards to an ebtEDGE account to:,Agregue sus tarjetas a una cuenta de ebtEDGE para:,Ready,,,2.3,Looks good! Text is clear and readable.,Agrega tus tarjetas a una cuenta ebtEDGE para:
+S2 - Portal Dashboard - Alert EBT Edge - Features,,"Check your card balance and transactions.
+Freeze or unfreeze your cards to protect your benefits from theft.
+Change your PIN.","Consultar el saldo y las transacciones de sus tarjetas.
+Bloquear o desbloquear sus tarjetas para proteger sus beneficios contra robos.
+Cambiar su PIN.",Ready,,,2.9,"Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""","Consulta el saldo y las transacciones de tu tarjeta.
+
+Bloquea o desbloquea tus tarjetas para proteger tus beneficios contra robos.
+
+Cambia tu PIN."
+S2 - Portal Dashboard - Alert EBT Edge - Body 2,,You can call [EBT Customer Service] at ([999]) [999]-[9999] or use ebtEDGE online and create an account.,Puedes llamar al [Servicio al Cliente de EBT] al ([999]) [999]-[9999] o usar ebtEDGE en línea y crear una cuenta.,Ready,,"Uses the customer service name for EBT cards and phone number. Alternatives are ""Fidelity Information Services (FIS)""",6.8,Sentences are a bit long (avg 15 words). Aim for under 14.,Puede llamar al [Servicio al Cliente de EBT] al ([999]) [999]-[9999] o usar ebtEDGE en línea y crear una cuenta.
+S2 - Portal Dashboard - Alert EBT Edge - Action,,Go to ebtEDGE,Ir a ebtEDGE,Ready,,,1.3,Looks good! Text is clear and readable.,Ir a ebtEDGE
+S2 - Portal Dashboard - Alert EBT Edge - Action 2,,Tap to call [EBT Customer Service],Toca la pantalla para llamar al [Servicio al Cliente de EBT],Ready,,"Uses the customer service name for EBT cards. Alternatives are ""Fidelity Information Services (FIS)""",4.5,Looks good! Text is clear and readable.,Toca para llamar al [Servicio al Cliente de EBT]
+S2 - Portal Dashboard - Section - Enrolled Children Heading,,Enrolled Children,Niños inscritos,Ready,,,14.7,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""enroll"" → ""sign up""",Niños matriculados
+S2 - Portal Dashboard - Section - Enrolled Children Body 1,,"The following children are enrolled in Summer EBT. To apply for a child who isn’t enrolled, you may ","Los siguientes niños están inscritos en Summer EBT. Para aplicar por un hijo o hija que no esté inscrito, puede ",Ready,,,5.6,"Possible passive voice: ""are enrolled"". Try active voice.
+
+Simpler alternatives: ""enroll"" → ""sign up""","Los siguientes niños están inscritos en el programa Summer EBT. Para solicitar la ayuda para un niño que no está inscrito, puede"
+S2 - Portal Dashboard - Section - Enrolled Children Body 2,,You may submit an application for a child who isn't enrolled,Puedes aplicar para un niño que no está inscrito,!N/A!,,Deprecated,,,
+S2 - Portal Dashboard - Section - Enrolled Children Action,,submit a Summer EBT application.,enviar una solicitud para Summer EBT.,Ready,,,10,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""application"" → ""form to apply"", ""submit"" → ""send""",Presentar una solicitud de EBT de verano.
+S2 - Portal Dashboard - Closed - Section - Enrolled Children Body 1,,The following children are enrolled in Summer EBT.,Los siguientes estudiantes están inscritos en Summer EBT.,Ready,,,8.2,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""are enrolled"". Try active voice.
+
+Simpler alternatives: ""enroll"" → ""sign up""",Los siguientes niños están inscritos en el programa Summer EBT.
+S2 - Portal Dashboard - Section - Applications Heading,,Summer EBT Applications,Solicitudes de Summer EBT,Ready,,,13.1,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""application"" → ""form to apply""",Solicitudes de EBT de verano
+S2 - Portal Dashboard - Section - Applications Body,,Here are the Summer EBT applications you’ve submitted for children who weren’t automatically enrolled.,Aquí están tus solicitudes de Summer EBT (SUN Bucks) para los niños que no se han inscrito automáticamente.,Ready,,,14.3,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""application"" → ""form to apply"", ""automatically enrolled"" → ""already signed up"", ""submit"" → ""send"", ""enroll"" → ""sign up""",Aquí están las solicitudes de EBT de verano que usted ha presentado para los niños que no fueron inscritos automáticamente.
+S2 - Portal Dashboard - Applications Table - Heading Number,,Case number,Número de la solicitud,Ready,,,2.9,Looks good! Text is clear and readable.,Número de caso
+S2 - Portal Dashboard - Applications Table - Heading Date Submitted,,Date submitted,Fecha de envío,Ready,,,8.8,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""submit"" → ""send""",Fecha de envío
+S2 - Portal Dashboard - Applications Table - Heading Children Included,,Children included in application,Niños incluídos en la solicitud,Ready,,,15.5,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""application"" → ""form to apply""",Niños incluidos en la solicitud
+S2 - Portal Dashboard - Applications Table - Heading Status,,Status,Estado,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Estado
+S2 - Portal Dashboard - Applications Table - Statuses,,[Approved/Pending/Denied],[Aprobada/Pendiente/Rechazada],Ready,,,,,
+S2 - Portal Dashboard - Applications Table - Status Approved,,Approved,Aprobada,Ready,,,20.2,"Many complex words detected. Use shorter, simpler alternatives where possible.",Aprobado
+S2 - Portal Dashboard - Applications Table - Status Pending,,Pending,Pendiente,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Pendiente
+S2 - Portal Dashboard - Applications Table - Status Denied,,Denied,Rechazada,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Denegado
+S2 - Portal Dashboard - Alert Applications Title,,No enrolled children or applications are showing in your account.,No aparecen niños inscritos ni solicitudes en su cuenta.,Ready,,,9.6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""application"" → ""form to apply"", ""enroll"" → ""sign up""",En su cuenta no aparecen niños inscritos ni solicitudes registradas.
+S2 - Portal Dashboard - Alert Applications Body,,"If you recently applied, check back in 1–2 business days for your application to appear.","Si envió la solicitud recientemente, regrese en 1 o 2 días hábiles para ver su solicitud.",Ready,,,9.3,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""application"" → ""form to apply""","Si has presentado tu solicitud recientemente, vuelve a consultar en 1 o 2 días hábiles para ver si aparece."
+S2 - Portal Dashboard - Alert Applications Action,,Apply for Summer EBT now,Aplica para Summer EBT ahora ,Ready,,,2.9,Looks good! Text is clear and readable.,Solicita ahora el programa EBT de verano.
+S3 - Contact Preferences Update - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=22-3836&t=QplL0t454OGRq59s-4,Your contact preferences,Sus preferencias de contacto,Ready,,,13.1,"Many complex words detected. Use shorter, simpler alternatives where possible.",Tus preferencias de contacto
+S3 - Contact Preferences Update - Body,,If you choose email or text we’ll continue to also mail notices to your physical address.,"Aunque elija recibir correos electrónicos o mensajes de texto, seguiremos enviándole notificaciones por correo postal a su dirección de correspondencia.",Ready,,,9.1,"Sentences are a bit long (avg 16 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.","Si elige el correo electrónico o el mensaje de texto, continuaremos enviándole también notificaciones por correo postal a su domicilio físico."
+S3 - Contact Preferences Update - Label Language,,Which language do you prefer to be contacted in?,¿En qué idioma prefiere que nos comuniquemos con usted?,Ready,,,5,"Possible passive voice: ""be contacted"". Try active voice.",¿En qué idioma prefiere que nos pongamos en contacto con usted?
+S3 - Contact Preferences Update - Label Contact Preference,,Would you like to get emails about your Summer EBT account?,¿Le gustaría recibir correos electrónicos sobre su cuenta de Summer EBT?,Ready,,,4.8,Looks good! Text is clear and readable.,¿Le gustaría recibir correos electrónicos sobre su cuenta EBT de verano?
+S3 - Contact Preferences Update - Label Email,,What's your email address?,¿Cuál es su correo electrónico?,Ready,,,3.7,Looks good! Text is clear and readable.,¿Cuál es su dirección de correo electrónico?
+S3 - Contact Preferences Update - Label Text Preference,,Would you like to get text messages about your Summer EBT (SUN Bucks) account?,¿Le gustaría recibir mensajes de texto sobre su cuenta de Summer EBT (SUN Bucks)?,Ready,,,5.9,Looks good! Text is clear and readable.,¿Te gustaría recibir mensajes de texto sobre tu cuenta Summer EBT (SUN Bucks)?
+S3 - Contact Preferences Update - Description Text Preference,,This phone number needs to be able to receive text messages and can’t be changed.,Este número debe poder recibir mensajes de texto y no se puede cambiar.,Ready,,,6,"Sentences are a bit long (avg 15 words). Aim for under 14.
+
+Possible passive voice: ""be changed"". Try active voice.",Este número de teléfono debe poder recibir mensajes de texto y no se puede cambiar.
+S3 - Contact Preferences Update - Label Phone,,What's the best phone number to text you?,¿Cuál es el mejor número de teléfono para enviarle mensajes de texto?,Ready,,,0.8,Looks good! Text is clear and readable.,¿Cuál es el mejor número de teléfono para enviarte un mensaje de texto?
+S3 - Contact Preferences Update - Description Phone,,This phone number needs to be able to receive text messages.,Este número debe poder recibir mensajes de texto.,Ready,,,4.8,Looks good! Text is clear and readable.,Este número de teléfono debe poder recibir mensajes de texto.
+S3 - Contact Preferences Update - Action Update Contact,,Update contact preferences,Actualizar preferencias de contacto,Ready,,,17,"Many complex words detected. Use shorter, simpler alternatives where possible.",Actualizar preferencias de contacto
+S3 - Parent Profile Update - Alert Profile Update,,Your profile has been updated,Tu perfil ha sido actualizado,!N/A!,,Deprecated,,,
+S3 - Parent Profile Update - Title,,Your Summer EBT (SUN Bucks) Profile,Tu perfil de Summer EBT (SUN Bucks),!N/A!,,Deprecated,,,
+S3 - Parent Profile Update - Back,,Back to portal home,Regresar a la página de inicio del portal,!N/A!,,Deprecated,,,
+S3 - Parent Profile Update - Heading Mailing Address,,Your mailing address,Tu dirección de correspondencia,!N/A!,,Deprecated,,,
+S3 - Parent Profile Update - Label Preferred Mailing Address,,Select your preferred mailing address,Selecciona tu dirección de correspondencia preferida,!N/A!,,Deprecated,,,
+S3 - Parent Profile Update - Helper Preferred Mailing Address,,You may add or edit addresses in this list using the links below.,Puedes agregar o editar las direcciones en esta lista usando los enlaces de abajo.,!N/A!,,Deprecated,,,
+S3 - Parent Profile Update - Action Add Mailing Address,,Add a new mailing address,Agregar una nueva dirección de correspondencia,!N/A!,,Deprecated,,,
+S3 - Parent Profile Update - Edit Mailing Address,,Edit mailing addresses,Editar la dirección de correspondencia,!N/A!,,Deprecated,,,
+S3 - Mailing Address Edit - Title,,Edit your mailing addresses,Edite tu dirección de correspondencia,!N/A!,,Deprecated,,,
+S3 - Mailing Address Edit - Label Select Address,,Select the address to edit,Selecciona la dirección que quieres editar,!N/A!,,Deprecated,,,
+S3 - Mailing Address Edit - Label Update or Delete,,Do you want to update or delete this address?,¿Quieres actualizar o borrar esta dirección?,!N/A!,,Deprecated,,,
+S3 - Mailing Address Edit - Option Update,,Update,Actualizar,!N/A!,,Deprecated,,,
+S3 - Mailing Address Edit - Option Delete,,Delete,Borarr,!N/A!,,Deprecated,,,
+S3 - Confirm Delete Address - Title,,Are you sure you want to delete this address?,¿Estás seguro de que quieres borrar esta dirección?,!N/A!,,Deprecated,,,
+S3 - Parent Profile Update - Action Update Address,,Update address preferences,Actualizar las preferencias de direcciones,!N/A!,,Deprecated,,,
+S4 - Mailing Address Update - Title Your,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2127-12568&t=QplL0t454OGRq59s-4,Tell us where to safely send your mail,Díganos dónde puede recibir su correspondencia de forma segura,Ready,,,2.3,Looks good! Text is clear and readable.,Indíquenos dónde podemos enviar su correo de forma segura.
+S4 - Mailing Address Update - Helper Street Address,,Enter a street address shorter than {{limit}} characters.,Escribe una dirección de calle de menos de {{limit}} caracteres.,Ready,,,8.2,Some complex words detected. Consider simpler alternatives.,Introduzca una dirección postal de menos de {{limit}} caracteres.
+S4 - Mailing Address Update - Alert Body,,"There was an issue with the address provided. If you can, please, enter a street address shorter than {{limit}} characters.","Hubo un problema con la dirección que ingresaste. Si puedes, escribe una dirección de calle de menos de {{limit}} caracteres.",Ready,,,6,"Simpler alternatives: ""provide"" → ""give""","Hubo un problema con la dirección proporcionada. Si es posible, ingrese una dirección postal con menos de {{limit}} caracteres."
+S4 - Mailing Address Update - Alert Action,,Contact us if you need more help.,Contáctenos si necesita más ayuda.,Ready,,,0.6,Looks good! Text is clear and readable.,Contáctanos si necesitas más ayuda.
+S4 - Mailing Address Update - Validation Street Address,,Enter a street address shorter than {{limit}} characters.,Escribe una dirección de calle de menos de {{limit}} caracteres.,Ready,,,8.2,Some complex words detected. Consider simpler alternatives.,Introduzca una dirección postal de menos de {{limit}} caracteres.
+S4 - Abbreviated Address - Title,,We abbreviated your address,Abreviamos tu dirección,Ready,!N/A!,Never used,,,Hemos abreviado su dirección.
+S4 - Abbreviated Address - Body 1,,We updated the street address to a format we can accept.,Actualizamos la dirección de la calle a un formato que sí podemos aceptar.,Ready,!N/A!,Never used,,,Hemos actualizado la dirección postal a un formato que podemos aceptar.
+S4 - Abbreviated Address - Body 2,,Suggested address,Dirección sugerida,Ready,!N/A!,Never used,,,Dirección sugerida
+S4 - Abbreviated Address - Body 3,,Address you entered,Dirección que ingresaste,Ready,!N/A!,Never used,,,Dirección que ingresaste
+S4 - Abbreviated Address - Body 4,,"If the suggested address is correct, tap ""Use suggested address"". If you want to make a change to your address, tap ""Edit the address I entered"". Enter a street address shorter than 30 characters.","Si la dirección sugerida es correcta, toca “Usar la dirección sugerida”.
+Si quieres hacer un cambio a tu dirección, toca “Editar la dirección que ingresé”.
+Ingresa una dirección de calle con menos de 30 caracteres.",Ready,!N/A!,Never used,,,"Si la dirección sugerida es correcta, toque ""Usar dirección sugerida"". Si desea modificar su dirección, toque ""Editar la dirección que ingresé"". Ingrese una dirección postal de menos de 30 caracteres."
+S4 - Abbreviated Address - Action 1,,Edit the address I entered,Editar la dirección que ingresé,Ready,!N/A!,Never used,,,Edita la dirección que ingresé
+S4 - Abbreviated Address - Action 2,,Use suggested address,Usar la dirección sugerida,Ready,!N/A!,Never used,,,Utilice la dirección sugerida
+S4 - Address Not Found - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2136-12010&t=QplL0t454OGRq59s-4,Are you sure this address is correct?,¿Está seguro de que esta dirección es correcta?,Ready,,,2.3,Looks good! Text is clear and readable.,¿Estás seguro de que esta dirección es correcta?
+S4 - Address Not Found - Body,,We couldn’t find the address you entered. Please check it carefully so we can send you mail or a Summer EBT card.,No encontramos la dirección que ingresó. Revísela con cuidado para que podamos enviarle correspondencia o una tarjeta de Summer EBT.,Ready,,,4.3,Looks good! Text is clear and readable.,"No pudimos encontrar la dirección que ingresaste. Por favor, revísala cuidadosamente para que podamos enviarte correo o una tarjeta EBT de verano."
+S4 - Address Not Found - Alert Title,,Address you entered,Dirección que ingresó,Ready,,,9.2,"Many complex words detected. Use shorter, simpler alternatives where possible.",Dirección que ingresaste
+S4 - Address Not Found - Alert Action,,Edit the address,Corregir la dirección,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Editar la dirección
+S4 - Address Not Found - Continue,,Use this address,Usar esta dirección,Ready,,,1.3,Looks good! Text is clear and readable.,Utilice esta dirección
+S4 - Address Not Found - Action Help,,Contact us,Contáctanos ,Ready,,,2.9,Looks good! Text is clear and readable.,Contáctanos
+S4 - Suggested Address - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2136-12230&t=QplL0t454OGRq59s-4,Check the address,Revise la dirección,Ready,,,1.3,Looks good! Text is clear and readable.,Comprueba la dirección
+S4 - Suggested Address - Body,,We suggest using the address below. Please check that it’s correct.,Le sugerimos usar la dirección que aparece a continuación. Revise que sea correcta.,Ready,,,3.7,Looks good! Text is clear and readable.,"Le sugerimos utilizar la dirección que aparece a continuación. Por favor, compruebe que sea correcta."
+S4 - Suggested Address - Label Select,,Select the address to use,Elija la dirección que quiere usar,Ready,,,2.9,#ERROR!,Seleccione la dirección que desea utilizar
+S5 - Bulk Order New Cards - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2136-12392&t=QplL0t454OGRq59s-4,Do you want to request replacement Summer EBT cards to be sent to this address?,¿Quiere solicitar que enviemos tarjetas de reemplazo de Summer EBT a esta dirección?,Ready,,,6.8,Sentences are a bit long (avg 15 words). Aim for under 14.,¿Desea solicitar que se envíen tarjetas EBT de verano de reemplazo a esta dirección?
+S5 - Bulk Order New Cards - Body 1,,We can send replacement cards if,Podemos enviar tarjetas de reemplazo si,Ready,,,4.5,Looks good! Text is clear and readable.,Podemos enviar tarjetas de reemplazo si
+S5 - Bulk Order New Cards - Body 2,,"You haven't received them in the mail after two weeks
+Or you no longer have them","No las ha recibido por correo después de dos semanas
+O ya no las tiene",Ready,,,3,Looks good! Text is clear and readable.,"No los has recibido por correo después de dos semanas.
+O ya no los tienes."
+S5 - Bulk Order New Cards Who - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2138-12714&t=QplL0t454OGRq59s-4,Which cards need to be replaced?,¿Qué tarjetas necesitan ser reemplazadas?,Ready,,,2.5,"Possible passive voice: ""be replaced"". Try active voice.",¿Qué tarjetas hay que reemplazar?
+S5 - Bulk Order New Cards Who - Label Select Cards,,Select which cards you want to replace,Seleccione las tarjetas que desea reemplazar,Ready,,,2.3,Looks good! Text is clear and readable.,Selecciona las tarjetas que deseas reemplazar
+S5 - Bulk Order New Cards Who - Who's Card,,[First name] [M.] [Last name]'s card,Tarjeta de [First name] [M.] [Last name],Ready,,,-0.7,Looks good! Text is clear and readable.,Tarjeta de [Nombre] [Sr.] [Apellido]
+S5 - Bulk Order New Cards Who - Card Number,,Card number: [9999] (last 4 digits),Número de tarjeta: [9999] (últimos 4 dígitos),Ready,,,3.7,Looks good! Text is clear and readable.,Número de tarjeta: [9999] (últimos 4 dígitos)
+S5 - Bulk Order New Cards Confirm - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2138-12937&t=QplL0t454OGRq59s-4,A few things to know before replacing Summer EBT cards,Lo que debe saber antes de reemplazar las tarjetas de Summer EBT,Ready,,,4.8,Looks good! Text is clear and readable.,Algunas cosas que debes saber antes de reemplazar tus tarjetas EBT de verano.
+S5 - Bulk Order New Cards Confirm - Body,,"Once replacement cards are created, the previous cards will be permanently deactivated
+Cards will arrive by mail in around 7–10 days
+You can check here to see when the card has been mailed
+Any remaining balance on the previous card will automatically be rolled over to the replacement card","Cuando se creen las tarjetas de reemplazo, las anteriores se desactivarán de forma permanente.
+Las tarjetas llegarán por correo en unos 7 a 10 días.
+Puede consultar aquí cuándo se enviaron las tarjetas por correo.
+El saldo que quede en las tarjetas anteriores se transferirá automáticamente a las tarjetas de reemplazo.",Ready,,,7.8,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""are created"", ""been mailed"". Try active voice.
+
+Adverbs to review: permanently, automatically. Consider removing or rephrasing.","Una vez que se generen las tarjetas de reemplazo, las tarjetas anteriores se desactivarán permanentemente.
+Las tarjetas llegarán por correo en aproximadamente 7 a 10 días.
+Puede consultar aquí cuándo se envió su tarjeta.
+Cualquier saldo restante en la tarjeta anterior se transferirá automáticamente a la tarjeta de reemplazo."
+S5 - Bulk Order New Cards Confirm - Summary Title,,Card order summary,Resumen del pedido de las tarjetas,Ready,,,9.2,"Many complex words detected. Use shorter, simpler alternatives where possible.",Resumen del pedido de la tarjeta
+S5 - Bulk Order New Cards Confirm - Summary Address,,We’ll mail your replacement cards to:,Enviaremos sus tarjetas de reemplazo por correo a:,Ready,,,4.5,Looks good! Text is clear and readable.,Le enviaremos sus tarjetas de reemplazo a:
+S5 - Bulk Order New Cards Confirm - Action,,Order cards,Pedir tarjetas,Ready,,,2.9,Looks good! Text is clear and readable.,Tarjetas de pedido
+S6 - Replacement Card - Pre-title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2141-13069&t=QplL0t454OGRq59s-4,Replace card ending in [9999],Reemplazar la tarjeta que termina en [9999],Ready,,,3.7,Looks good! Text is clear and readable.,Reemplazar la tarjeta que termina en [9999]
+S6 - Replacement Card Address - Title,,Do you want the new card mailed to this address?,¿Desea que el reemplazo de la tarjeta que termina en [9999] se envíe por correo a esta dirección?,Ready,,,2.5,Looks good! Text is clear and readable.,¿Desea que la nueva tarjeta se envíe a esta dirección?
+S6 - Confirm Request Replacement Card - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2141-13230&t=QplL0t454OGRq59s-4,A few things to know before replacing Summer EBT cards,Lo que debe saber antes de reemplazar sus tarjetas de Summer EBT,Ready,,,4.8,Looks good! Text is clear and readable.,Algunas cosas que debes saber antes de reemplazar tus tarjetas EBT de verano.
+S6 - Confirm Request Replacement Card - Body,,"Once a replacement card is created, the previous card will be permanently deactivated
+Cards will arrive by mail in around 7-10 business days
+Any remaining balance on the previous card will automatically be rolled over to the replacement card","Cuando se cree una tarjeta de reemplazo, la anterior se desactivará de forma permanente.
+Las tarjetas llegarán por correo en unos 7 a 10 días hábiles.
+El saldo que quede en la tarjeta anterior se transferirá automáticamente a la tarjeta de reemplazo.",Ready,,,10.2,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""is created"", ""be rolled"". Try active voice.
+
+Adverbs to review: permanently, automatically. Consider removing or rephrasing.","Una vez que se genere la tarjeta de reemplazo, la tarjeta anterior se desactivará permanentemente.
+Las tarjetas llegarán por correo en aproximadamente 7 a 10 días hábiles.
+Cualquier saldo restante en la tarjeta anterior se transferirá automáticamente a la tarjeta de reemplazo."
+S6 - Confirm Request Replacement Card - Summary Title,,Card order summary,Resumen del pedido de tarjetas,Ready,,,9.2,"Many complex words detected. Use shorter, simpler alternatives where possible.",Resumen del pedido de la tarjeta
+S6 - Confirm Request Replacement Card - Summary Address,,A new card will be mailed to the following address:,Las nuevas tarjetas se enviarán por correo a la siguiente dirección:,Ready,,,4.8,"Possible passive voice: ""be mailed"". Try active voice.",Se enviará una nueva tarjeta por correo a la siguiente dirección:
+S6 - Confirm Request Replacement Card - Action,,Order card,Pedir tarjetas,Ready,,,2.9,Looks good! Text is clear and readable.,Tarjeta de pedido
+S6 - Request Replacement Card FIS - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2144-13351&t=QplL0t454OGRq59s-4,Getting a replacement SNAP or TANF EBT card,Cómo obtener una tarjeta de reemplazo de EBT de SNAP o TANF,Ready,,,5.2,Looks good! Text is clear and readable.,Cómo obtener una tarjeta SNAP o TANF EBT de reemplazo
+S6 - Request Replacement Card FIS - Replace Card Body 1,,"You can get a replacement SNAP or TANF EBT card at an [EBT Card Office]. 
+
+Your Summer EBT (SUN Bucks) benefits will be added to your regular SNAP or TANF benefits. 
+
+Offices are open Monday through Friday, from 7:30 am to 4:45 pm","Puede obtener una tarjeta de reemplazo de EBT de SNAP o TANF en una [oficina de tarjetas EBT].
+
+Sus beneficios de Summer EBT se recargarán a su tarjeta EBT de SNAP o TANF.
+
+Las oficinas abren de lunes a viernes, de 7:30 a. m. a 4:45 p. m.",Ready,,Uses the office name for EBT cards.,6.4,"Possible passive voice: ""be added"". Try active voice.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""","Puedes obtener una tarjeta EBT de reemplazo de SNAP o TANF en una [Oficina de Tarjetas EBT].
+
+Tus beneficios de EBT de verano (SUN Bucks) se sumarán a tus beneficios regulares de SNAP o TANF.
+
+Las oficinas están abiertas de lunes a viernes, de 7:30 a. m. a 4:45 p. m."
+S6 - Request Replacement Card FIS - Replace Card Body 2,,EBT Card Office locations:,Ubicaciones de las oficinas de tarjetas EBT:,Ready,,,6.6,Some complex words detected. Consider simpler alternatives.,Ubicaciones de las oficinas de tarjetas EBT:
+S6 - Request Replacement Card FIS - Replace Card Body 3,,"[Street address line 1], [Street address line 2], [City], [State] [ZIP Code]
+[Street address line 1], [Street address line 2], [City], [State] [ZIP Code]","[Dirección linea 1], [Dirección linea 2], [Ciudad], [Estado] [Código postal]
+[Dirección linea 1], [Dirección linea 2], [Ciudad], [Estado] [Código postal]",Ready,,,3.7,Looks good! Text is clear and readable.,"[Dirección postal línea 1], [Dirección postal línea 2], [Ciudad], [Estado] [Código postal]
+[Dirección postal línea 1], [Dirección postal línea 2], [Ciudad], [Estado] [Código postal]"
+S6 - Request Replacement Card FIS - Replace Card Body 4,,You can also request a replacement EBT card by mail by calling [EBT Customer Service] at ([999]) [999]-[9999].,También puede solicitar una tarjeta de reemplazo de EBT por correo. Llame al [Servicio al Cliente de EBT] al ([999]) [999]-[9999].,Ready,,"Uses the customer service name for EBT cards and phone number. Alternatives are ""Fidelity Information Services (FIS)""",9.1,"Sentences are a bit long (avg 16 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.",También puede solicitar una tarjeta EBT de reemplazo por correo llamando al [Servicio al Cliente de EBT] al ([999]) [999]-[9999].
+S6 - Request Replacement Card FIS - Replace Card Body 5,,You can get a new Summer EBT card if you need one. Go to the portal dashboard and tap “Request a replacement card” under the child’s name that has benefits issued to a Summer EBT card.,Puede obtener una tarjeta de reemplazo de Summer EBT si la necesita. Vaya al panel del portal y toque “Solicitar una tarjeta de reemplazo” debajo del nombre del niño o niña cuyos beneficios se enviaron en una tarjeta de Summer EBT.,Ready,,,7.2,"Sentences are a bit long (avg 18 words). Aim for under 14.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""","Puedes obtener una nueva tarjeta EBT de verano si la necesitas. Ve al panel de control del portal y toca ""Solicitar una tarjeta de reemplazo"" debajo del nombre del niño que recibe beneficios en una tarjeta EBT de verano."
+S6 - Request Replacement Card FIS - Action,,Go to the dashboard,Ir al panel del portal,Ready,,,0.7,Looks good! Text is clear and readable.,Ve al panel de control
+S6 - Request Replacement Card FIS - Keep Card,,Keep your card for next year. Benefits will be added to your new card.,Guarda tu tarjeta para el próximo año. Tus beneficios serán agregados a tu nueva tarjeta.,Ready,,,1.5,"Possible passive voice: ""be added"". Try active voice.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",Conserva tu tarjeta para el próximo año. Los beneficios se añadirán a tu nueva tarjeta.
+S6 - Request Replacement Card FIS - Tap to Call,,Tap to call [EBT Customer Service],Toca la pantalla para llamar a [servicios al cliente de EBT],Ready,,"Uses the customer service name for EBT cards and phone number. Alternatives are ""Fidelity Information Services (FIS)""",4.5,Looks good! Text is clear and readable.,Toca para llamar al [Servicio al Cliente de EBT]
+S6 - Request Replacement Card FIS - Subtle Link,,I want a replacement for the card ending in [9999] mailed to a different address,Quiero que la tarjeta que termina en [9999] me la reemplacen y la envíen por correo a una dirección diferente.,Ready,,,8.4,Some complex words detected. Consider simpler alternatives.,Quiero que me envíen un reemplazo de la tarjeta que termina en [9999] a una dirección diferente.
+S7 - Pin Card - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2144-13632&t=QplL0t454OGRq59s-4,Activate a card,Activar una tarjeta,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Activar una tarjeta
+S7 - Pin Card - Body,,"Before you can use a Summer EBT card, call [EBT Customer Service] at ([999]) [999]-[9999] to set a PIN. You can then use the card to buy food.
+
+When asked for a date of birth, enter the birthdate of the child whose card you are activating in MM-DD-YYYY format (month-day-year).
+
+When asked for the primary cardholder’s ZIP Code, enter the ZIP Code of the address where we mailed the card.","Antes de usar una tarjeta de Summer EBT, llame al [Servicio al Cliente de EBT] al [(999) 999-9999] para crear un PIN. Después podrá usar la tarjeta para comprar alimentos.
+
+Cuando le pidan la fecha de nacimiento, ingrese la del niño o niña cuya tarjeta está activando, en el formato MM-DD-YYYY (mes-día-año).
+
+Cuando le pidan el código postal del titular principal de la tarjeta, ingrese el código postal de la dirección a la que enviamos la tarjeta.",Ready,,"Uses the customer service name for EBT cards and phone number. Alternatives are ""Fidelity Information Services (FIS)""
+
+Card pinning instructions vary state by state.",6.5,Sentences are a bit long (avg 17 words). Aim for under 14.,"Antes de usar la tarjeta EBT de verano, llame al Servicio al Cliente de EBT al (999) [999]-[9999] para establecer un PIN. Luego podrá usar la tarjeta para comprar alimentos.
+
+Cuando se le solicite la fecha de nacimiento, ingrese la fecha de nacimiento del niño cuya tarjeta está activando en formato MM-DD-AAAA (mes-día-año).
+
+Cuando se le solicite el código postal del titular principal de la tarjeta, ingrese el código postal de la dirección a la que enviamos la tarjeta."
+S7 - Pin Card - Action,,Tap to call [EBT Customer Service],Toque para llamar al [Servicio al Cliente de EBT],Ready,,"Uses the customer service name for EBT cards. Alternatives are ""Fidelity Information Services (FIS)""",4.5,Looks good! Text is clear and readable.,Toca para llamar al [Servicio al Cliente de EBT]
+S7 - Co-loaded Address Update - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2144-13780&t=QplL0t454OGRq59s-4,Mailing address for SNAP (food stamps) or TANF (cash assistance) EBT card,Dirección de correspondencia para la tarjeta EBT de SNAP (ayuda para alimentos) o TANF (ayuda en efectivo),Ready,,,4.8,"Simpler alternatives: ""assistance"" → ""help""",Dirección postal para la tarjeta EBT de SNAP (cupones de alimentos) o TANF (asistencia en efectivo).
+S7 - Co-loaded Address Update - Body 1,,"The mailing address we have is the one listed on your household’s SNAP or TANF account. If your address has changed, it will not affect your child’s Summer EBT (SUN Bucks) benefits. The benefits are loaded onto your SNAP or TANF EBT card.","Su dirección de correspondencia es la que aparece en la cuenta de SNAP o TANF de su hogar. Si cambia la dirección de su hijo o hija, esto no afectará sus beneficios de Summer EBT (SUN Bucks). Los beneficios se recargarán a su tarjeta EBT de SNAP o TANF.",Ready,,,6.2,"Sentences are a bit long (avg 14 words). Aim for under 14.
+
+Possible passive voice: ""are loaded"". Try active voice.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""household"" → ""family or home""","La dirección postal que tenemos es la que figura en la cuenta SNAP o TANF de su hogar. Si su dirección ha cambiado, esto no afectará los beneficios de Summer EBT (SUN Bucks) de su hijo/a. Los beneficios se cargan en su tarjeta SNAP o TANF EBT."
+S7 - Co-loaded Address Update - Body 2,,"If you lost your SNAP or TANF EBT card, you can get a new one at your local SNAP or TANF office.","Si perdió su tarjeta EBT de SNAP o TANF, puede obtener una tarjeta de reemplazo en su oficina local de SNAP o TANF.",Ready,,,5.9,Sentences are a bit long (avg 22 words). Aim for under 14.,"Si ha perdido su tarjeta SNAP o TANF EBT, puede obtener una nueva en su oficina local de SNAP o TANF."
+S7 - Co-loaded Address Update - Action 2,,How to get a replacement SNAP or TANF EBT card,Cómo obtener una tarjeta de reemplazo de EBT de SNAP o TANF,Ready,,,3.7,Looks good! Text is clear and readable.,Cómo obtener una tarjeta SNAP o TANF EBT de reemplazo
+S7 - Co-loaded Address Update - Body 3,,"If you prefer, you can choose to get Summer EBT notices by email instead of by physical mail.","Si lo prefiere, puede elegir recibir los avisos de Summer EBT por correo electrónico en lugar de por correo postal.",Ready,,,8.5,Sentences are a bit long (avg 18 words). Aim for under 14.,"Si lo prefiere, puede optar por recibir las notificaciones de EBT de verano por correo electrónico en lugar de por correo postal."
+S7 - Co-loaded Address Update - Action 3,,Tap here to update your contact preferences,Toque aquí para actualizar sus preferencias de contacto.,Ready,,,7.4,Some complex words detected. Consider simpler alternatives.,Toca aquí para actualizar tus preferencias de contacto.
+S8 - OTP Enter Email - Title,,Enter your email and we'll send you a code to log into your Summer EBT (SUN Bucks) account,Ingresa tu correo electrónico y te enviaremos un código para entrar a tu cuenta de Summer EBT (SUN Bucks),Ready,,,6.5,"Sentences are a bit long (avg 18 words). Aim for under 14.
+
+Simpler alternatives: ""log in"" → ""sign in"", ""log into"" → ""sign into""",Introduce tu correo electrónico y te enviaremos un código para iniciar sesión en tu cuenta Summer EBT (SUN Bucks).
+S8 - OTP Enter Email - Body,,If you are your child’s primary guardian enter your email to see their Summer EBT (SUN Bucks) information.,"Si eres el cuidador principal de tu niño/a, ingresa tu correo electrónico para ver su información de Summer EBT (SUN Bucks).",Ready,,,9.1,"Sentences are a bit long (avg 18 words). Aim for under 14.
+
+Simpler alternatives: ""information"" → ""details""","Si usted es el tutor principal de su hijo, ingrese su correo electrónico para ver la información de su programa Summer EBT (SUN Bucks)."
+S8 - OTP Enter Email - Details Help,,Get more help accessing my account,Recibir más ayuda para acceder a mi cuenta,Ready,,,4.5,Looks good! Text is clear and readable.,Obtén más ayuda para acceder a mi cuenta.
+S8 - OTP Enter Email - Details Body,,"Accounts are available for guardians 18 or older. If you’re under 18, contact us to get help managing your family’s Summer EBT (SUN Bucks) benefits.
+
+Your SNAP or TANF case number will help you quickly log into your Summer EBT (SUN Bucks) account for the first time. If you don’t have one, you can use your Social Security Number (SSN) or Individual Taxpayer ID Number (ITIN) instead.","Las cuentas están disponibles para cuidadores de 18 años o más. Si eres menor de 18 años, contáctanos para recibir ayuda para administrar los beneficios de Summer EBT (SUN Bucks) de tu familia.
+
+Tu número de identificación del caso de SNAP o TANF te ayudará a iniciar sesión rápidamente en tu cuenta de Summer EBT (SUN Bucks) por primera vez. Si no tienes uno, puedes usar tu número de Seguro Social (SSN) o tu Número de Identificación Personal del Contribuyente (ITIN).",Ready,,,8.2,"Sentences are a bit long (avg 16 words). Aim for under 14.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help"", ""log in"" → ""sign in"", ""log into"" → ""sign into""
+
+Adverbs to review: family, quickly. Consider removing or rephrasing.","Las cuentas están disponibles para tutores mayores de 18 años. Si eres menor de 18 años, contáctanos para obtener ayuda para administrar los beneficios de Summer EBT (SUN Bucks) de tu familia.
+
+Tu número de caso de SNAP o TANF te ayudará a iniciar sesión rápidamente en tu cuenta de Summer EBT (SUN Bucks) la primera vez. Si no tienes uno, puedes usar tu número de Seguro Social (SSN) o tu número de identificación fiscal individual (ITIN)."
+S8 - OTP Enter Email - Label Email,,Enter your email address,Ingresa tu correo electrónico,Ready,,,6.6,Some complex words detected. Consider simpler alternatives.,Introduce tu dirección de correo electrónico
+S8 - OTP Confirm - Title,,Confirm the code sent to your email,Confirma el código que enviamos a tu correo electrónico ,Ready,,,2.3,Looks good! Text is clear and readable.,Confirma el código enviado a tu correo electrónico.
+S8 - OTP Confirm - Label Code,,Enter the 6 digit confirmation code,Ingresa el código de confirmación de 6 dígitos,Ready,,,10,"Many complex words detected. Use shorter, simpler alternatives where possible.",Introduzca el código de confirmación de 6 dígitos.
+S8 - OTP Confirm - Label Digit 1,,Enter first digit of the confirmation code,Ingresa el primer dígito del código de confirmación,Ready,,Invisible screen reader text,7.4,Some complex words detected. Consider simpler alternatives.,Introduzca el primer dígito del código de confirmación.
+S8 - OTP Confirm - Label Digit 2,,Enter second digit of the confirmation code,Ingresa el segundo dígito del código de confirmación,Ready,,Invisible screen reader text,9.1,"Many complex words detected. Use shorter, simpler alternatives where possible.",Introduzca el segundo dígito del código de confirmación.
+S8 - OTP Confirm - Label Digit 3,,Enter third digit of the confirmation code,Ingresa el tercer dígito del código de confirmación,Ready,,Invisible screen reader text,7.4,Some complex words detected. Consider simpler alternatives.,Introduzca el tercer dígito del código de confirmación.
+S8 - OTP Confirm - Label Digit 4,,Enter fourth digit of the confirmation code,Ingresa el cuarto dígito del código de confirmación,Ready,,Invisible screen reader text,7.4,Some complex words detected. Consider simpler alternatives.,Introduzca el cuarto dígito del código de confirmación.
+S8 - OTP Confirm - Label Digit 5,,Enter fifth digit of the confirmation code,Ingresa el quinto dígito del código de confirmación,Ready,,Invisible screen reader text,7.4,Some complex words detected. Consider simpler alternatives.,Introduzca el quinto dígito del código de confirmación.
+S8 - OTP Confirm - Label Digit 6,,Enter sixth digit of the confirmation code,Ingresa el sexto dígito del código de confirmación,Ready,,Invisible screen reader text,7.4,Some complex words detected. Consider simpler alternatives.,Introduzca el sexto dígito del código de confirmación.
+S8 - OTP Confirm - Invalid Error Message,,Enter a valid 6 digit code. Tap here to send a new code.,Ingresa un código válido de 6 dígitos. Toca aquí para enviar un código nuevo.,Ready,,,1.5,Looks good! Text is clear and readable.,Introduce un código válido de 6 dígitos. Pulsa aquí para enviar un nuevo código.
+S8 - OTP Confirm - Action Resend,,Resend code,Reenviar el código,Ready,,,2.9,Looks good! Text is clear and readable.,Reenviar código
+S8 - OTP Confirm - Action Confirm,,Confirm,Confirmar,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Confirmar
+S8 - OTP Email Message - Sender,,Summer EBT (SUN Bucks),Summer EBT (SUN Bucks),Ready,,,0.7,Looks good! Text is clear and readable.,EBT de verano (SUN Bucks)
+S8 - OTP Email Message - Subject,,Your Summer EBT (SUN Bucks) Login Code,Tu código de acceso de Summer EBT (SUN Bucks),Ready,,,2.3,"Simpler alternatives: ""login"" → ""sign in""",Tu código de inicio de sesión de Summer EBT (SUN Bucks)
+S8 - OTP Email Message - Body 1,,Use this code to log in to your account.,Usa este código para iniciar sesión en tu cuenta,Ready,,,1,"Simpler alternatives: ""log in"" → ""sign in""",Utiliza este código para iniciar sesión en tu cuenta.
+S8 - OTP Email Message - Body 2,,990011,990011,Ready,,Dummy code,,Looks good! Text is clear and readable.,990011
+S8 - OTP Email Message - Body 3,,The code will expire in 10 minutes. Do not share this code with anyone.,El código se vence en 10 minutos. No compartas este código con nadie.,Ready,,,2.4,Looks good! Text is clear and readable.,El código caducará en 10 minutos. No compartas este código con nadie.
+S8 - ID Proofing Optional ID Info - Title,,"Thank you for confirming your email. To keep your account safe, we need to check your identity","Gracias por confirmar tu correo electrónico. Para mantener tu cuenta segura, necesitamos verificar tu identidad",Ready,,,4.4,Looks good! Text is clear and readable.,"Gracias por confirmar tu correo electrónico. Para mantener tu cuenta segura, necesitamos verificar tu identidad."
+S8 - ID Proofing Optional ID Info - Body,,"By providing your date of birth and one ID number, you consent to sharing this information with our third-party vendor. We will only use these once and not share or save them without your permission.  ","Al proporcionar tu fecha de nacimiento y un número de identificación, das tu consentimiento para compartir esta información con nuestro proveedor externo. Solo utilizaremos estos datos una vez y no los compartiremos ni los guardaremos sin tu permiso.",Ready,,,8.1,"Sentences are a bit long (avg 18 words). Aim for under 14.
+
+Simpler alternatives: ""information"" → ""details""","Al proporcionar su fecha de nacimiento y un número de identificación, usted autoriza a compartir esta información con nuestro proveedor externo. Solo utilizaremos estos datos una vez y no los compartiremos ni guardaremos sin su permiso."
+S8 - ID Proofing Optional ID Info - Label DOB,,What's your date of birth?,¿Cuál es tu fecha de nacimiento?,Ready,,,-1.8,Looks good! Text is clear and readable.,¿Cuál es tu fecha de nacimiento?
+S8 - ID Proofing Optional ID Info - Helper DOB,,"Enter your date of birth, not your child’s. If you’re under 18, contact us to get help managing your family’s Summer EBT (SUN Bucks) benefits.","Ingresa tu fecha de nacimiento, no la de tu estudiante. Si eres menor de 18 años, contáctanos para obtener ayuda para administrar los beneficios de Summer EBT (SUN Bucks) de tu familia.",Needs Translation,,,5.8,"Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""","Ingrese su fecha de nacimiento, no la de su hijo/a. Si es menor de 18 años, contáctenos para obtener ayuda para administrar los beneficios de Summer EBT (SUN Bucks) de su familia."
+S8 - ID Proofing Optional ID Info - Label SNAP or TANF,,Do you receive SNAP (food stamps) or TANF (cash assistance)?,¿Recibes SNAP o TANF?,Needs Translation,,,3.7,"Simpler alternatives: ""assistance"" → ""help""",¿Recibe usted cupones de alimentos (SNAP) o asistencia económica (TANF)?
+S8 - ID Proofing Optional ID Info - Label ID,,Which ID number can you provide?,¿Qué número de identificación puedes proporcionar?,Ready,, ,2.5,"Simpler alternatives: ""provide"" → ""give""",¿Qué número de identificación puede proporcionar?
+S8 - ID Proofing Optional ID Info - Helper ID,,!!!,!!!,!N/A!,,Deprecated,,,
+S8 - ID Proofing Optional ID Info - Option Label SSN,,Social Security Number (SSN),Número de seguro social (SSN),Ready,,,12.5,"Many complex words detected. Use shorter, simpler alternatives where possible.",Número de Seguro Social (SSN)
+S8 - ID Proofing Optional ID Info - Option Label ITIN,,Individual Taxpayer ID Number (ITIN),Número de identificación personal del contribuyente (ITIN),Ready,,,12.3,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""individual"" → ""person""",Número de Identificación Fiscal Individual (ITIN)
+S8 - ID Proofing Optional ID Info - Option Label Medicaid ID,,Medicaid ID,ID de Medicaid,Ready,,,8.8,"Many complex words detected. Use shorter, simpler alternatives where possible.",ID de Medicaid
+S8 - ID Proofing Optional ID Info - Option Helper Medicaid ID,,This number can be found on your Medicaid letters and is typically 7 or 8 digits long.,"
+Este número puede encontrarse en tus cartas de Medicaid y suele tener 7 u 8 dígitos",Ready,,,8.4,"Sentences are a bit long (avg 15 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.",Este número puede encontrarse en sus cartas de Medicaid y suele tener 7 u 8 dígitos.
+S8 - ID Proofing Optional ID Info - Option Account ID,,SNAP or TANF account ID,ID de la cuenta de SNAP o TANF,Ready,,,0.5,Looks good! Text is clear and readable.,ID de cuenta SNAP o TANF
+S8 - ID Proofing Optional ID Info - Option Helper Account ID,,This number is on your SNAP or TANF letters. It is also on the [Benefits] site or app. It has 7 or 8 digits.,Este número aparece en las cartas que recibe de SNAP o TANF. También puede encontrarlo en el sitio web o la aplicación de [Benefits]. Tiene 7 u 8 dígitos.,Ready,,"Replace [Benefits] with the name of where clients can find their account ID online, or remove the sentence if they can't.",2.3,"Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",Este número aparece en sus cartas de SNAP o TANF. También está en el sitio web o la aplicación [Beneficios]. Tiene 7 u 8 dígitos.
+S8 - ID Proofing Optional ID Info - Option Person ID,,SNAP or TANF person ID,ID de persona de SNAP o TANF,Ready,,,0.5,Looks good! Text is clear and readable.,Identificación personal de SNAP o TANF
+S8 - ID Proofing Optional ID Info - Option Helper Person ID,,This number can be found on your SNAP or TANF letters and is typically 7 or 8 digits long.,Este número puede encontrarse en tus cartas de SNAP o TANF  y suele tener 7 u 8 dígitos.,!N/A!,,Deprecated,,,
+S8 - ID Proofing Optional ID Info - Label SSN,,Enter your Social Security Number (SSN),Ingresa tu número de seguro social (SSN),Ready,,,10.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Ingrese su número de Seguro Social (SSN)
+S8 - ID Proofing Optional ID Info - Label ITIN,,Enter your Individual Taxpayer ID Number (ITIN),Ingresa tu número de identificación personal del contribuyente (ITIN),Ready,,,10.7,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""individual"" → ""person""",Ingrese su Número de Identificación Fiscal Individual (ITIN).
+S8 - ID Proofing Optional ID Info - Label Medicaid ID,,Enter your Medicaid ID,Ingresa tu ID de Medicaid,Ready,,,6.6,Some complex words detected. Consider simpler alternatives.,Ingrese su ID de Medicaid
+S8 - ID Proofing Optional ID Info - Label Account ID,,Enter your SNAP or TANF account ID,Ingresa tu número de cuenta de SNAP o TANF,Ready,, ,2.3,Looks good! Text is clear and readable.,Ingrese su ID de cuenta SNAP o TANF
+S8 - ID Proofing Optional ID Info - Label Person ID,,Enter your SNAP or TANF person ID,Ingresa tu número de ID de persona de SNAP o TANF,!N/A!,,Deprecated,,,
+S8 - Opt-in - Label Email,,May we save your email ([email]@[domain.com]) to send you information about your Summer EBT (SUN Bucks) account?,¿Podemos guardar tu correo electrónico ([email]@[domain.com]) para enviarte información sobre tu cuenta de Summer EBT (SUN Bucks)?,!N/A!,,Deprecated,,,
+S8 - Opt-in - Helper Email,,This will help us communicate important information about your benefits.,Esto nos ayudará a enviarte información importante sobre tus beneficios.,!N/A!,,Deprecated,,,
+S8 - Opt-in - Label DOB,,May we store your date of birth?,¿Podemos guardar tu fecha de nacimiento?,!N/A!,,Deprecated,,,
+S8 - Opt-in - Helper DOB,,This will help us find information about your benefits more easily.,Esto nos ayudará a encontrar información sobre tus beneficios más fácilmente.,!N/A!,,Deprecated,,,
+S8 - Opt-in - Label Contact Preference,,Select at least one option,Selecciona al menos una opción,!N/A!,,Deprecated,,,
+S8 - Opt-in - Option Helper Phone,,"If this is your preference, messaging and data rates will apply.","Si esta es tu preferencia, se aplicarán tarifas de mensajes y datos.",!N/A!,,Deprecated,,,
+S8 - Opt-in - Label Enter Phone,,Enter your phone number,Ingresa tu número de telefono,!N/A!,,Deprecated,,,
+S8 - Opt-in - Label Text,,May we text this phone number?,¿Podemos enviarte mensajes de texto a este número?,!N/A!,,Deprecated,,,
+S8 - Off-boarding - Title,,We want to keep your account safe,Queremos mantener tu cuenta segura,Ready,,,0.6,Looks good! Text is clear and readable.,Queremos mantener su cuenta segura.
+S8 - Off-boarding - Body 1,,"In order to confirm your identity we need to ask for additional documentation. On the next screen, we’ll ask you to upload a photo of your ","Para confirmar tu identidad, necesitamos pedir documentación adicional. En la siguiente pantalla, te pediremos que subas una foto de tu",Ready,,,7.6,#ERROR!,"Para confirmar su identidad, necesitamos solicitarle documentación adicional. En la siguiente pantalla, le pediremos que cargue una foto de su"
+S8 - Off-boarding - Body 2,,"driver’s license
+foreign passport
+or another photo ID","licencia de conducir
+pasaporte extranjero
+u otra identificación con foto",Ready,,,7.6,"Many complex words detected. Use shorter, simpler alternatives where possible.","Permiso de conducir
+Pasaporte extranjero
+o cualquier otro documento de identidad con foto"
+S8 - Off-boarding - Body 3,,You may be able to skip this step by going back and typing in an ID number instead.,Es posible que puedas saltarte este paso si regresas a la página anterior y escribes un número de identificación en su lugar.,Ready,,,5.2,Sentences are a bit long (avg 18 words). Aim for under 14.,Es posible que puedas omitir este paso volviendo atrás e introduciendo un número de identificación.
+S8 - Off-boarding - Body 4,,"If you don’t have a case number, you can use your Social Security Number (SSN) or ITIN instead.","Si no tienes un número de caso, puedes usar tu número de Seguro Social (SSN) o tu ITIN.",Ready,,,8.5,Sentences are a bit long (avg 18 words). Aim for under 14.,"Si no tiene un número de caso, puede usar su número de Seguro Social (SSN) o su ITIN."
+S8 - Off-boarding - Details ID,,Why we ask for an ID number,Por qué pedimos un número de identificación,Ready,,,0.6,Looks good! Text is clear and readable.,¿Por qué solicitamos un número de identificación?
+S8 - Off-boarding - Details ID Body,,"We use an ID number to confirm your identity by checking it against public records. This helps protect your information by making sure the number belongs to you and is not being used fraudulently.
+
+We only do this check once, and we do not save the ID number you provide.","Usamos un número de identificación para confirmar tu identidad al compararlo con registros públicos. Esto ayuda a proteger tu información al asegurarnos de que el número te pertenece y que no se está usando de manera fraudulenta.
+
+Solo hacemos esta verificación una vez y no guardamos el número de identificación que proporcionas.",Ready,,,8.1,"Sentences are a bit long (avg 17 words). Aim for under 14.
+
+Possible passive voice: ""being used"". Try active voice.
+
+Simpler alternatives: ""provide"" → ""give"", ""information"" → ""details""
+
+Adverbs to review: fraudulently, only. Consider removing or rephrasing.","Utilizamos un número de identificación para confirmar su identidad, cotejándolo con registros públicos. Esto ayuda a proteger su información, asegurándonos de que el número le pertenece y no se está utilizando de forma fraudulenta.
+
+Realizamos esta verificación una sola vez y no guardamos el número de identificación que usted proporciona."
+S8 - Off-boarding - Action,,Enter an ID number,Ingresa un número de identificación ,Ready,,,3.7,Looks good! Text is clear and readable.,Ingrese un número de identificación
+S8 - Co-loaded Off-boarding - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2029-15927&t=QplL0t454OGRq59s-4,"We're sorry, we aren't able to show your Summer EBT (SUN Bucks) information ","Lo sentimos, no podemos mostrarle su información de Summer EBT (SUN Bucks)",Ready,,,6.7,"Simpler alternatives: ""information"" → ""details""","Lo sentimos, no podemos mostrarle la información de su tarjeta Summer EBT (SUN Bucks)."
+S8 - Co-loaded Off-boarding - Body 1,,"You can go back to enter an ID number, or contact us if you need more help.",Puedes volver e ingresar un número de identificación adicional o contactarnos si necesitas más ayuda,Ready,,,4.9,Sentences are a bit long (avg 17 words). Aim for under 14.,Puedes volver atrás para introducir tu número de identificación o ponerte en contacto con nosotros si necesitas más ayuda.
+S8 - Co-loaded Off-boarding - Body Help,,You can contact us if you need more help.,Puedes contactarnos si necesitas más ayuda.,Ready,,,,,
+S8 - Co-loaded Off-boarding - Action 1,,Contact us,Contáctenos,Ready,,,2.9,Looks good! Text is clear and readable.,Contáctanos
+S8 - Co-loaded Off-boarding - Body 2,,Not sure if you need to apply? Enter your children’s information to check if they’re already enrolled in Summer EBT (SUN Bucks).,¿No sabe si necesita aplicar? Ingrese los datos de sus hijos para verificar si ya están inscritos en Summer EBT (SUN Bucks).,Ready,,,6.4,"Simpler alternatives: ""information"" → ""details"", ""enroll"" → ""sign up""",¿No estás seguro de si necesitas solicitarlo? Ingresa la información de tus hijos para verificar si ya están inscritos en el programa Summer EBT (SUN Bucks).
+S8 - Co-loaded Off-boarding - Action 2,,Apply now,Aplicar ahora,Ready,,,2.9,Looks good! Text is clear and readable.,Solicita ahora
+S8 - Authentication Failure - Alert,,There was an issue signing you in. Try again later.,Hubo un problema al iniciar tu sesión. Inténtalo de nuevo más tarde.,Ready,,,2.9,Looks good! Text is clear and readable.,Se ha producido un problema al iniciar sesión. Inténtalo de nuevo más tarde.
+S9 - Communication Preferences - Profile Name,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2019-15063&t=QplL0t454OGRq59s-4,[First name] [Last name],[Nombre] [Apellido],Ready,,,,,
+S9 - Opt-in - Title,,Would you like to get emails or texts about Summer EBT (SUN Bucks)?,¿Le gustaría recibir correos electrónicos o mensajes de texto sobre Summer EBT (SUN Bucks)?,Ready,,,4,Looks good! Text is clear and readable.,¿Te gustaría recibir correos electrónicos o mensajes de texto sobre Summer EBT (SUN Bucks)?
+S9 - Opt-in - Body,,"We’ll still mail notices to your mailing address, even if you choose email or text.","Si eliges correo electrónico o mensajes de texto, también vamos a seguir enviando avisos por correo postal a tu dirección física.",Ready,,,6.8,Sentences are a bit long (avg 15 words). Aim for under 14.,"Seguiremos enviándole notificaciones por correo postal a su dirección, incluso si elige el correo electrónico o el mensaje de texto."
+S9 - Opt-in - Text Description,,We’ll send texts to ([999]) [999]-[9999]. This number must be able to receive texts and can’t be changed.,Enviaremos mensajes al [(999)] [999]-[9999]. Este número debe poder recibir mensajes de texto y no se puede cambiar.,Ready,,,1.5,"Possible passive voice: ""be changed"". Try active voice.",Enviaremos mensajes de texto al ([999]) [999]-[9999]. Este número debe poder recibir mensajes de texto y no se puede cambiar.
+S9 - Sign In - Alert,,"Just a moment, we're signing you in","Un momento, estamos iniciando tu sesión",Ready,,,2.3,Looks good! Text is clear and readable.,"Un momento, estamos registrando su entrada."
+S9 - Email - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2019-15354&t=QplL0t454OGRq59s-4,Is [email]@[domain] the best email address for updates about your benefits?,¿Es [email]@[domain] el mejor correo electrónico para enviarle información sobre sus beneficios?,Ready,,,11.2,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",¿Es [email]@[domain] la mejor dirección de correo electrónico para recibir actualizaciones sobre sus beneficios?
+S9 - Email - Title 2,,What's your email address?,¿Cuál es su correo electrónico?,Ready,,,3.7,Looks good! Text is clear and readable.,¿Cuál es su dirección de correo electrónico?
+S9 - Email - Body,,[We’ll ask about your phone number next.],[Después le preguntaremos por su número de teléfono.],Ready,,,0.9,Looks good! Text is clear and readable.,[A continuación te pediremos tu número de teléfono.]
+S9 - Enter Email - Enter Label,,Enter your preferred email address,Ingrese el correo electrónico que prefiere usar,Ready,,,10,"Many complex words detected. Use shorter, simpler alternatives where possible.",Introduce tu dirección de correo electrónico preferida
+S9 - Enter Email - Confirm Label,,Re-enter your preferred email address,Vuelva a ingresar su correo electrónico,Ready,,,10,"Many complex words detected. Use shorter, simpler alternatives where possible.",Vuelva a introducir su dirección de correo electrónico preferida.
+S9 - Text - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2019-15725&t=QplL0t454OGRq59s-4,Would you like to get text messages about your Summer EBT (SUN Bucks) account?,¿Le gustaría recibir mensajes de texto sobre su cuenta de Summer EBT (SUN Bucks)?,Ready,,,5.9,Looks good! Text is clear and readable.,¿Te gustaría recibir mensajes de texto sobre tu cuenta Summer EBT (SUN Bucks)?
+S9 - Text - Which Phone Label,,Is ([999]) [999]-[9999] the best phone number to text you?,¿Es ([999]) [999]-[9999] el mejor número de teléfono para enviarte mensajes de texto?,Ready,,,0.8,Looks good! Text is clear and readable.,¿Es ([999]) [999]-[9999] el mejor número de teléfono para enviarte un mensaje de texto?
+S9 - Text - Enter Label,,Enter the best phone number to text you,Ingrese el mejor número para enviarle mensajes de texto,Ready,,,2.3,Looks good! Text is clear and readable.,Ingresa el mejor número de teléfono para enviarte un mensaje de texto.
+S9 - Text - Enter Helper,,This phone number needs to be able to receive text messages.,Este número de teléfono tiene que poder recibir mensajes de texto.,Ready,,,4.8,Looks good! Text is clear and readable.,Este número de teléfono debe poder recibir mensajes de texto.
+S9 - Text - Confirm Label,,Confirm phone number,Confirme el número de teléfono,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Confirmar número de teléfono
+S9 - Language - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2026-15861&t=QplL0t454OGRq59s-4,What language would you like us to use when we contact you?,¿En qué idioma prefiere que nos comuniquemos con usted?,Ready,,,2.9,Looks good! Text is clear and readable.,¿En qué idioma prefiere que nos pongamos en contacto con usted?
+S9 - Language - Label Select Language,,Select a language,Seleccione un idioma,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Seleccione un idioma
+S9 - Language - Action,,Continue to my account,Continuar a mi cuenta,Ready,,,6.6,Some complex words detected. Consider simpler alternatives.,Continuar a mi cuenta
+S10 - Step-up Disclaimer - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2144-13869&t=QplL0t454OGRq59s-4,"To help keep your account safe, we need to confirm it’s really you","Para proteger su cuenta, necesitamos confirmar que es usted",Ready,,,4,Looks good! Text is clear and readable.,"Para ayudar a mantener su cuenta segura, necesitamos confirmar que realmente es usted."
+S10 - Step-up Disclaimer - Body,,We need to share some information with our third-party vendor to verify your identity. We will do this only once and will not share or save anything without your permission.,Necesitamos compartir parte de su información con nuestro proveedor externo para verificar su identidad. Solo haremos esto una vez y no compartiremos ni guardaremos nada sin su permiso.,Ready,,,8.7,"Sentences are a bit long (avg 15 words). Aim for under 14.
+
+Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""information"" → ""details""",Necesitamos compartir cierta información con nuestro proveedor externo para verificar su identidad. Solo lo haremos una vez y no compartiremos ni guardaremos nada sin su permiso.
+S10 - Step-up Disclaimer - Details Help,,Get more help,Obtenga más ayuda,Ready,,,-2.6,Looks good! Text is clear and readable.,Obtén más ayuda
+S10 - Step-up Disclaimer - Details Help Body,,"You must be 13 or older to verify your identity. If you’re under 13, contact us for help managing your Summer EBT benefits.","Debe tener al menos 13 años para verificar su identidad. Si tiene menos de 13 años, contáctenos para que le ayudemos a administrar sus beneficios de Summer EBT.",Ready,,,7.6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""","Debes tener 13 años o más para verificar tu identidad. Si eres menor de 13 años, contáctanos para obtener ayuda para administrar tus beneficios de EBT de verano."
+S10 - Step-up Disclaimer - Details Help Action,,Contact us for help.,Contáctenos para obtener ayuda.,Ready,,,0.7,Looks good! Text is clear and readable.,Contáctanos si necesitas ayuda.
+S10 - Step-up Disclaimer - Action,,Verify,Verificar,Ready,,,20.2,"Many complex words detected. Use shorter, simpler alternatives where possible.",Verificar
+S10 - Step-up Processing - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2144-14011&t=QplL0t454OGRq59s-4,We’re checking your information,Estamos revisando su información,Ready,,,9.6,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""information"" → ""details""",Estamos comprobando su información.
+S10 - Step-up Processing - Body,,Please stay on this page while we check whether we have enough information.,Permanezca en esta página mientras revisamos si tenemos suficiente información.,Ready,,,5.8,"Simpler alternatives: ""information"" → ""details""","Por favor, permanezca en esta página mientras comprobamos si disponemos de suficiente información."
+S10 - Step-up Failure - Title,https://www.figma.com/design/RDzYgipvyD34fjrmG3Mkr5/ST-MM-DD-YY-%E2%9A%AA-Enrollment-Checker---Self-Service-Portal?node-id=2144-14063&t=QplL0t454OGRq59s-4,"We're sorry, we aren't able to show your Summer EBT information","Lo sentimos, no podemos mostrarle su información de Summer EBT",Ready,,,6.9,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""information"" → ""details""","Lo sentimos, no podemos mostrarle su información de Summer EBT."
+S10 - Step-up Failure - Body,,You can contact us if you need more help.,Contáctenos si necesita más ayuda.,Ready,,,1,Looks good! Text is clear and readable.,Puedes contactarnos si necesitas más ayuda.
+S10 - Step-up Failure - Action,,Contact us,Contáctenos,Ready,,,2.9,Looks good! Text is clear and readable.,Contáctanos
+S11 - 404 Enrollment Checker - Title,,"We’re sorry, we can’t find the page you have been sent to","Lo sentimos, no podemos encontrar la página a la que te han enviado.",Ready,,,1.9,Looks good! Text is clear and readable.,"Lo sentimos, no podemos encontrar la página a la que ha sido redirigido."
+S11 - 404 Enrollment Checker - Body 1,,"If you’re not sure what to do, or you want to apply for Summer EBT, we can help you find out if you need to apply for your child. Tap “Apply now” and enter their information.","Si no estás seguro de qué hacer, o si quieres enviar una solicitud para Summer EBT, te podemos ayudar a saber si necesitas aplicar para tu estudiante. Toca “Aplica ahora” y escribe la información de tu estudiante.",Ready,,,5.9,"Sentences are a bit long (avg 18 words). Aim for under 14.
+
+Simpler alternatives: ""information"" → ""details""
+
+Adverbs to review: apply, apply, Apply. Consider removing or rephrasing.","Si no sabes qué hacer o quieres solicitar el programa EBT de verano, podemos ayudarte a averiguar si necesitas solicitarlo para tu hijo/a. Pulsa «Solicitar ahora» e introduce su información."
+S11 - 404 Enrollment Checker - Action,,Apply now,Aplica ahora,Ready,,,2.9,Looks good! Text is clear and readable.,Solicita ahora
+S11 - 404 Portal - Title,,"We’re sorry, we can’t find the page you have been sent to","Lo sentimos, no podemos encontrar la página a la que te han enviado.",Ready,,,1.9,Looks good! Text is clear and readable.,"Lo sentimos, no podemos encontrar la página a la que ha sido redirigido."
+S11 - 404 Portal - Body 1,,"If you’re not sure what to do, you may return to the portal dashboard or contact us for assistance.","Si no estás seguro de qué hacer, puedes regresar al panel del portal o comunicarte con nosotros para recibir ayuda.",Ready,,,7.3,"Sentences are a bit long (avg 19 words). Aim for under 14.
+
+Simpler alternatives: ""assistance"" → ""help""","Si no está seguro de qué hacer, puede volver al panel de control del portal o ponerse en contacto con nosotros para obtener ayuda."
+S11 - 404 Portal - Action 1,,Go to the dashboard,Ir al panel del portal,Ready,,,0.7,Looks good! Text is clear and readable.,Ve al panel de control
+S11 - 404 Portal - Action 2,,Contact us,Contáctanos,Ready,,,2.9,Looks good! Text is clear and readable.,Contáctanos
+S9 - Outage Page - Body 1,,We are down for maintenance and will be back up shortly,Estamos en mantenimiento y volveremos en breve.,Ready,,Temp content to be deprecated by S11 Maintenance page designs,3.7,Looks good! Text is clear and readable.,Estamos realizando tareas de mantenimiento y volveremos a estar operativos en breve.
+S9 - Outage Page - Body 2,,Try waiting a few hours and come back to this page.,Le rogamos que espere unas horas y vuelva a esta página.,Ready,,Temp content to be deprecated by S11 Maintenance page designs,1.6,Looks good! Text is clear and readable.,Intenta esperar unas horas y vuelve a esta página.
+S9 - Outage Page - Footer,,"For more information, visit","Para más información, visite",Ready,,Temp content to be deprecated by S11 Maintenance page designs,9.6,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""information"" → ""details""","Para obtener más información, visite"
+S11 - Maintenance Enrollment Checker - Title,,"We’re sorry, we can’t check if you need to apply right now. Try again later","Lo sentimos, por ahora no podemos revisar si necesitas aplicar. Vuelve a intentarlo más tarde",Ready,,,2.3,Looks good! Text is clear and readable.,"Lo sentimos, no podemos comprobar si necesitas presentar tu solicitud ahora mismo. Inténtalo de nuevo más tarde."
+S11 - Maintenance Enrollment Checker - Body 1,,"If you’re not sure what to do, you may return to the Summer EBT (SUN Bucks) website or contact us for assistance.","Si no estás seguro de qué hacer, puedes regresar al sitio web de Summer EBT (SUN Bucks) o comunicarte con nosotros para recibir ayuda.",Ready,,,8,"Sentences are a bit long (avg 22 words). Aim for under 14.
+
+Simpler alternatives: ""assistance"" → ""help""","Si no está seguro de qué hacer, puede volver al sitio web de Summer EBT (SUN Bucks) o ponerse en contacto con nosotros para obtener ayuda."
+S11 - Maintenance Enrollment Checker - Action 1,,Go to [summer.ebt.gov],Visita [summer.ebt.gov],Ready,,Replace [summer.ebt.gov] with the state agency's Summer EBT landing page.,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Visita [summer.ebt.gov]
+S11 - Maintenance Enrollment Checker - Action 2,,Contact us,Contáctanos,Ready,,,2.9,Looks good! Text is clear and readable.,Contáctanos
+S11 - Maintenance Portal - Title,,"We’re sorry, Summer EBT (SUN Bucks) accounts aren’t available right now. Try again later","Lo sentimos, las cuentas de Summer EBT (SUN Bucks) no están disponibles en este momento. Intenta nuevamente más tarde.",Ready,,,5.7,Some complex words detected. Consider simpler alternatives.,"Lo sentimos, las cuentas Summer EBT (SUN Bucks) no están disponibles en este momento. Inténtelo de nuevo más tarde."
+S11 - Maintenance Portal - Body 1,,"If you’re not sure what to do, you may return to the Summer EBT (SUN Bucks) website or contact us for assistance.","Si no estás seguro de qué hacer, puedes regresar al sitio web de Summer EBT (SUN Bucks) o comunicarte con nosotros para recibir ayuda.",Ready,,,8,"Sentences are a bit long (avg 22 words). Aim for under 14.
+
+Simpler alternatives: ""assistance"" → ""help""","Si no está seguro de qué hacer, puede volver al sitio web de Summer EBT (SUN Bucks) o ponerse en contacto con nosotros para obtener ayuda."
+S11 - Maintenance Portal - Action 1,,Go to [summer.ebt.gov],Visita [summer.ebt.gov],Ready,,Replace [summer.ebt.gov] with the administering agency's Summer EBT landing page.,,,Visita [summer.ebt.gov]
+S11 - Maintenance Portal - Action 2,,Contact us,Contáctanos,Ready,,,,,Contáctanos
+GLOBAL - Program Name,,Summer EBT (SUN Bucks),Summer EBT (SUN Bucks),Ready,,,,,EBT de verano (SUN Bucks)
+GLOBAL - Banner Image Alt Text,,Logo: [Agency Name],Logo: [Agency Name],Ready,,Replace [Agency Name] with the administering agency's name.,,,Logotipo: [Nombre de la agencia]
+GLOBAL - Language,,Language,Idioma,Ready,,,,,Idioma
+GLOBAL - Label - Languages,,Languages,Idiomas,Ready,,,,,Idiomas
+GLOBAL - Label - Translate,,Translate,Traducir ,Ready,,,,,Traducir
+GLOBAL - Options - Languages,,"English
+Español (Spanish)","Inglés (English)
+Español",Ready,,,,,"Inglés
+Español (Spanish)"
+GLOBAL - Language - English,,English,Inglés (English),Ready,,,,,Inglés
+GLOBAL - Language - Español,,Español (Spanish),Español,Ready,,,,,Español (Spanish)
+GLOBAL - Language - Amharic,,አማርኛ (Amharic),አማርኛ (Amárico),Ready,,,,,አማርኛ (Amárico)
+GLOBAL - Address Format,,"[Street address line 1]
+[Street address line 2]
+[City], [State] [ZIP Code]","[Dirección linea 1]
+[Dirección linea 2]
+[Ciudad], [Estado] [Código postal]",Ready,,,,,"[Dirección postal, línea 1]
+[Dirección postal, línea 2]
+[Ciudad], [Estado] [Código postal]"
+GLOBAL - Label First name,,First name,Nombre,Ready,,,,,Nombre de pila
+GLOBAL - Helper Text - Legally as it appears,,"As it appears on official documents, such as a birth certificate.","Como aparece en documentos oficiales, como el acta de nacimiento.",Ready,,,9.1,Some complex words detected. Consider simpler alternatives.,"Tal como aparece en documentos oficiales, como un certificado de nacimiento."
+GLOBAL - Label Middle name,,Middle name,Segundo nombre,Ready,,,,,Segundo nombre
+GLOBAL - Helper Text - Optional,,Optional.,Opcional.,Ready,,,,,Opcional.
+GLOBAL - Label Last name,,Last name,Apellido,Ready,,,,,Apellido
+GLOBAL - Action - Continue,,Continue,Continuar,Ready,,,,,Continuar
+GLOBAL - Action - Submit,,Check enrollment,Verificar inscripción,Ready,,,,,Verificar inscripción
+GLOBAL - Placeholder - Select one,,- Select one -,- Seleccione una opción-,Ready,,,,,- Seleccione uno -
+GLOBAL - Options - January - February,,"January
+February
+March
+April
+May
+June
+July
+August
+September
+October
+November
+December","enero
+febrero
+marzo
+abril
+mayo
+junio
+julio
+agosto
+septiembre
+octubre
+noviembre
+diciembre",Ready,,,,,"Enero
+Febrero
+Marzo
+Abril
+Mayo
+Junio
+Julio
+Agosto
+Septiembre
+Octubre
+Noviembre
+Diciembre"
+GLOBAL - Options - January,,January,enero,Ready,,,,,Enero
+GLOBAL - Options - February,,February,febrero,Ready,,,,,Febrero
+GLOBAL - Options - March,,March,marzo,Ready,,,,,Marzo
+GLOBAL - Options - April,,April,abril,Ready,,,,,Abril
+GLOBAL - Options - May,,May,mayo,Ready,,,,,Puede
+GLOBAL - Options - June,,June,junio,Ready,,,,,Junio
+GLOBAL - Options - July,,July,julio,Ready,,,,,Julio
+GLOBAL - Options - August,,August,agosto,Ready,,,,,Agosto
+GLOBAL - Options - September,,September,septiembre,Ready,,,,,Septiembre
+GLOBAL - Options - October,,October,octubre,Ready,,,,,Octubre
+GLOBAL - Options - November,,November,noviembre,Ready,,,,,Noviembre
+GLOBAL - Options - December,,December,diciembre,Ready,,,,,Diciembre
+GLOBAL - Option - None of the above,,None of the above,Ninguna de las anteriores,Ready,,,,,Ninguna de las anteriores
+GLOBAL - Required Fields,,Asterisks (*) indicate a required field.,El asterisco (*) indica un campo obligatorio.,Ready,,,,,Los asteriscos (*) indican un campo obligatorio.
+GLOBAL - Helper Select at least one,,Select at least one option.,Selecciona por lo menos una opción.,Ready,,,,,Seleccione al menos una opción.
+GLOBAL - Email,,Email,Correo electrónico,Ready,,,,,Correo electrónico
+GLOBAL - Phone,,Phone,Teléfono,Ready,,,,,Teléfono
+GLOBAL - Physical mail,,Physical mail,Correo físico,Ready,,,,,Correo físico
+GLOBAL - Email address,,Email address,Correo electrónico,Ready,,,,,Dirección de correo electrónico
+GLOBAL - Phone number,,Phone number,Número de teléfono,Ready,,,,,Número de teléfono
+GLOBAL - Label Send Cards to Preferred Address,,Do you want us to send Summer EBT (SUN Bucks) cards for all of your enrolled children to your preferred address?,¿Quieres que enviemos Tarjetas Summer EBT para todos tus niños inscritos a tu dirección de correspondencia preferida?,Ready,,,8.3,"Sentences are a bit long (avg 21 words). Aim for under 14.
+
+Simpler alternatives: ""enroll"" → ""sign up""",¿Desea que enviemos las tarjetas Summer EBT (SUN Bucks) para todos sus hijos inscritos a la dirección que usted prefiera?
+GLOBAL - Co-loaded Card Helper,,"If your children get Summer EBT benefits on a SNAP or TANF EBT card, they won’t get a separate Summer EBT card.","Si sus hijos reciben los beneficios de Summer EBT en una tarjeta EBT de SNAP o TANF, no recibirán una tarjeta de Summer EBT por separado.",Ready,,,8.5,"Sentences are a bit long (avg 22 words). Aim for under 14.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""","Si sus hijos reciben los beneficios de Summer EBT en una tarjeta SNAP o TANF EBT, no recibirán una tarjeta Summer EBT por separado."
+GLOBAL - Co-loaded Card Helper Link,,How to replace SNAP or TANF EBT cards,Cómo obtener una tarjeta de reemplazo de EBT de SNAP o TANF,Ready,,,0.8,Looks good! Text is clear and readable.,Cómo reemplazar las tarjetas SNAP o TANF EBT
+GLOBAL - Yes,,Yes,Sí,Ready,,,,,Sí
+GLOBAL - No,,No,No,Ready,,,,,No
+GLOBAL - Action - Back,,Back,Regresar,Ready,,,,,Atrás
+GLOBAL - Label - Select One,,Select one,Seleccione una opción,Ready,,,,,Seleccione una
+GLOBAL - Street Address,,Street address,Dirección,Ready,,,,,Dirección de la calle
+GLOBAL - Helper Street Address,,,,Ready,,"Include any special address instructions such as ""Include direction, NW, NE, SE, or SW."" or ""Incluya la dirección: NW, NE, SE o SO.""",,,
+GLOBAL - Street Address 2,,Street address line 2,"Dirección, línea 2",Ready,,,1.3,Looks good! Text is clear and readable.,Línea de dirección postal 2
+GLOBAL - Helper Street Address 2,,"For example, an apartment number, unit number, floor, or PO Box.","Por ejemplo, número de apartamento, unidad, piso o apartado postal.",Ready,,,6.9,Some complex words detected. Consider simpler alternatives.,"Por ejemplo, un número de apartamento, número de unidad, piso o apartado postal."
+GLOBAL - City,,City,Ciudad,Ready,,,,,Ciudad
+GLOBAL - Default City,,   ,   ,Ready,,,,,
+GLOBAL - State or Territory,,State or territory,Estado o territorio,Ready,,,,,Estado o territorio
+GLOBAL - Default State or Territory,,,,Ready,,Replace with the administering agency's state.,,,
+GLOBAL - ZIP Code,,ZIP Code,Código postal,Ready,,,,,Código postal
+GLOBAL - Label Make Preferred Mailing Address,,Do you want to make this your preferred mailing address?,¿Quieres que esta sea tu dirección de correspondencia de preferencia?,Ready,,,4.8,Looks good! Text is clear and readable.,¿Desea que esta sea su dirección postal preferida?
+GLOBAL - Apply Online,,Continue your application,Continuar con su solicitud,Ready,,,,,Continúa con tu solicitud
+GLOBAL - Apply Online Link,,,,Ready,,Include the online application link.,,,
+GLOBAL - Sign Up,,Sign up,Regístrate,Ready,,,,,Inscribirse
+GLOBAL - Download Application,,Download Application,Descargar la aplicación,Ready,,,,,Descargar aplicación
+GLOBAL - Action - Log In,,Sign in,Iniciar sesión,Ready,,,,,Iniciar sesión
+GLOBAL - Action - Log In Esp,,Iniciar sesión,Log in,Ready,,,,,Iniciar sesión
+GLOBAL - Label - Suggested Address,,Suggested address,Dirección sugerida,Ready,,,,,Dirección sugerida
+GLOBAL - Label - Address Entered,,Address you entered,La dirección que ingresó,Ready,,,,,Dirección que ingresaste
+GLOBAL - Label - Select All,,Select all that apply,Marque todas las opciones que correspondan,Ready,,,,,Seleccione todas las opciones que correspondan.
+GLOBAL - Text,,Text,Mensaje de texto,Ready,,,,,Texto
+GLOBAL - Title FAQs,,Frequently asked questions about Summer EBT (SUN Bucks),Preguntas frecuentes sobre Summer EBT (SUN Bucks),Ready,,,,,Preguntas frecuentes sobre Summer EBT (SUN Bucks)
+GLOBAL - Link FAQs,,FAQs,Preguntas frecuentes,Ready,,,,,Preguntas frecuentes
+GLOBAL - Title Contact Us,,Summer EBT (SUN Bucks) Help Desk,Línea de ayuda de Summer EBT (SUN Bucks),Ready,,,,,Mesa de ayuda de Summer EBT (SUN Bucks)
+GLOBAL - Link Contact Us,,Contact us,Contáctanos,Ready,,,,,Contáctanos
+GLOBAL - Link Contact Us 2,,,,Ready,,,,,
+GLOBAL - Link Public Notices,,Public Notifications,Notificaciones públicas,Ready,,,,,Notificaciones públicas
+GLOBAL - Title Accessibility,,Accessibility Policy,,Needs Translation,,Include accessibility policy if applicable.,,,Política de accesibilidad
+GLOBAL - Body Accessibility,,"[Agency] is committed to meeting members of our community where they are, and strives to provide all residents with access to our programs, services, resources, activities and communication regardless of ability.","[Agency] se compromete a atender a los miembros de nuestra comunidad donde se encuentren y se esfuerza por brindar a todos los habitantes acceso a nuestros programas, servicios, recursos, actividades y comunicación, independientemente de sus capacidades.",Ready,,Include accessibility policy if applicable.,20.1,"Sentences are very long (avg 31 words). Aim for under 14.
+
+Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Possible passive voice: ""is committed"". Try active voice.
+
+Simpler alternatives: ""provide"" → ""give""","[La Agencia] está comprometida a atender a los miembros de nuestra comunidad allí donde se encuentren y se esfuerza por brindar a todos los residentes acceso a nuestros programas, servicios, recursos, actividades y comunicación, independientemente de sus capacidades."
+GLOBAL - Link Accessibility,,Accessibility,Accesibilidad,Ready,,,,,Accesibilidad
+GLOBAL - Link Privacy Policy,,Privacy and Security,Privacidad y seguridad,Ready,,,,,Privacidad y seguridad
+GLOBAL - Link Google Translate,,Google Translate Disclaimer,Aviso legal del Traductor de Google,Ready,,,,,Descargo de responsabilidad de Google Translate
+GLOBAL - Link About,,About,Acerca,Ready,,,,,Acerca de
+GLOBAL - Link Terms,,Terms and Conditions,Términos y condiciones,Ready,,,,,Términos y condiciones
+GLOBAL - Copyrite,,© [YYYY] [State],© [YYYY] [State],Ready,,Uses current year and state,,,© [AAAA] [Estado]
+GLOBAL - Alert Sitewide,,,,Ready,,User-facing banner that appears at the top of the page for all screens.,,,
+GLOBAL - Alert Beta,,This site is currently in beta. Some features may be incomplete or missing.,Este sitio está actualmente en versión beta. Es posible que algunas funciones estén incompletas o no disponibles.,Ready,,,6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""complete"" → ""fill out""",Este sitio web se encuentra actualmente en fase beta. Algunas funciones pueden estar incompletas o faltar.
+GLOBAL - Alert Issue Pending,,Benefits will be added to Summer EBT cards [in late May]. Check back then for your children’s benefit and card details.,Los beneficios se depositarán en las tarjetas de Summer EBT [a finales de mayo]. Regrese después para consultar los beneficios y los datos de las tarjetas de sus hijos.,Ready,,Includes benefit issue time period.,4.8,"Possible passive voice: ""be added"". Try active voice.
+
+Simpler alternatives: ""benefit"" → ""help"", ""benefits"" → ""help""",Los beneficios se añadirán a las tarjetas EBT de verano [a finales de mayo]. Vuelva a consultar entonces para obtener información sobre los beneficios y la tarjeta de sus hijos.
+GLOBAL - Remove,,Remove,Eliminar,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Eliminar
+GLOBAL - Processing,,Please wait,"Por favor, espera...",Ready,,,-3,,
+VALIDATION - Summary,,"We're sorry. Some required questions aren't filled or we can't accept some of the answers. We'll be able to continue your application once these issues are fixed.
+
+If you need additional support (especially in a language other than English or español), please contact us.","Lo sentimos. Algunas preguntas requeridas no están completas o no podemos aceptar algunas de las respuestas. Podremos continuar con tu solicitud una vez que se solucionen estos problemas.
+
+Si necesitas apoyo adicional (especialmente en un idioma diferente al inglés o español), por favor contáctanos.",Ready,,Appears in the global danger alert at the top of the page if there are validation issues.,7.7,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""are fixed"". Try active voice.
+
+Simpler alternatives: ""application"" → ""form to apply"", ""additional"" → ""more""","Lo sentimos. Algunas preguntas obligatorias no están completas o no podemos aceptar algunas de las respuestas. Podremos continuar con su solicitud una vez que se solucionen estos problemas.
+
+Si necesita ayuda adicional (especialmente en un idioma distinto del inglés o el español), contáctenos."
+VALIDATION - Required,,This is required,Esto es requerido,Ready,,"Appears under a label for a generic text input that hasn't been filled out and is marked as required with an asterisk ""*"" after an applicant taps ""Continue""",5.2,"Some complex words detected. Consider simpler alternatives.
+
+Possible passive voice: ""is required"". Try active voice.",Esto es necesario
+VALIDATION - Select Option,,Select an option,Selecciona una opción,Ready,,"Appears under a label for a select, a single, or a set of check boxes, or a set of radio buttons that don't have at least one option selected, AND is marked as required with an asterisk ""*"" after an applicant taps ""Continue""",5.2,Some complex words detected. Consider simpler alternatives.,Seleccione una opción
+VALIDATION - Enter Phone,,"Provide a valid phone number, including the area code","Ingresa un número de teléfono válido, incluyendo el código de área",Ready,,"Appears under a label for a phone number input after an applicant taps ""Continue"" if a phone number has been provided, but it is not a valid phone number.",7.6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""provide"" → ""give""","Proporcione un número de teléfono válido, incluyendo el código de área."
+VALIDATION - Enter ZIP,,Provide a valid ZIP Code with at least five numbers,Ingresa un código de área válido con por lo menos cinco números,Ready,,"Appears under a label for a ZIP Code input after an applicant taps ""Continue"" if a ZIP Code has been provided but it is not a valid ZIP Code, OR it is marked ""(required)""",3.7,"Simpler alternatives: ""provide"" → ""give""",Proporcione un código postal válido con al menos cinco números.
+VALIDATION - Valid Date,,Enter a valid date,Ingresa una fecha válida,Ready,,"Appears under a label for a memorable date fieldset after an applicant taps ""Continue"" if a date has been provided, but it is not a valid date.",3.7,Looks good! Text is clear and readable.,Introduzca una fecha válida
+VALIDATION - Select Month,,Select a month,Selecciona un mes,Ready,,"Appears under a label for a month select (in a memorable date fieldset) after an applicant taps ""Continue"" if a month hasn't been selected, and it is marked ""(required)""",1.3,Looks good! Text is clear and readable.,Seleccione un mes
+VALIDATION - Enter Day,,Provide a day using one or two numbers,Escribe un día usando uno o dos números,Ready,,"Appears under a label for a day input (in a memorable date fieldset) after an applicant taps ""Continue"" if a day has been provided but it is not a valid day, OR it is marked ""(required)""",3.8,"Simpler alternatives: ""provide"" → ""give""",Proporcione un día utilizando uno o dos números.
+VALIDATION - Enter Year,,Provide a year using four numbers,Escribe un año usando cuatro números.,Ready,,"Appears under a label for a year input (in a memorable date fieldset) after an applicant taps ""Continue"" if a year has been provided but it is not a valid year, OR it is marked as required with an asterisk ""*""",4.5,"Simpler alternatives: ""provide"" → ""give""",Proporcione un año utilizando cuatro números.
+VALIDATION - Select Year,,Select a year,Selecciona un año,Ready,,"Appears under a label for a year select after an applicant taps ""Continue"" if a year hasn't been selected, and it is marked as required with an asterisk ""*""",1.3,Looks good! Text is clear and readable.,Seleccione un año
+VALIDATION - Enter Email,,Provide a valid email address,Ingresa un correo electrónico válido,Ready,,"Appears under a label for an email address input after an applicant taps ""Continue"" if an email address has been provided, but it is not a valid email address.",7.6,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""provide"" → ""give""",Proporcione una dirección de correo electrónico válida.
+VALIDATION - SSN,,Provide a valid Social Security Number with 9 numbers,Ingrese un número de Seguro Social válido con nueve números,Ready,,,11.1,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""provide"" → ""give""",Proporcione un número de Seguro Social válido con 9 dígitos.
+VALIDATION - ID Number,,Provide a valid ID number that is 7 or 8 digits long,Proporciona un número de identificación válido de 7 u 8 dígitos,Ready,,,4.8,"Simpler alternatives: ""provide"" → ""give""",Proporcione un número de identificación válido de 7 u 8 dígitos.
+VALIDATION - OTP Invalid,,Enter a valid [6] digit code. Tap here to send a new code.,Ingresa un código válido de 6 dígitos. Toca aquí para enviar un nuevo código,Ready,,,1.5,Looks good! Text is clear and readable.,Introduce un código válido de [6] dígitos. Pulsa aquí para enviar un nuevo código.
+VALIDATION - Global Internal Error,,An error occurred on our end. Please try again.,"Ocurrió un error de nuestro lado. Por favor, inténtalo de nuevo.",Ready,,,3.2,Looks good! Text is clear and readable.,"Se ha producido un error por nuestra parte. Por favor, inténtelo de nuevo."
+VALIDATION - Global Sign-in Error,,There was an issue signing in. Please try again.,"Hubo un problema al iniciar sesión. Por favor, inténtalo de nuevo.",Ready,,,1.9,Looks good! Text is clear and readable.,"Se ha producido un problema al iniciar sesión. Por favor, inténtelo de nuevo."
+VALIDATION - New Code,,A new code has been sent to your email.,Se ha enviado un nuevo código a tu correo electrónico.,Ready,,,1,Looks good! Text is clear and readable.,Se ha enviado un nuevo código a su correo electrónico.
+PROTO - S1 - Optional ID Information - Title 2,,We checked our records and need more information to see if Kalai F. Curtis can get Summer EBT (SUN Bucks),Revisamos nuestros registros y necesitamos más información para ver si Kalai F. Curtis puede recibir Summer EBT (SUN Bucks),Ready,,,,,Hemos revisado nuestros registros y necesitamos más información para determinar si Kalai F. Curtis puede recibir Summer EBT (SUN Bucks).
+PROTO - S2 - Portal Dashboard - Card Table - Kalai Frances Curtis' card,,Kalai Frances Curtis' card,Tarjeta de Kalai Frances Curtis,Ready,,,,,Tarjeta de Kalai Frances Curtis
+PROTO - S2 - Portal Dashboard - Card Table - Caleb David Curtis' card,,Caleb David Curtis' card,Tarjeta de Caleb David Curtis,Ready,,,,,Tarjeta de Caleb David Curtis
+PROTO - S2 - Portal Dashboard - Card Table - 1234 (last 4 digits),,1234 (last 4 digits),1234 (últimos 4 dígitos),Ready,,,,,1234 (últimos 4 dígitos)
+PROTO - S2 - Portal Dashboard - Card Table - 5678 (last 4 digits),,5678 (last 4 digits),5678 (últimos 4 dígitos),Ready,,,,,5678 (últimos 4 dígitos)
+PROTO - S2 - Portal Dashboard - Card Table - Status Requested On 1,,Requested on 04/01/2024,Solicitada el 01/04/2024,Ready,,,,,Solicitado el 04/01/2024
+PROTO - S2 - Portal Dashboard - Card Table - Status Requested On 2,,Requested on 05/05/2024,Solicitada el 05/05/2024,Ready,,,,,Solicitado el 05/05/2024
+PROTO - S4 - Mailing Address Update - Title Caleb David Curtis,,Tell us where to safely send Caleb David Curtis' mail,Cuéntanos a qué dirección podemos enviar de forma segura el correo de Caleb David Curtis,Ready,,,,,Indíquenos dónde podemos enviar de forma segura el correo de Caleb David Curtis.
+PROTO - S5 - Bulk Order New Cards Who - Card Number Kalai,,Card number: 1234 (last 4 digits),Número de tarjeta: 1234 (últimos 4 dígitos),Ready,,,,,Número de tarjeta: 1234 (últimos 4 dígitos)
+PROTO - S5 - Bulk Order New Cards Who - Card Number Caleb,,Card number: 5678 (last 4 digits),Número de tarjeta: 5678 (últimos 4 dígitos),Ready,,,,,Número de tarjeta: 5678 (últimos 4 dígitos)
+PROTO - First Name 1,,Kalai,Kalai,Ready,,,,,Kalai
+PROTO - Middle Name 1,,Frances,Frances,Ready,,,,,Francia
+PROTO - Last Name 1,,Curtis,Curtis,Ready,,,,,Curtis
+PROTO - Birthdate Month 1,,August,agosto,Ready,,,,,Agosto
+PROTO - Birthdate Day 1,,13,13,Ready,,,,,13
+PROTO - Birthdate Year 1,,2017,2017,Ready,,,,,2017
+PROTO - Name 1,,Kalai Frances Curtis,Kalai F. Curtis,Ready,,,,,Kalai Frances Curtis
+PROTO - Birthdate 1,,"August 13, 2017","agosto 13, 2017",Ready,,,,,13 de agosto de 2017
+PROTO - Name 2,,Caleb David Curtis,Caleb David Curtis,Ready,,,,,Caleb David Curtis
+PROTO - First Name 2,,Caleb,Caleb,Ready,,,,,Caleb
+PROTO - Middle Name 2,,David,David,Ready,,,,,David
+PROTO - Last Name 2,,Curtis,Curtis,Ready,,,,,Curtis
+PROTO - Birthdate 2,,"January 7, 2009","enero 7, 2009",Ready,,,,,7 de enero de 2009
+PROTO - Birthdate Month 2,,January,enero ,Ready,,,,,Enero
+PROTO - Birthdate Day 2,,7,7,Ready,,,,,7
+PROTO - Birthdate Year 2,,2009,2009,Ready,,,,,2009
+PROTO - LOGIN EMAIL,,frances.curtis@gmail.com,frances.curtis@gmail.com,Ready,,,,,frances.curtis@gmail.com
+PROTO - S2 - Portal Dashboard - Alert Address Title,,A replacement for the card ending in 1234 will be sent to the following address,Las tarjeta que termina en 1234 será remplazada y enviada a la siguiente dirección,Ready,,,,,Se enviará un reemplazo para la tarjeta que termina en 1234 a la siguiente dirección.
+DEV - Loading,,Loading...,Cargando...,Ready,,,8.4,"Many complex words detected. Use shorter, simpler alternatives where possible.",Cargando...
+DEV - Error Prefix,,Error ID:,ID de error:,Ready,,,2.9,Looks good! Text is clear and readable.,ID de error:
+DEV - Log In Refresh,,Log in again,Inicia sesión de nuevo,Ready,,,1.3,"Simpler alternatives: ""log in"" → ""sign in""",Inicia sesión de nuevo
+DEV - Alert Session,,Session expired,La sesión ha expirado,Ready,,,14.7,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""expired"" → ""ended""",La sesión ha caducado.
+DEV - Alert Session Client,,Your session has expired. Please log in again to continue.,Tu sesión ha expirado. Vuelve a iniciar sesión para continuar.  ,Ready,,,5.2,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""log in"" → ""sign in"", ""expired"" → ""ended""",Tu sesión ha caducado. Vuelve a iniciar sesión para continuar.
+DEV - Alert Try Again,,Try again,Intentar otra vez,Ready,,,2.9,Looks good! Text is clear and readable.,Intentar otra vez
+DEV - Alert More Entries,,{{count}} more entries,{{count}} entradas más,Ready,,,1.3,Looks good! Text is clear and readable.,{{count}} entradas más
+DEV - Alert Suggestion,,{{count}} suggestion available,{{count}} sugerencia disponible,Ready,,,13.1,"Many complex words detected. Use shorter, simpler alternatives where possible.",{{count}} sugerencia disponible
+DEV - Alert Enter Different Address,,This address is not available for Summer EBT (SUN Bucks) card delivery. Please enter a different mailing address.,"Esta dirección no está disponible para la entrega de la tarjeta de Summer EBT (SUN Bucks). Por favor, ingresa una dirección postal diferente.",Ready,,,7.6,Some complex words detected. Consider simpler alternatives.,Esta dirección no está disponible para la entrega de tarjetas Summer EBT (SUN Bucks). Ingrese una dirección postal diferente.
+DEV - Alert Address Unusable,,This address can't be used,Esta dirección no se puede utilizar.,Ready,,,2.9,"Possible passive voice: ""be used"". Try active voice.",Esta dirección no se puede utilizar
+DEV - Alert No Retry,,We couldn't start a retry. Please try again in a moment.,"No pudimos iniciar un reintento. Por favor, inténtalo de nuevo en un momento.",Ready,,,1.6,Looks good! Text is clear and readable.,No pudimos iniciar un nuevo intento. Inténtelo de nuevo en un momento.
+DEV - Alert Doc Verify,,Something went wrong starting document verification. Please try again.,"Algo salió mal al iniciar la verificación del documento. Por favor, inténtalo de nuevo.",Ready,,,11.1,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""verification"" → ""proof""",Se produjo un error al iniciar la verificación del documento. Inténtelo de nuevo.
+DEV - Alert Verify Identity,,We weren't able to verify your identity from the document you uploaded.,No pudimos verificar tu identidad con el documento que subiste.,Ready,,,10.7,"Many complex words detected. Use shorter, simpler alternatives where possible.",No pudimos verificar su identidad a partir del documento que subió.
+DEV - Alert Starting Retry,,Starting retry...,Iniciando reintento...,Ready,,,8.8,"Many complex words detected. Use shorter, simpler alternatives where possible.",Iniciando reintento...
+DEV - Alert Status,,Check status,Verificar estado,Ready,,,2.9,Looks good! Text is clear and readable.,Verificar estado
+DEV - Alert Verification,,Verification status,Estado de verificación,Ready,,,26.5,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""verification"" → ""proof""",Estado de verificación
+DEV - Alert Keep Page Open,,This may take a moment. Please don't close this page.,"Esto puede tardar un momento. Por favor, no cierres esta página.",Ready,,,-0.7,Looks good! Text is clear and readable.,"Esto puede tardar un momento. Por favor, no cierre esta página."
+DEV - Alert Verify Document,,Verifying your document...,Verificando tu documento...,Ready,,,13.1,"Many complex words detected. Use shorter, simpler alternatives where possible.",Verificando su documento...
+DEV - Alert Check Verification,,Checking verification status,Comprobando el estado de verificación,Ready,,,21,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""verification"" → ""proof""",Comprobando el estado de verificación
+DEV - Alert Verification Delay,,Verification is taking longer than expected. You can check the status or try again later.,La verificación está tardando más de lo esperado. Puedes verificar el estado o intentarlo de nuevo más tarde.,Ready,,,7.8,"Some complex words detected. Consider simpler alternatives.
+
+Simpler alternatives: ""verification"" → ""proof""",La verificación está tardando más de lo previsto. Puede consultar el estado o intentarlo de nuevo más tarde.
+DEV - Alert Still Checking,,We're still checking your document,Todavía estamos revisando tu documento,Ready,,,5.2,Some complex words detected. Consider simpler alternatives.,Todavía estamos revisando su documento.
+DEV - Alert Verification Retry,,Unable to start document verification. Please try again.,"No se pudo iniciar la verificación del documento. Por favor, inténtalo de nuevo.",Ready,,,9.6,"Many complex words detected. Use shorter, simpler alternatives where possible.
+
+Simpler alternatives: ""verification"" → ""proof""",No se pudo iniciar la verificación de documentos. Inténtelo de nuevo.
+DEV - Enrollment Checker Error Response,,"We’re sorry, we can’t check if you need to apply right now. Try again later.","Lo sentimos, por ahora no podemos revisar si necesitas aplicar. Vuelve a intentarlo más tarde.",Ready,,,2.3,Looks good! Text is clear and readable.,"Lo sentimos, no podemos comprobar si necesitas presentar tu solicitud ahora mismo. Inténtalo de nuevo más tarde."

@@ -47,6 +47,8 @@ type FieldErrorDescriptor = {
   // Shown when the key is absent from the active state's bundle (e.g. a row
   // the content sheet marks !N/A! for one state).
   defaultValue?: string
+  // Fills the copy's {{limit}} placeholder.
+  limit?: number
 }
 
 interface FieldErrors {
@@ -76,6 +78,8 @@ function resolveStateValue(value: string | null | undefined, fallback: string): 
 }
 
 const DEFAULT_REDIRECT = '/profile/address/replacement-cards'
+// The backend enforces the per-state AddressValidationData:MaxStreetAddressLength limit too.
+const MAX_STREET_ADDRESS_LENGTH = 30
 
 function toUpdateAddressRequestOrNull(
   address: AddressResponse | null | undefined
@@ -151,11 +155,9 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
 
   // Resolve a field-error descriptor at render time: confirmInfo keys via `t`, validation
   // keys via `tValidation`. Call sites guard on the descriptor being present.
-  const resolveFieldError = (d: FieldErrorDescriptor): string => {
-    if (d.ns === 'validation') {
-      return d.defaultValue === undefined ? tValidation(d.key) : tValidation(d.key, d.defaultValue)
-    }
-    return d.defaultValue === undefined ? t(d.key) : t(d.key, d.defaultValue)
+  const resolveFieldError = ({ ns, key, defaultValue, limit }: FieldErrorDescriptor): string => {
+    const options = { defaultValue, limit }
+    return ns === 'validation' ? tValidation(key, options) : t(key, options)
   }
 
   const isSubmitting = updateAddress.isPending
@@ -182,15 +184,15 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
 
     if (!streetAddress1.trim()) {
       errors.streetAddress1 = required
-    } else if (streetAddress1.trim().length > 30) {
-      // The backend enforces the per-state AddressValidationData:MaxStreetAddressLength limit too.
+    } else if (streetAddress1.trim().length > MAX_STREET_ADDRESS_LENGTH) {
       // Both state sheets mark confirmInfo.helperStreetAddress !N/A!, so no
       // bundle carries it; the defaultValue keeps this error usable.
       errors.streetAddress1 = {
         ns: 'confirmInfo',
         key: 'helperStreetAddress',
         code: 'TOO_LONG',
-        defaultValue: 'Enter a street address shorter than 30 characters.'
+        defaultValue: 'Enter a street address shorter than {{limit}} characters.',
+        limit: MAX_STREET_ADDRESS_LENGTH
       }
     }
     if (!city.trim()) errors.city = required
@@ -249,7 +251,11 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
       // too_long stays on the form: inline field error + portal banner via showStreetLengthAlert.
       if (result.reason === 'too_long') {
         setFieldErrors({
-          streetAddress1: { ns: 'confirmInfo', key: 'validationStreetAddress' }
+          streetAddress1: {
+            ns: 'confirmInfo',
+            key: 'validationStreetAddress',
+            limit: MAX_STREET_ADDRESS_LENGTH
+          }
         })
         return
       }
@@ -267,7 +273,8 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
     }
   }
 
-  const showStreetLengthAlert = hasErrors && streetAddress1.trim().length > 30
+  const showStreetLengthAlert =
+    hasErrors && streetAddress1.trim().length > MAX_STREET_ADDRESS_LENGTH
   // Portal renders this alert above the header via #site-alerts in root layout.
   // If a second feature needs this pattern, refactor to a shared SiteAlertContext.
   const siteAlertsEl =
@@ -283,7 +290,7 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
             className="margin-bottom-0"
             textClassName="text-bold"
           >
-            {t('alertBody')}
+            {t('alertBody', { limit: MAX_STREET_ADDRESS_LENGTH })}
             <br />
             <a
               href={getStateLinks(currentState).help.contactUs}

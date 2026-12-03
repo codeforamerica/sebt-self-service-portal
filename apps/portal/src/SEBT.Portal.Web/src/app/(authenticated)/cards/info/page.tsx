@@ -66,10 +66,10 @@ export default function CardInfoPage() {
   // households have no replace-card button waiting for them, so suppress it.
   const hasSunBucksCard = data.summerEbtCases.some((c) => c.issuanceType === 'SummerEbt')
 
-  const replaceCardParagraphs = tResult('replaceCardBody1')
+  const replaceCardParagraphs = tResult('fisReplaceCardBody1')
     .split(/\r?\n\r?\n/)
     .filter(Boolean)
-  const officeAddresses = tResult('replaceCardBody3').split(/\r?\n/).filter(Boolean)
+  const officeAddresses = tResult('fisReplaceCardBody3').split(/\r?\n/).filter(Boolean)
 
   return (
     <div className="grid-container maxw-tablet padding-top-4">
@@ -86,7 +86,7 @@ export default function CardInfoPage() {
         </p>
       ))}
 
-      <p className="margin-bottom-2">{tResult('replaceCardBody2')}</p>
+      <p className="margin-bottom-2">{tResult('fisReplaceCardBody2')}</p>
       <ul className="usa-list usa-list--small-bullets">
         {officeAddresses.map((line) => (
           <li key={line}>{line}</li>
@@ -113,14 +113,12 @@ export default function CardInfoPage() {
           slim
           className="margin-y-3"
         >
-          {tResult('replaceCardBody4')}{' '}
+          {tResult('fisReplaceCardBody4')}{' '}
           <Link
             href="/dashboard"
             className="usa-link"
           >
-            {/* TODO: Use a dedicated key once "S6 - Request Replacement Card FIS - Action"
-                stops colliding with S5's "action" key in the result namespace. */}
-            Go to the dashboard
+            {tResult('fisAction')}
           </Link>
         </Alert>
       )}
