@@ -52,7 +52,7 @@ public class UpdateAddressCommandHandler(
         };
 
         var addressOutcome = await addressVerificationService.ValidateAndNormalizeAsync(addressRequest, cancellationToken);
-        Address? normalizedAddress = null;
+        Address normalizedAddress;
         var normalizationCorrectedAddress = false;
         switch (addressOutcome)
         {
@@ -84,7 +84,7 @@ public class UpdateAddressCommandHandler(
         // Run state-specific address checks (blocked addresses, DC abbreviations, 30-char limit)
         // after Smarty normalization so we validate the canonical form.
         var stateValidationOnNormalized = await addressValidationService.ValidateAsync(
-            normalizedAddress!, cancellationToken);
+            normalizedAddress, cancellationToken);
 
         // Smarty's USPS-long canonical street can exceed DC's connector limit while the user's typed
         // street still fits. Abbreviated suggestions must not loop forever when the user explicitly
@@ -98,7 +98,7 @@ public class UpdateAddressCommandHandler(
                 logger.LogInformation(
                     "Address failed state-specific validation: {Reason} (street length {StreetLength}, limit {MaxStreetAddressLength})",
                     stateValidationOnNormalized.Reason,
-                    normalizedAddress!.StreetAddress1?.Length,
+                    normalizedAddress.StreetAddress1?.Length,
                     stateValidationOnNormalized.MaxStreetAddressLength);
                 return Result<AddressValidationResult>.Success(stateValidationOnNormalized);
             }
@@ -108,7 +108,7 @@ public class UpdateAddressCommandHandler(
                 logger.LogInformation(
                     "Address failed state-specific validation: {Reason} (street length {StreetLength}, limit {MaxStreetAddressLength})",
                     stateValidationOnNormalized.Reason,
-                    normalizedAddress!.StreetAddress1?.Length,
+                    normalizedAddress.StreetAddress1?.Length,
                     stateValidationOnNormalized.MaxStreetAddressLength);
                 return Result<AddressValidationResult>.Success(stateValidationOnNormalized);
             }
@@ -116,7 +116,7 @@ public class UpdateAddressCommandHandler(
             abbreviatedOnlyBlocksPersist = true;
         }
 
-        Address persistAddress = normalizedAddress!;
+        Address persistAddress = normalizedAddress;
 
         var enteredAddressModel = new Address
         {
@@ -153,7 +153,7 @@ public class UpdateAddressCommandHandler(
         {
             logger.LogInformation("Address normalization produced a suggested alternative");
             return Result<AddressValidationResult>.Success(
-                AddressValidationResult.Suggestion(normalizedAddress!, "suggested"));
+                AddressValidationResult.Suggestion(normalizedAddress, "suggested"));
         }
 
         var identifier = await resolver.ResolveAsync(command.User, cancellationToken);
