@@ -1351,6 +1351,7 @@
       "sebt.portal.infrastructure.statebackends": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.Caching.Abstractions": "[10.0.15, )",
           "Microsoft.Extensions.Configuration": "[10.0.15, )",
           "Microsoft.Extensions.Configuration.Binder": "[10.0.15, )",
           "Microsoft.Extensions.DependencyInjection": "[10.0.15, )",

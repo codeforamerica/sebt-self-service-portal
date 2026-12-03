@@ -229,4 +229,41 @@ public class IdentifierHasherTests
 
         Assert.Equal(expected, hasher.HashForAnalytics(testInput));
     }
+
+    [Fact]
+    public void HashExact_DoesNotNormalizeInput()
+    {
+        // a-b@example.test and ab@example.test are different addresses.
+        var withDash = Hasher.HashExact("a-b@example.test");
+        var withoutDash = Hasher.HashExact("ab@example.test");
+        var withWhitespace = Hasher.HashExact(" a-b@example.test ");
+
+        Assert.NotEqual(withDash, withoutDash);
+        Assert.NotEqual(withDash, withWhitespace);
+    }
+
+    [Fact]
+    public void HashExact_UsesStorageKey()
+    {
+        var hasher = new IdentifierHasher(Options.Create(new IdentifierHasherSettings
+        {
+            SecretKey = "StorageKeyMustBeAtLeast32CharsLong!!!!",
+            AnalyticsSecretKey = "AnalyticsKeyMustBeAtLeast32CharsLong!!"
+        }));
+
+        // Hash and HashExact agree when the input needs no normalization.
+        Assert.Equal(hasher.Hash("APP20240001"), hasher.HashExact("APP20240001"));
+        Assert.NotEqual(
+            hasher.HashForAnalytics("APP20240001"),
+            hasher.HashExact("APP20240001"),
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void HashExact_WhenNullOrWhitespace_ReturnsNull()
+    {
+        Assert.Null(Hasher.HashExact(null));
+        Assert.Null(Hasher.HashExact(""));
+        Assert.Null(Hasher.HashExact("   "));
+    }
 }

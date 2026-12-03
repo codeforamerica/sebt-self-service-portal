@@ -1,5 +1,7 @@
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SEBT.Portal.Core.Services;
 using SEBT.Portal.Core.StateBackends;
 using SEBT.Portal.Core.StateBackends.Configuration;
 using SEBT.Portal.Core.StateBackends.Configuration.Auth;
@@ -71,13 +73,46 @@ public static class StateBackendServiceCollectionExtensions
             return new ConfigurableStateBackend(backendConfig, httpClient);
         });
 
-        services.AddSingleton<IHouseholdLookupBackend>(sp => sp.GetRequiredService<ConfigurableStateBackend>());
-        services.AddSingleton<ICardReplacementBackend>(sp => sp.GetRequiredService<ConfigurableStateBackend>());
-        services.AddSingleton<IAddressUpdateBackend>(sp => sp.GetRequiredService<ConfigurableStateBackend>());
+        StateBackendCacheSettings cacheSettings = LoadCacheSettings(configuration);
+        if (cacheSettings.Enabled)
+        {
+            // HybridCache and IIdentifierHasher are registered by SEBT.Portal.Infrastructure.
+            services.AddSingleton(sp => new CachingHouseholdBackend(
+                sp.GetRequiredService<ConfigurableStateBackend>(),
+                sp.GetRequiredService<HybridCache>(),
+                sp.GetRequiredService<IIdentifierHasher>(),
+                cacheSettings));
+            services.AddSingleton<IHouseholdLookupBackend>(sp => sp.GetRequiredService<CachingHouseholdBackend>());
+            services.AddSingleton<ICardReplacementBackend>(sp => sp.GetRequiredService<CachingHouseholdBackend>());
+            services.AddSingleton<IAddressUpdateBackend>(sp => sp.GetRequiredService<CachingHouseholdBackend>());
+        }
+        else
+        {
+            services.AddSingleton<IHouseholdLookupBackend>(sp => sp.GetRequiredService<ConfigurableStateBackend>());
+            services.AddSingleton<ICardReplacementBackend>(sp => sp.GetRequiredService<ConfigurableStateBackend>());
+            services.AddSingleton<IAddressUpdateBackend>(sp => sp.GetRequiredService<ConfigurableStateBackend>());
+        }
+
         services.AddSingleton<IEnrollmentCheckBackend>(sp => sp.GetRequiredService<ConfigurableStateBackend>());
         services.AddSingleton<IStateBackendHealth>(sp => sp.GetRequiredService<ConfigurableStateBackend>());
 
         return services;
+    }
+
+    // Validated at registration so bad values fail startup, same as the YAML bundle.
+    private static StateBackendCacheSettings LoadCacheSettings(IConfiguration configuration)
+    {
+        var settings = new StateBackendCacheSettings();
+        configuration.GetSection(StateBackendCacheSettings.SectionName).Bind(settings);
+
+        List<string> problems = settings.Validate().ToList();
+        if (settings.Enabled && problems.Count > 0)
+        {
+            throw new InvalidOperationException(
+                "Invalid state backend cache settings: " + string.Join(" ", problems));
+        }
+
+        return settings;
     }
 
     internal static string ResolveConfigPath(string configPath, string? contentRootPath)
