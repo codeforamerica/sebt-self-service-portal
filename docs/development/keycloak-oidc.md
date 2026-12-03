@@ -32,7 +32,7 @@ Login UI uses the custom `sebt` theme under `docker/keycloak/themes/sebt` (potat
 ```json
 "Seeding": {
   "EmailPattern": "sebt.co+{0}@codeforamerica.org",
-  "State": "co"
+  "ScenarioSets": ["core", "card-status"]
 }
 ```
 
