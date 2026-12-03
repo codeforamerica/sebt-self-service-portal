@@ -106,6 +106,45 @@ public class MockHouseholdRepositoryTests
         Assert.Equal("co-loaded@example.com", result.Email);
     }
 
+    // Phones carried by the fixture users in docker/keycloak/sebt-realm*.json; Keycloak-backed stacks
+    // resolve each login to its persona by this phone.
+    [Theory]
+    [InlineData("co-loaded", "8185558437")]
+    [InlineData("verified", "4634368526")]
+    [InlineData("singlechild", "3756299823")]
+    [InlineData("largefamily", "4009878510")]
+    [InlineData("expired", "7162787546")]
+    [InlineData("non-co-loaded", "8185558439")]
+    [InlineData("id-proof-in-progress", "5552223344")]
+    [InlineData("not-started", "8185558440")]
+    [InlineData("pending", "5292254633")]
+    [InlineData("denied", "8153983537")]
+    [InlineData("review", "7366360323")]
+    [InlineData("cancelled", "2275083447")]
+    [InlineData("unknown", "2158974592")]
+    [InlineData("co-undeliverable", "3035551005")]
+    [InlineData("co-frozen", "3035551006")]
+    [InlineData("co-notactivated", "3035551007")]
+    [InlineData("co-deactivatedbystate", "3035551008")]
+    [InlineData("co-active", "3035551009")]
+    [InlineData("co-damaged", "3035551010")]
+    [InlineData("co-stolen", "3035551011")]
+    [InlineData("co-lost", "3035551012")]
+    [InlineData("co-processed", "3035551013")]
+    [InlineData("name-casing", "4282461649")]
+    public async Task GetHouseholdByIdentifierAsync_WhenKeycloakFixturePhone_ReturnsThatPersona(
+        string scenarioName,
+        string phone)
+    {
+        var repo = CreateRepository("{0}@example.com", SeedScenarioSets.Core, SeedScenarioSets.CardStatus);
+
+        var result = await repo.GetHouseholdByIdentifierAsync(
+            HouseholdIdentifier.Phone(phone), FullPiiVisibility, UserIalLevel.IAL1plus);
+
+        Assert.NotNull(result);
+        Assert.Equal($"{scenarioName}@example.com", result.Email);
+    }
+
     [Fact]
     public async Task GetHouseholdByIdentifierAsync_WhenUnsupportedIdentifierType_ReturnsNull()
     {
@@ -532,6 +571,33 @@ public class MockHouseholdRepositoryTests
         Assert.Equal("9012", result.SummerEbtCases[0].EbtCardLastFour);
     }
 
+    [Theory]
+    [InlineData("co-damaged", CardStatus.Damaged, "1357")]
+    [InlineData("co-stolen", CardStatus.Stolen, "2468")]
+    [InlineData("co-lost", CardStatus.Lost, "3579")]
+    [InlineData("co-processed", CardStatus.Processed, "4680")]
+    public async Task GetHouseholdByEmailAsync_CoCardStatusScenario_HasSingleCaseWithThatCardStatus(
+        string scenarioName,
+        CardStatus expectedStatus,
+        string expectedLastFour)
+    {
+        var result = await _repository.GetHouseholdByEmailAsync($"{scenarioName}@example.com", FullPiiVisibility, UserIalLevel.IAL1plus);
+
+        Assert.NotNull(result);
+        Assert.Single(result.SummerEbtCases);
+        Assert.Equal(expectedStatus, result.SummerEbtCases[0].EbtCardStatus);
+        Assert.Equal(expectedLastFour, result.SummerEbtCases[0].EbtCardLastFour);
+    }
+
+    [Fact]
+    public async Task GetHouseholdByEmailAsync_SeededCase_StartsAMonthBeforeTheRepositoryClock()
+    {
+        var result = await _repository.GetHouseholdByEmailAsync("co-damaged@example.com", FullPiiVisibility, UserIalLevel.IAL1plus);
+
+        Assert.NotNull(result);
+        Assert.Equal(FixedSeedTime.UtcDateTime.Date.AddDays(-30), result.SummerEbtCases[0].BenefitAvailableDate);
+    }
+
     [Fact]
     public async Task GetHouseholdByEmailAsync_VerifiedScenario_HasStableApplicationNumbers()
     {
@@ -911,8 +977,9 @@ public class MockHouseholdRepositoryTests
         Assert.Equal("Application", johnCase.EligibilityType);
         Assert.Equal(IssuanceType.SnapEbtCard, johnCase.IssuanceType);
         Assert.NotNull(johnCase.BenefitAvailableDate);
-        Assert.True(johnCase.BenefitAvailableDate >= new DateTime(2026, 6, 15));
-        Assert.True(johnCase.BenefitAvailableDate <= new DateTime(2026, 6, 30));
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+        Assert.True(johnCase.BenefitAvailableDate >= now.AddDays(-45));
+        Assert.True(johnCase.BenefitAvailableDate <= now.AddDays(-28));
 
         var janeCase = result.SummerEbtCases.First(c => c.ChildFirstName == "Jane");
         Assert.Equal("Application", janeCase.EligibilityType);

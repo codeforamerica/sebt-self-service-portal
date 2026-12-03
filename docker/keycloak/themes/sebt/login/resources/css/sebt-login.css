@@ -25,3 +25,18 @@
   width: min(220px, 70vw);
   height: auto;
 }
+
+.sebt-demo-accounts {
+  margin-top: 1.5rem;
+}
+
+.sebt-demo-accounts summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sebt-demo-accounts ul {
+  columns: 2;
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
