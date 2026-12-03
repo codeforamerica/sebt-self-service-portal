@@ -91,7 +91,10 @@ function detectColumns(headerRow, { plainLanguageColumns }) {
 /** One line naming the required columns a header row lacks and what it holds, or null when it has both. */
 function missingColumns(cols, headerRow, fileName, { plainLanguageColumns }) {
   const suffix = plainLanguageColumns ? '' : ' Current'
-  const missing = [cols.key === -1 && '"Variable Name/Key"', cols.en === -1 && `"English${suffix}"`].filter(Boolean)
+  const missing = [
+    cols.key === -1 && '"Variable Name/Key"',
+    cols.en === -1 && `"English${suffix}"`,
+  ].filter(Boolean)
   if (missing.length === 0) return null
 
   return (
@@ -195,7 +198,7 @@ export function locateContent(statesDir, states) {
 }
 
 /** Merged normalized rows for one state. */
-export function loadStateRows({ state, csvPath }, sharedPath, keyOf) {
+export function loadStateRows({ csvPath }, sharedPath, keyOf) {
   const sharedRows = sharedPath ? readContentRows(sharedPath, SHARED_COLUMNS) : []
   const stateRows = csvPath ? readContentRows(csvPath, STATE_COLUMNS) : []
   return mergeContentRows(sharedRows, stateRows, keyOf)
