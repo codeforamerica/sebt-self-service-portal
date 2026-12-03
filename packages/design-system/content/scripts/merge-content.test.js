@@ -4,6 +4,7 @@ import { join } from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  contentHeaderProblems,
   loadStateRows,
   locateContent,
   mergeContentRows,
@@ -75,10 +76,17 @@ describe('normalizeRows', () => {
           'PROTO - S2 - Portal Dashboard - Title,,Prototype,Prototipo,Ready,,',
         ].join('\n')
       ),
-      'shared content'
+      'shared.csv',
+      { plainLanguageColumns: true }
     )
 
     expect(rows).toEqual([row('GLOBAL - Button', 'Go', 'Ir', undefined), row('GLOBAL - Link', 'Help', 'Ayuda', undefined)])
+  })
+
+  it('reads only "current" language columns from a state CSV', () => {
+    expect(() =>
+      normalizeRows(parseCSV(['Variable Name/Key,⚪ SOURCE English', 'GLOBAL - Button,Go'].join('\n')), 'dc.csv')
+    ).toThrow(/dc\.csv has no "English Current" column/)
   })
 })
 
@@ -147,6 +155,20 @@ describe('locateContent and loadStateRows', () => {
 
     expect(located.states).toEqual([{ state: 'demo', csvPath: null }])
     expect(loadStateRows(located.states[0], located.sharedPath)).toEqual([row('A - B', 'Hi', 'Hola', undefined)])
+  })
+
+  it('names shared.csv when its header lacks the English column, and accepts a plain one', () => {
+    writeFileSync(join(dir, 'shared.csv'), 'Content,Notes\nA - B,x')
+    writeFileSync(join(statesDir, 'dc.csv'), `${header}\nA - B,Hi,Hola`)
+
+    expect(contentHeaderProblems(locateContent(statesDir, ['dc']))).toEqual([
+      expect.stringMatching(/^shared\.csv has no "English" column/),
+    ])
+
+    writeFileSync(join(dir, 'shared.csv'), '⚪ SOURCE English\nHi')
+    expect(contentHeaderProblems(locateContent(statesDir, ['dc']))).toEqual([
+      expect.stringMatching(/^shared\.csv has no "Variable Name\/Key" column/),
+    ])
   })
 
   it('reports no shared path when shared.csv is absent', () => {

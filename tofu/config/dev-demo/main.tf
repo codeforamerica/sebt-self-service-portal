@@ -64,6 +64,7 @@ module "app" {
   # Matches the Keycloak fixture users' emails.
   seeding_enabled       = "true"
   seeding_email_pattern = "sebt.co+{0}@codeforamerica.org"
+  seeding_scenario_sets = ["core", "card-status"]
 
   state_secrets_doppler_config = "dev_demo_state_secrets"
 

@@ -2,7 +2,7 @@
 // language is undefined when its CSV has no column for it, and layers a state's rows over shared.
 
 import { existsSync, readFileSync } from 'fs'
-import { dirname, join } from 'path'
+import { basename, dirname, join } from 'path'
 
 import { STATE_CODES } from '../../src/lib/state.ts'
 
@@ -59,17 +59,21 @@ export function parseCSV(content) {
   return rows
 }
 
+const STATE_COLUMNS = { plainLanguageColumns: false }
+// The SOURCE tab behind shared.csv labels its copy columns plainly ("⚪ SOURCE English").
+const SHARED_COLUMNS = { plainLanguageColumns: true }
+
 /**
- * Find the column indices in a CSV header row. A "current" language column wins over a plain
- * one (a state tab reads "🟡 DC English Current", not "⚪ SOURCE English"); the SOURCE tab has
- * only plain ones. The key column is "Variable Name/Key", any header containing "content", or
- * an unlabelled first column, as CMS tab downloads leave it.
+ * Find the column indices in a CSV header row. A state tab's copy is in its "current" language
+ * columns ("🟡 DC English Current", never a working export's "⚪ SOURCE English"); only shared
+ * content falls back to plain ones. The key column is "Variable Name/Key", any header containing
+ * "content", or an unlabelled first column, as CMS tab downloads leave it.
  */
-function detectColumns(headerRow) {
+function detectColumns(headerRow, { plainLanguageColumns }) {
   const find = (needle) => headerRow.findIndex((h) => h.toLowerCase().includes(needle))
   const language = (name) => {
     const current = find(`${name} current`)
-    return current === -1 ? find(name) : current
+    return current === -1 && plainLanguageColumns ? find(name) : current
   }
   const labelledKey = headerRow.findIndex((h) => {
     const lower = h.toLowerCase()
@@ -84,13 +88,27 @@ function detectColumns(headerRow) {
   }
 }
 
-/** Normalize parsed CSV rows (header first) into { key, en, es, am } rows. */
-export function normalizeRows(csvRows, label) {
-  const [headerRow, ...dataRows] = csvRows
-  const cols = detectColumns(headerRow ?? [])
+/** One line naming the required columns a header row lacks and what it holds, or null when it has both. */
+function missingColumns(cols, headerRow, fileName, { plainLanguageColumns }) {
+  const suffix = plainLanguageColumns ? '' : ' Current'
+  const missing = [cols.key === -1 && '"Variable Name/Key"', cols.en === -1 && `"English${suffix}"`].filter(Boolean)
+  if (missing.length === 0) return null
 
-  if (cols.key === -1 || cols.en === -1) {
-    throw new Error(`CSV for ${label} must have "Content" and "English" columns`)
+  return (
+    `${fileName} has no ${missing.join(' or ')} column. ` +
+    `Required: "Variable Name/Key" (or a first column with a blank header) and "... English${suffix}". ` +
+    `Optional: "... Español${suffix}" and "... Amharic${suffix}". ` +
+    `Found: ${headerRow.join(' | ') || '(no header row)'}`
+  )
+}
+
+/** Normalize parsed CSV rows (header first) into { key, en, es, am } rows. */
+export function normalizeRows(csvRows, fileName, columnRules = STATE_COLUMNS) {
+  const [headerRow = [], ...dataRows] = csvRows
+  const cols = detectColumns(headerRow, columnRules)
+  const problem = missingColumns(cols, headerRow, fileName, columnRules)
+  if (problem) {
+    throw new Error(problem)
   }
 
   const cell = (row, idx) => (idx === -1 ? undefined : row[idx] || '')
@@ -111,8 +129,25 @@ export function normalizeRows(csvRows, label) {
 }
 
 /** Read a CSV file into normalized rows. */
-function readContentRows(csvPath, label) {
-  return normalizeRows(parseCSV(readFileSync(csvPath, 'utf8')), label)
+function readContentRows(csvPath, columnRules) {
+  return normalizeRows(parseCSV(readFileSync(csvPath, 'utf8')), basename(csvPath), columnRules)
+}
+
+/**
+ * The header problem of every located content file, so a generator can fail on an unreadable CSV
+ * before it deletes any output.
+ */
+export function contentHeaderProblems({ sharedPath, states }) {
+  const files = [
+    ...(sharedPath ? [[sharedPath, SHARED_COLUMNS]] : []),
+    ...states.filter(({ csvPath }) => csvPath).map(({ csvPath }) => [csvPath, STATE_COLUMNS]),
+  ]
+  return files
+    .map(([csvPath, columnRules]) => {
+      const [headerRow = []] = parseCSV(readFileSync(csvPath, 'utf8'))
+      return missingColumns(detectColumns(headerRow, columnRules), headerRow, basename(csvPath), columnRules)
+    })
+    .filter(Boolean)
 }
 
 const normalizedKey = (row) => row.key.toLowerCase().replace(/\s+/g, ' ').trim()
@@ -161,7 +196,7 @@ export function locateContent(statesDir, states) {
 
 /** Merged normalized rows for one state. */
 export function loadStateRows({ state, csvPath }, sharedPath, keyOf) {
-  const sharedRows = sharedPath ? readContentRows(sharedPath, 'shared content') : []
-  const stateRows = csvPath ? readContentRows(csvPath, state) : []
+  const sharedRows = sharedPath ? readContentRows(sharedPath, SHARED_COLUMNS) : []
+  const stateRows = csvPath ? readContentRows(csvPath, STATE_COLUMNS) : []
   return mergeContentRows(sharedRows, stateRows, keyOf)
 }

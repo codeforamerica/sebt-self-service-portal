@@ -95,15 +95,14 @@ export function ConfirmRequest({ cases, address, onBack }: ConfirmRequestProps) 
   // differ in copy ("Order card" vs "Order cards", singular vs plural body and
   // address line). The bulk strings are generated into the optionalId
   // namespace, the single-card ones into result; both expose the same key
-  // names. The H1 always comes from result — the bulk title is identical per
-  // state.
+  // names. The page heading always comes from result.
   const isMultiCardOrder = cases.length > 1
   const tOrder = isMultiCardOrder ? tOptional : t
 
   const singleCase = isMultiCardOrder ? undefined : cases[0]
   const preTitle = singleCase ? fillCardPlaceholders(t('pre-title'), singleCase) : null
 
-  // tOrder('confirmBody') is \n-delimited list items — split and filter empties
+  // tOrder('confirmBody') is \n-delimited list items; split and filter empties
   const replacingCards = tOrder('confirmBody').split('\n').filter(Boolean)
 
   return (
