@@ -130,7 +130,6 @@ public sealed class CachingHouseholdBackend :
         }
     }
 
-    // A cache failure is logged and swallowed so it never replaces the lookup result.
     private async Task TryStoreAsync(
         string key, string responseJson, string[] tags, HouseholdLookupStatus status)
     {

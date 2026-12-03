@@ -5,7 +5,7 @@ namespace SEBT.Portal.Infrastructure.StateBackends;
 /// </summary>
 public sealed class StateBackendCacheSettings
 {
-    /// <summary>The configuration section these settings bind from.</summary>
+    /// <summary>Set these as <c>StateBackend__Cache__*</c> environment variables to override appsettings.</summary>
     public const string SectionName = "StateBackend:Cache";
 
     /// <summary>Whether household lookups are cached.</summary>
