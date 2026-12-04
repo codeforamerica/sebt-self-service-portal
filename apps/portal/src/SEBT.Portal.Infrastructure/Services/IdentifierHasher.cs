@@ -53,6 +53,18 @@ public class IdentifierHasher : IIdentifierHasher
     }
 
     /// <inheritdoc />
+    public string? HashExact(string? plaintext)
+    {
+        if (string.IsNullOrWhiteSpace(plaintext))
+        {
+            return null;
+        }
+
+        var hash = HMACSHA256.HashData(_keyBytes, Encoding.UTF8.GetBytes(plaintext));
+        return Convert.ToHexString(hash);
+    }
+
+    /// <inheritdoc />
     public bool Matches(string? plaintext, string? storedHash)
     {
         if (string.IsNullOrWhiteSpace(storedHash) || storedHash.Length != HashLengthHex)
