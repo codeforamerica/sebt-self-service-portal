@@ -233,6 +233,38 @@ public class CachingHouseholdBackendTests
     }
 
     [Fact]
+    public async Task LookupHouseholdAsync_WriteDuringBackendCall_DoesNotLeaveResultCached()
+    {
+        var lookupSent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseLookup = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        int lookupCalls = 0;
+        _http.When(HttpMethod.Post, LookupUrl).Respond(async () =>
+        {
+            if (Interlocked.Increment(ref lookupCalls) == 1)
+            {
+                lookupSent.SetResult();
+                await releaseLookup.Task;
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(FoundResponse, System.Text.Encoding.UTF8, "application/json"),
+            };
+        });
+        _http.When(HttpMethod.Post, AddressUrl).Respond("application/json", """{ "resultCode": "OK" }""");
+        CachingHouseholdBackend backend = CreateBackend(StateBackendTestConfig.DcLookup().WithAddressUpdate(AddressUpdate()));
+
+        Task<HouseholdLookupResult> inFlight = backend.LookupHouseholdAsync(EmailLookup("ada@example.test"));
+        await lookupSent.Task;
+        await backend.UpdateAddressAsync(AddressRequest("ada@example.test"));
+        releaseLookup.SetResult();
+        await inFlight;
+        await backend.LookupHouseholdAsync(EmailLookup("ada@example.test"));
+
+        Assert.Equal(2, lookupCalls);
+    }
+
+    [Fact]
     public async Task UpdateAddressAsync_IdentifierCasingDiffersFromLookup_StillInvalidates()
     {
         MockedRequest lookup = _http.When(HttpMethod.Post, LookupUrl).Respond("application/json", FoundResponse);
