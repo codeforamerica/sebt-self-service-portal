@@ -48,6 +48,12 @@ const checkerStateConfigs: Record<StateCode, CheckerStateConfig> = {
       resultsNotEnrolledClosed: 'icon-alert-card.svg',
       errorCard: 'icon-alert-card.svg'
     }
+  },
+  // Colorado's flow with no artwork; the demo deploys no checker of its own.
+  demo: {
+    flow: { useReviewStep: true, distinguishNoResults: true, resultsLayout: 'household' },
+    landing: { useAccordion: true },
+    assets: {}
   }
 }
 

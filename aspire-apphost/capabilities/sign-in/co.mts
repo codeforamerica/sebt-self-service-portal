@@ -205,6 +205,27 @@ async function provision({ builder }: SignInContext): Promise<SignInCapability> 
           value: "sebt-portal-stepup-dev-secret",
           why: "The fixture secret of that client.",
         },
+        // The claim names that the realm's protocol mappers put in the token.
+        {
+          key: "Oidc__VerificationClaims__LevelClaimName",
+          value: "socureIdVerificationLevel",
+          why: "The API refuses to start with OIDC on and no verification level claim name.",
+        },
+        {
+          key: "Oidc__VerificationClaims__DateClaimName",
+          value: "socureIdVerificationDate",
+          why: "The API refuses to start with OIDC on and no verification date claim name.",
+        },
+        {
+          key: "Oidc__VerificationClaims__FallbackLevelClaimName",
+          value: "myCoIdVerificationLevel",
+          why: "The level claim that the API reads when the token has no Socure level.",
+        },
+        {
+          key: "Oidc__VerificationClaims__FallbackDateClaimName",
+          value: "myCoIdVerificationDate",
+          why: "The date claim that the API reads when the token has no Socure date.",
+        },
         // The fixture users of the realm get a household only when the seed makes the
         // addresses that they sign in with. Thus a person cannot sign in against Keycloak
         // and read the real CBMS data at the same time. This graph selects Keycloak, and
