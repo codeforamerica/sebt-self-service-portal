@@ -265,6 +265,21 @@ public class CachingHouseholdBackendTests
     }
 
     [Fact]
+    public async Task LookupHouseholdAsync_AfterWriteCompletes_IsCachedAgain()
+    {
+        MockedRequest lookup = _http.When(HttpMethod.Post, LookupUrl).Respond("application/json", FoundResponse);
+        _http.When(HttpMethod.Post, AddressUrl).Respond("application/json", """{ "resultCode": "OK" }""");
+        CachingHouseholdBackend backend = CreateBackend(StateBackendTestConfig.DcLookup().WithAddressUpdate(AddressUpdate()));
+
+        await backend.LookupHouseholdAsync(EmailLookup("ada@example.test"));
+        await backend.UpdateAddressAsync(AddressRequest("ada@example.test"));
+        await backend.LookupHouseholdAsync(EmailLookup("ada@example.test"));
+        await backend.LookupHouseholdAsync(EmailLookup("ada@example.test"));
+
+        Assert.Equal(2, _http.GetMatchCount(lookup));
+    }
+
+    [Fact]
     public async Task UpdateAddressAsync_IdentifierCasingDiffersFromLookup_StillInvalidates()
     {
         MockedRequest lookup = _http.When(HttpMethod.Post, LookupUrl).Respond("application/json", FoundResponse);
