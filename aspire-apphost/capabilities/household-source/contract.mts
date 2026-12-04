@@ -19,6 +19,7 @@ import type { AppHostConfig, SupportedState } from "../../config.mjs";
 import type { Preflight, Requirements } from "../requirements.mjs";
 import { coMockCbms } from "./co.mjs";
 import { dcSourceDatabase } from "./dc.mjs";
+import { demoMockCbms } from "./demo.mjs";
 
 export interface HouseholdSourceContext {
   builder: DistributedApplicationBuilder;
@@ -56,7 +57,7 @@ export interface HouseholdSourceProvider {
 const providers: Record<SupportedState, HouseholdSourceProvider> = {
   dc: dcSourceDatabase,
   co: coMockCbms,
-  demo: coMockCbms,
+  demo: demoMockCbms,
 };
 
 export function householdSourceProviderFor(
