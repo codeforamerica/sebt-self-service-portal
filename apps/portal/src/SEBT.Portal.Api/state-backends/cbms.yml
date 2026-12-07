@@ -36,6 +36,11 @@ operations:
           enum: applicationStatus
         applicationStudentId:
           from: sebtChldId
+        # Every child's CBMS ids, used for analytics and to link Enrollment Checker results.
+        sourceChildId:
+          from: sebtChldId
+        sourceApplicationId:
+          from: sebtAppId
         ebtCaseNumber:
           from: cbmsCsId
         caseDisplayNumber:
@@ -128,6 +133,8 @@ operations:
       root: $.stdntDtls
       indexField: stdReqInd
       statusMessageField: sebtEligSts
+      # Read only from a row scored above the threshold; links the check to a portal household.
+      sourceChildIdField: sebtChldId
       messageField: respMsg
       match:
         strategy: confidenceThreshold

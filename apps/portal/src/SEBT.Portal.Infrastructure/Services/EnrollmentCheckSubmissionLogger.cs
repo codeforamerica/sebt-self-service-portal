@@ -23,7 +23,8 @@ public class EnrollmentCheckSubmissionLogger(PortalDbContext dbContext) : IEnrol
                 BirthYear = cr.BirthYear,
                 Status = cr.Status,
                 EligibilityType = cr.EligibilityType,
-                SchoolName = cr.SchoolName
+                SchoolName = cr.SchoolName,
+                SourceChildIdHash = cr.SourceChildIdHash
             }).ToList()
         };
 
