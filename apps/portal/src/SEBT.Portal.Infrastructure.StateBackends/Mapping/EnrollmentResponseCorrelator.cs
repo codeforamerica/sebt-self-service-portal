@@ -38,7 +38,11 @@ internal static class EnrollmentResponseCorrelator
             string index = (i + 1).ToString(CultureInfo.InvariantCulture);
             ChildVerdict verdict = verdicts.GetValueOrDefault(index, ChildVerdict.None);
             results.Add(new EnrollmentChildResult(
-                request.Children[i].CheckId, verdict.IsMatch, verdict.MatchConfidence, verdict.StatusMessage));
+                request.Children[i].CheckId,
+                verdict.IsMatch,
+                verdict.MatchConfidence,
+                verdict.StatusMessage,
+                verdict.SourceChildId));
         }
 
         return new EnrollmentCheckResult(results, ReadResultMessage(mapping, root));
@@ -64,13 +68,21 @@ internal static class EnrollmentResponseCorrelator
         };
 
         // Like the batch path, confidence is reported even on the sub-threshold non-match path.
+        bool isConfidenceThreshold = mapping.Match.Strategy == EnrollmentMatchStrategy.ConfidenceThreshold;
         double? confidence =
-            mapping.Match.Strategy == EnrollmentMatchStrategy.ConfidenceThreshold
-                && TryReadScore(mapping.Match, result, out double score)
+            isConfidenceThreshold && TryReadScore(mapping.Match, result, out double score)
             ? score
             : null;
+        bool isIdentified = isConfidenceThreshold
+            ? confidence > mapping.Match.Threshold!.Value
+            : isMatch;
 
-        return new EnrollmentChildResult(checkId, isMatch, confidence, ReadStatusMessage(mapping, result));
+        return new EnrollmentChildResult(
+            checkId,
+            isMatch,
+            confidence,
+            ReadStatusMessage(mapping, result),
+            isIdentified ? ReadSourceChildId(mapping, result) : null);
     }
 
     /// <summary>Reads the configured <c>messageField</c> from the response document root — not a row.</summary>
@@ -84,9 +96,10 @@ internal static class EnrollmentResponseCorrelator
     }
 
     // A child's fan-in verdict; None means the response carried no matching/scored rows for it.
-    private sealed record ChildVerdict(bool IsMatch, double? MatchConfidence, string? StatusMessage)
+    private sealed record ChildVerdict(
+        bool IsMatch, double? MatchConfidence, string? StatusMessage, string? SourceChildId)
     {
-        public static readonly ChildVerdict None = new(false, null, null);
+        public static readonly ChildVerdict None = new(false, null, null, null);
     }
 
     // The FIRST matching row wins and supplies the status message; no score field, so confidence
@@ -104,7 +117,10 @@ internal static class EnrollmentResponseCorrelator
                 if (index is not null && !verdicts.ContainsKey(index) && RowValueInSet(mapping.Match, row))
                 {
                     verdicts[index] = new ChildVerdict(
-                        IsMatch: true, MatchConfidence: null, ReadStatusMessage(mapping, row));
+                        IsMatch: true,
+                        MatchConfidence: null,
+                        ReadStatusMessage(mapping, row),
+                        ReadSourceChildId(mapping, row));
                 }
             }
         }
@@ -144,8 +160,13 @@ internal static class EnrollmentResponseCorrelator
         {
             // Eligibility is read from the argmax row only — a lower-scoring eligible candidate
             // cannot rescue it. Its carriers are reported even on the non-match path (CO-plugin parity).
-            bool isMatch = score > threshold && PassesEligibility(match, row);
-            verdicts[index] = new ChildVerdict(isMatch, score, ReadStatusMessage(mapping, row));
+            bool isIdentified = score > threshold;
+            bool isMatch = isIdentified && PassesEligibility(match, row);
+            verdicts[index] = new ChildVerdict(
+                isMatch,
+                score,
+                ReadStatusMessage(mapping, row),
+                isIdentified ? ReadSourceChildId(mapping, row) : null);
         }
 
         return verdicts;
@@ -154,6 +175,11 @@ internal static class EnrollmentResponseCorrelator
     // The winning row's status text, when a statusMessageField is configured.
     private static string? ReadStatusMessage(EnrollmentResponseMapping mapping, JsonElement row) =>
         mapping.StatusMessageField is null ? null : JsonRead.AsString(row, mapping.StatusMessageField);
+
+    // The state's child id, when a sourceChildIdField is configured. Callers read it only from a row
+    // that confidently identifies the child, since a weak candidate may be a different child.
+    private static string? ReadSourceChildId(EnrollmentResponseMapping mapping, JsonElement row) =>
+        mapping.SourceChildIdField is null ? null : JsonRead.AsString(row, mapping.SourceChildIdField);
 
     private static bool RowValueInSet(EnrollmentMatch match, JsonElement row)
     {

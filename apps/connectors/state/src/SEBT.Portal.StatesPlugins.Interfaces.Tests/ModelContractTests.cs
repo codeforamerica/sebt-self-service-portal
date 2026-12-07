@@ -2,6 +2,7 @@ using System.Reflection;
 using Xunit;
 using SEBT.Portal.StatesPlugins.Interfaces.Data;
 using SEBT.Portal.StatesPlugins.Interfaces.Data.Cases;
+using SEBT.Portal.StatesPlugins.Interfaces.Models.EnrollmentCheck;
 using SEBT.Portal.StatesPlugins.Interfaces.Models.Household;
 
 namespace SEBT.Portal.StatesPlugins.Interfaces.Tests;
@@ -122,6 +123,18 @@ public class ModelContractTests
     {
         var names = GetPublicInstancePropertyNames(typeof(CardReplacementResult));
         var expected = new[] { "ErrorCode", "ErrorMessage", "IsPolicyRejection", "IsSuccess" };
+        Assert.Equal(expected, names);
+    }
+
+    [Fact]
+    public void ChildCheckResult_has_expected_properties()
+    {
+        var names = GetPublicInstancePropertyNames(typeof(ChildCheckResult));
+        var expected = new[]
+        {
+            "CheckId", "DateOfBirth", "Details", "EligibilityType", "FirstName", "LastName",
+            "MatchConfidence", "SchoolName", "SourceChildId", "Status", "StatusMessage"
+        };
         Assert.Equal(expected, names);
     }
 }

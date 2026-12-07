@@ -59,7 +59,8 @@ public class RecordDisplayedCasesCommandHandler(
             identifiers.Add(new UserCaseIdentifiers(
                 caseId,
                 displayed.ApplicationId,
-                displayed.ApplicationStudentId));
+                displayed.ApplicationStudentId,
+                displayed.SourceChildId));
         }
 
         return identifiers;

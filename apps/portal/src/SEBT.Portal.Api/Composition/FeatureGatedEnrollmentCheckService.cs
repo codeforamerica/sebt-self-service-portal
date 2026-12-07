@@ -52,6 +52,7 @@ internal sealed class FeatureGatedEnrollmentCheckService(
                 MatchConfidence = r.MatchConfidence,
                 StatusMessage = r.StatusMessage,
                 SchoolName = submitted?.SchoolName,
+                SourceChildId = r.SourceChildId,
             };
         }).ToList();
 
