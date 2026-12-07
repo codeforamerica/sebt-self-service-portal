@@ -22,6 +22,7 @@ export const handlers = [
   ),
   http.get('/api/enrollment/features', () =>
     HttpResponse.json({
+      sitewideBanner: { enabled: false, message: {}, type: 'info' },
       maintenanceBanner: { enabled: false, message: {} },
       outagePage: { enabled: false }
     })

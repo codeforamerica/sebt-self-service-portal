@@ -32,6 +32,8 @@ internal static class Dependencies
         services.AddPortalOptions<RedisSettings>();
         services.AddPortalOptions<SeedingSettings>();
         services.AddPortalOptions<SelfServiceRulesSettings>();
+        services.AddPortalOptions<SitewideBannerRateLimitSettings>();
+        services.AddPortalOptions<SitewideBannerSettings>();
         services.AddPortalOptions<SmartySettings>();
         services.AddPortalOptions<SmtpClientSettings>();
         services.AddPortalOptions<SocureSettings>();

@@ -15,11 +15,6 @@ public class EnrollmentCheckerSettings : IHaveConfigSectionName
     public static string SectionName => "EnrollmentChecker";
 
     /// <summary>
-    /// Maintenance banner configuration for the enrollment checker.
-    /// </summary>
-    public MaintenanceBannerSettings MaintenanceBanner { get; set; } = new();
-
-    /// <summary>
     /// Income screening thresholds for the enrollment checker.
     /// </summary>
     public IncomeEligibilitySettings IncomeEligibility { get; set; } = new();
@@ -53,21 +48,4 @@ public class IncomeEligibilitySettings
     /// PerMemberIncrement is excluded: a flat threshold is a valid configuration.
     /// </summary>
     public bool IsConfigured => BaseThreshold > 0 && MaxHouseholdSize > 0;
-}
-
-/// <summary>
-/// Maintenance banner configuration for the enrollment checker. The on/off toggle is the
-/// <see cref="FeatureFlags.EnableCheckerMaintenanceBanner"/> feature flag; this section
-/// carries the banner copy itself.
-/// </summary>
-public class MaintenanceBannerSettings
-{
-    /// <summary>
-    /// Per-language banner copy, keyed by lowercase ISO language code (e.g. "en", "es").
-    /// The copy lives in configuration rather than the checker's locale bundles so it can
-    /// be updated through AWS AppConfig without redeploying the statically-hosted checker.
-    /// Language selection and fallback (active language, then English, otherwise hide)
-    /// happen client-side.
-    /// </summary>
-    public Dictionary<string, string> Message { get; set; } = new();
 }

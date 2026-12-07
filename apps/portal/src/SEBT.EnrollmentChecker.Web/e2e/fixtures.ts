@@ -33,7 +33,7 @@ export async function mockCheckResults(page: Page, results: MockCheckResult[]): 
 }
 
 /**
- * Intercepts the checker features poll that drives the maintenance banner, the
+ * Intercepts the checker features poll that drives the sitewide banner, the
  * outage guard and the apply links. Applications default to open: the dev server
  * configures an application URL, and the flag is the other half of that pair.
  */
@@ -46,6 +46,7 @@ export async function mockFeatures(
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
+        sitewideBanner: { enabled: false, message: {}, type: 'info' },
         maintenanceBanner: { enabled: false, message: {} },
         outagePage: { enabled: outage },
         apply: { enabled: apply }

@@ -11,7 +11,7 @@ describe('fetchCheckerFeatures', () => {
       http.get('/api/enrollment/features', () => HttpResponse.json(FEATURES))
     )
     const features = await fetchCheckerFeatures('')
-    expect(features.maintenanceBanner.enabled).toBe(true)
+    expect(features.maintenanceBanner?.enabled).toBe(true)
   })
 
   it('parses the outage page state when the API sends it', async () => {
@@ -30,7 +30,7 @@ describe('fetchCheckerFeatures', () => {
     )
     const features = await fetchCheckerFeatures('')
     expect(features.outagePage).toBeUndefined()
-    expect(features.maintenanceBanner.enabled).toBe(true)
+    expect(features.maintenanceBanner?.enabled).toBe(true)
   })
 
   it('includes the resolved URL in the error so console captures distinguish proxy from API failures', async () => {
@@ -51,5 +51,34 @@ describe('fetchCheckerFeatures', () => {
     const promise = fetchCheckerFeatures('', controller.signal)
     controller.abort()
     await expect(promise).rejects.toThrow()
+  })
+
+  it('parses the sitewide banner and defaults its type to info', async () => {
+    server.use(
+      http.get('/api/enrollment/features', () =>
+        HttpResponse.json({ sitewideBanner: { enabled: true, message: { en: 'hello' } } })
+      )
+    )
+    const features = await fetchCheckerFeatures('')
+    expect(features.sitewideBanner).toEqual({ enabled: true, message: { en: 'hello' }, type: 'info' })
+  })
+
+  it('degrades an unknown sitewide banner type to info', async () => {
+    server.use(
+      http.get('/api/enrollment/features', () =>
+        HttpResponse.json({
+          sitewideBanner: { enabled: true, message: { en: 'hello' }, type: 'emergency' }
+        })
+      )
+    )
+    const features = await fetchCheckerFeatures('')
+    expect(features.sitewideBanner?.type).toBe('info')
+  })
+
+  it('parses a payload from an API that sends neither banner field', async () => {
+    server.use(http.get('/api/enrollment/features', () => HttpResponse.json({})))
+    const features = await fetchCheckerFeatures('')
+    expect(features.sitewideBanner).toBeUndefined()
+    expect(features.maintenanceBanner).toBeUndefined()
   })
 })

@@ -24,3 +24,6 @@ export { initI18n } from './lib/i18n'
 export { changeLanguage, getCurrentLanguage, languageNames, supportedLanguages } from './lib/i18n'
 // i18next instance — shared singleton used by I18nProvider and app code
 export { default as i18n } from './lib/i18n'
+
+// Sitewide banner (uses useTranslation from react-i18next)
+export { SitewideBanner } from './components/SitewideBanner/SitewideBanner'

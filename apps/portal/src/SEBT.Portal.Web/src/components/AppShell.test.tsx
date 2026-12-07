@@ -11,8 +11,8 @@ vi.mock('next/navigation', () => ({
   usePathname: () => mockPathname()
 }))
 
-vi.mock('@/components/BetaBanner', () => ({
-  BetaBanner: () => <div data-testid="beta-banner" />
+vi.mock('@/components/SitewideBanner', () => ({
+  SitewideBanner: () => <div data-testid="sitewide-banner" />
 }))
 
 vi.mock('@/components/OutageGuard', () => ({
@@ -38,7 +38,7 @@ describe('AppShell', () => {
       </AppShell>
     )
 
-    expect(screen.getByTestId('beta-banner')).toBeInTheDocument()
+    expect(screen.getByTestId('sitewide-banner')).toBeInTheDocument()
     expect(screen.getByTestId('site-header')).toBeInTheDocument()
     expect(screen.getByTestId('help-section')).toBeInTheDocument()
     expect(screen.getByTestId('site-footer')).toBeInTheDocument()
@@ -63,7 +63,7 @@ describe('AppShell', () => {
     expect(main?.parentElement).toHaveClass('display-flex', 'flex-column', 'minh-viewport')
   })
 
-  it('keeps full chrome on the outage route but drops the beta banner', () => {
+  it('keeps full chrome on the outage route but drops the sitewide banner', () => {
     mockPathname.mockReturnValue('/outage')
 
     render(
@@ -75,7 +75,7 @@ describe('AppShell', () => {
     expect(screen.getByTestId('site-header')).toBeInTheDocument()
     expect(screen.getByTestId('help-section')).toBeInTheDocument()
     expect(screen.getByTestId('site-footer')).toBeInTheDocument()
-    expect(screen.queryByTestId('beta-banner')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('sitewide-banner')).not.toBeInTheDocument()
     expect(screen.getByText('Outage page')).toBeInTheDocument()
   })
 })

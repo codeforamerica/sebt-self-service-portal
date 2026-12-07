@@ -78,19 +78,6 @@ public class EnrollmentCheckerSettingsValidatorTests
         Assert.Contains("BaseThreshold and", result.FailureMessage);
     }
 
-    // Deliberately not a rule. This section hot-reloads from AppConfig, and a rejected reload fails
-    // the whole checker features endpoint until corrected; blank banner copy is not worth that.
-    [Fact]
-    public void Validate_BlankMaintenanceBannerMessage_Succeeds()
-    {
-        var settings = new EnrollmentCheckerSettings();
-        settings.MaintenanceBanner.Message["en"] = "   ";
-
-        var result = _validator.Validate(null, settings);
-
-        Assert.True(result.Succeeded);
-    }
-
     private static EnrollmentCheckerSettings WithIncome(
         decimal baseThreshold, decimal perMemberIncrement, int maxHouseholdSize) =>
         new()

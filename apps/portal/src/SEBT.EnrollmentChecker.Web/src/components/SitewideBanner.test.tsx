@@ -3,8 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { server } from '../../../mocks/server'
-import { MaintenanceBanner } from './MaintenanceBanner'
+import { server } from '../mocks/server'
+import { SitewideBanner } from './SitewideBanner'
 
 vi.mock('@/lib/stateConfig', () => ({
   getEnrollmentConfig: () => ({ apiBaseUrl: '' })
@@ -21,7 +21,7 @@ const ES_COPY = 'El verificador de inscripción puede no estar disponible tempor
 
 function renderBanner() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const view = render(<MaintenanceBanner />, {
+  const view = render(<SitewideBanner />, {
     wrapper: ({ children }) => <QueryClientProvider client={qc}>{children}</QueryClientProvider>
   })
   return { ...view, qc }
@@ -60,7 +60,7 @@ function warnText(warn: { mock: { calls: unknown[][] } }) {
   return warn.mock.calls.map((call) => String(call[0])).join('\n')
 }
 
-describe('MaintenanceBanner', () => {
+describe('SitewideBanner (checker)', () => {
   afterEach(async () => {
     vi.useRealTimers()
     vi.restoreAllMocks()
@@ -82,6 +82,27 @@ describe('MaintenanceBanner', () => {
     // role="alert" (assertive live region) is the intended semantics for this
     // banner; screen readers announce it immediately when it mounts.
     expect(await screen.findByRole('alert')).toHaveTextContent(EN_COPY)
+  })
+
+  it('prefers sitewideBanner over the legacy field and renders its type', async () => {
+    server.use(
+      http.get('/api/enrollment/features', () =>
+        HttpResponse.json({
+          sitewideBanner: { enabled: true, message: { en: 'Sitewide copy' }, type: 'error' },
+          maintenanceBanner: { enabled: true, message: { en: EN_COPY } }
+        })
+      )
+    )
+    renderBanner()
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Sitewide copy')
+    expect(alert).toHaveClass('usa-alert--error')
+  })
+
+  it('renders the legacy field as a warning when the API predates sitewideBanner', async () => {
+    mockFeatures(true)
+    renderBanner()
+    expect(await screen.findByRole('alert')).toHaveClass('usa-alert--warning')
   })
 
   it('re-resolves the message when the language changes, without a refetch', async () => {

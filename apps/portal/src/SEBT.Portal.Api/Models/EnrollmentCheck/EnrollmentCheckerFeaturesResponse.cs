@@ -7,7 +7,13 @@ namespace SEBT.Portal.Api.Models.EnrollmentCheck;
 public class EnrollmentCheckerFeaturesResponse
 {
     /// <summary>
-    /// Maintenance banner state.
+    /// Sitewide banner state.
+    /// </summary>
+    public SitewideBannerResponse SitewideBanner { get; init; } = new();
+
+    /// <summary>
+    /// Mirrors <see cref="SitewideBanner"/> (enabled and message) for older checker builds: statically
+    /// hosted bundles in open browser tabs still parse this field.
     /// </summary>
     public MaintenanceBannerFeature MaintenanceBanner { get; init; } = new();
 
@@ -94,7 +100,7 @@ public class OutagePageFeature
 }
 
 /// <summary>
-/// Maintenance banner state for the enrollment checker.
+/// Legacy maintenance banner shape, kept for older checker builds. See <see cref="SitewideBannerResponse"/>.
 /// </summary>
 public class MaintenanceBannerFeature
 {

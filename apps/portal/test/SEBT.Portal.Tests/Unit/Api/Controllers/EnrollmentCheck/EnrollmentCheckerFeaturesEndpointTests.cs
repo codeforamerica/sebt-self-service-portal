@@ -32,19 +32,25 @@ public class EnrollmentCheckerFeaturesEndpointTests
         Substitute.For<IOptionsMonitor<EnrollmentCheckerSettings>>();
     private readonly IOutagePageStateResolver _outagePageStateResolver =
         Substitute.For<IOutagePageStateResolver>();
+    private readonly ISitewideBannerResolver _sitewideBannerResolver =
+        Substitute.For<ISitewideBannerResolver>();
     private readonly EnrollmentCheckController _controller = new();
 
     public EnrollmentCheckerFeaturesEndpointTests()
     {
         _settings.CurrentValue.Returns(new EnrollmentCheckerSettings
         {
-            MaintenanceBanner = new MaintenanceBannerSettings { Message = DefaultMessage },
             IncomeEligibility = DefaultIncomeEligibility,
         });
+        UseBanner(enabled: false, DefaultMessage, "warning");
     }
 
+    private void UseBanner(bool enabled, Dictionary<string, string> message, string type) =>
+        _sitewideBannerResolver.ResolveAsync(SitewideBannerSurface.EnrollmentChecker)
+            .Returns(new SitewideBannerState(enabled, message, type));
+
     private Task<IActionResult> GetFeatures() =>
-        _controller.GetFeatures(_featureManager, _settings, _outagePageStateResolver);
+        _controller.GetFeatures(_featureManager, _settings, _outagePageStateResolver, _sitewideBannerResolver);
 
     private static EnrollmentCheckerFeaturesResponse AssertOkResponse(IActionResult result)
     {
@@ -53,48 +59,44 @@ public class EnrollmentCheckerFeaturesEndpointTests
     }
 
     [Fact]
-    public async Task GetFeatures_WhenBannerFlagEnabled_ReturnsEnabledWithMessage()
+    public async Task GetFeatures_WhenBannerEnabled_ReturnsSitewideBannerStateAndMirrorsItInMaintenanceBanner()
     {
-        _featureManager.IsEnabledAsync(FeatureFlags.EnableCheckerMaintenanceBanner).Returns(true);
+        UseBanner(enabled: true, DefaultMessage, "error");
 
         var response = AssertOkResponse(await GetFeatures());
 
+        Assert.True(response.SitewideBanner.Enabled);
+        Assert.Equal(DefaultMessage, response.SitewideBanner.Message);
+        Assert.Equal("error", response.SitewideBanner.Type);
         Assert.True(response.MaintenanceBanner.Enabled);
         Assert.Equal(DefaultMessage, response.MaintenanceBanner.Message);
     }
 
     [Fact]
-    public async Task GetFeatures_WhenBannerFlagDisabled_ReturnsDisabledWithMessage()
+    public async Task GetFeatures_WhenBannerDisabled_ReturnsDisabledInBothFields()
     {
-        _featureManager.IsEnabledAsync(FeatureFlags.EnableCheckerMaintenanceBanner).Returns(false);
+        UseBanner(enabled: false, DefaultMessage, "warning");
 
         var response = AssertOkResponse(await GetFeatures());
 
+        Assert.False(response.SitewideBanner.Enabled);
         Assert.False(response.MaintenanceBanner.Enabled);
         Assert.Equal(DefaultMessage, response.MaintenanceBanner.Message);
     }
 
     [Fact]
-    public async Task GetFeatures_ReadsSettingsOnEachRequest_SoHotReloadedValuesApply()
+    public async Task GetFeatures_ResolvesBannerOnEachRequest_SoHotReloadedValuesApply()
     {
-        _featureManager.IsEnabledAsync(FeatureFlags.EnableCheckerMaintenanceBanner).Returns(true);
+        var first = AssertOkResponse(await GetFeatures());
 
-        var firstResult = await GetFeatures();
+        var updatedMessage = new Dictionary<string, string> { ["en"] = "Extended maintenance." };
+        UseBanner(enabled: true, updatedMessage, "error");
 
-        var updatedMessage = new Dictionary<string, string>
-        {
-            ["en"] = "The enrollment checker is undergoing extended maintenance.",
-            ["es"] = "El verificador de inscripción está en mantenimiento prolongado.",
-        };
-        _settings.CurrentValue.Returns(new EnrollmentCheckerSettings
-        {
-            MaintenanceBanner = new MaintenanceBannerSettings { Message = updatedMessage }
-        });
+        var second = AssertOkResponse(await GetFeatures());
 
-        var secondResult = await GetFeatures();
-
-        Assert.Equal(DefaultMessage, AssertOkResponse(firstResult).MaintenanceBanner.Message);
-        Assert.Equal(updatedMessage, AssertOkResponse(secondResult).MaintenanceBanner.Message);
+        Assert.Equal(DefaultMessage, first.SitewideBanner.Message);
+        Assert.Equal(updatedMessage, second.SitewideBanner.Message);
+        Assert.Equal(updatedMessage, second.MaintenanceBanner.Message);
     }
 
     [Fact]
@@ -123,12 +125,13 @@ public class EnrollmentCheckerFeaturesEndpointTests
     public async Task GetFeatures_OutageStateDoesNotAffectBannerFields()
     {
         // The outage page is additive; the maintenance banner mechanism stays independent.
-        _featureManager.IsEnabledAsync(FeatureFlags.EnableCheckerMaintenanceBanner).Returns(true);
+        UseBanner(enabled: true, DefaultMessage, "warning");
         _outagePageStateResolver.ResolveAsync(OutageTarget.EnrollmentChecker)
             .Returns(new OutagePageState(IsActive: true, ScheduleIsAuthority: false));
 
         var response = AssertOkResponse(await GetFeatures());
 
+        Assert.True(response.SitewideBanner.Enabled);
         Assert.True(response.MaintenanceBanner.Enabled);
         Assert.Equal(DefaultMessage, response.MaintenanceBanner.Message);
         Assert.True(response.OutagePage.Enabled);
@@ -150,7 +153,6 @@ public class EnrollmentCheckerFeaturesEndpointTests
     private void UseIncomeEligibility(IncomeEligibilitySettings incomeEligibility) =>
         _settings.CurrentValue.Returns(new EnrollmentCheckerSettings
         {
-            MaintenanceBanner = new MaintenanceBannerSettings { Message = DefaultMessage },
             IncomeEligibility = incomeEligibility,
         });
 
@@ -236,7 +238,6 @@ public class EnrollmentCheckerFeaturesEndpointTests
         _featureManager.IsEnabledAsync(FeatureFlags.EnableCheckerIncomeEligibility).Returns(true);
         _settings.CurrentValue.Returns(new EnrollmentCheckerSettings
         {
-            MaintenanceBanner = new MaintenanceBannerSettings { Message = DefaultMessage },
             IncomeEligibility = new IncomeEligibilitySettings
             {
                 BaseThreshold = 30000m,

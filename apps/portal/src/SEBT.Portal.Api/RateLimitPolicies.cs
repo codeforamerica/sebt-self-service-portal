@@ -8,5 +8,6 @@ internal static class RateLimitPolicies
     public const string Otp = "otp-policy";
     public const string EnrollmentCheck = "enrollment-check-policy";
     public const string CheckerFeatures = "checker-features-policy";
+    public const string SitewideBanner = "sitewide-banner-policy";
     public const string Webhook = "webhook-policy";
 }
