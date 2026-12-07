@@ -8,5 +8,6 @@ public class DeidentifiedChildResultEntity
     public string Status { get; set; } = string.Empty;
     public string? EligibilityType { get; set; }
     public string? SchoolName { get; set; }
+    public string? SourceChildIdHash { get; set; }
     public EnrollmentCheckSubmissionEntity Submission { get; set; } = null!;
 }

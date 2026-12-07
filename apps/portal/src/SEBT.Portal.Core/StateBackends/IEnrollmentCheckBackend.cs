@@ -26,7 +26,12 @@ public sealed record EnrollmentCheckResult(
 /// <summary>
 /// <see cref="MatchConfidence"/> is the winning row's confidenceThreshold score, reported even below
 /// the threshold (null under other strategies). <see cref="StatusMessage"/> is the winning row's
-/// status text, when a <c>statusMessageField</c> is configured.
+/// status text, when a <c>statusMessageField</c> is configured. <see cref="SourceChildId"/> is the
+/// state's child id from a confidently identified row, when a <c>sourceChildIdField</c> is configured.
 /// </summary>
 public sealed record EnrollmentChildResult(
-    string CheckId, bool IsMatch, double? MatchConfidence = null, string? StatusMessage = null);
+    string CheckId,
+    bool IsMatch,
+    double? MatchConfidence = null,
+    string? StatusMessage = null,
+    string? SourceChildId = null);
