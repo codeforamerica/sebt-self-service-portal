@@ -238,7 +238,7 @@ describe('ConfirmRequest', () => {
     i18n.addResourceBundle(
       'en',
       'optionalId',
-      { "who'sCard": 'Card belonging to [First name] [M.] [Last name]' },
+      { "cardSelectionWho'sCard": 'Card belonging to [First name] [M.] [Last name]' },
       true,
       true
     )
@@ -247,12 +247,12 @@ describe('ConfirmRequest', () => {
     expect(screen.getByText('Card belonging to James Martinez')).toBeInTheDocument()
   })
 
-  it('renders the card number lines from the optionalId cardNumber key for CO', () => {
+  it('renders the card number lines from the optionalId cardSelectionCardNumber key for CO', () => {
     mockState = 'co'
     i18n.addResourceBundle(
       'en',
       'optionalId',
-      { cardNumber: 'Número de tarjeta: [9999]' },
+      { cardSelectionCardNumber: 'Número de tarjeta: [9999]' },
       true,
       true
     )

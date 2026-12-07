@@ -82,11 +82,11 @@ export function LoginForm() {
 
       <ProcessingFieldset
         isProcessing={requestOtp.isPending}
-        legend={tLogin('labelEmail')}
+        legend={tLogin('otpLabelEmail')}
         legendHidden
       >
         <InputField
-          label={tLogin('labelEmail')}
+          label={tLogin('otpLabelEmail')}
           type="email"
           name="email"
           autoComplete="email"

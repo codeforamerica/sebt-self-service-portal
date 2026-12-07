@@ -17,7 +17,7 @@ export default function CardSelectionPage() {
 
   return (
     <div className="grid-container maxw-tablet padding-top-4 padding-bottom-4">
-      <PageHeading className="font-sans-xl text-primary">{t('title')}</PageHeading>
+      <PageHeading className="font-sans-xl text-primary">{t('cardSelectionTitle')}</PageHeading>
       <CardSelection />
     </div>
   )

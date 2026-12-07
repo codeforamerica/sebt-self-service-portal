@@ -137,11 +137,11 @@ export function CardSelection({ confirmPath = 'select/confirm' }: CardSelectionP
 
       <fieldset
         className="usa-fieldset"
-        aria-label={tOptional('labelSelectCards')}
+        aria-label={tOptional('cardSelectionLabelSelectCards')}
         aria-describedby={errorKey ? 'card-selection-error' : undefined}
       >
         <legend className="usa-legend">
-          {tOptional('labelSelectCards')}
+          {tOptional('cardSelectionLabelSelectCards')}
           <span className="text-error"> *</span>
         </legend>
 
@@ -181,12 +181,12 @@ export function CardSelection({ confirmPath = 'select/confirm' }: CardSelectionP
                 {group.childFirstName} {group.childLastName}&apos;s card
                 {identifiesCardByLastFour && group.ebtCardLastFour && (
                   <span className="usa-checkbox__label-description">
-                    {/* The DC sheet marks optionalId.cardNumber !N/A!; the defaultValue
+                    {/* The DC sheet marks optionalId.cardSelectionCardNumber !N/A!; the defaultValue
                         covers bundles without it. */}
-                    {tOptional('cardNumber', 'Card number: [9999] (last 4 digits)').replace(
-                      '[9999]',
-                      group.ebtCardLastFour
-                    )}
+                    {tOptional(
+                      'cardSelectionCardNumber',
+                      'Card number: [9999] (last 4 digits)'
+                    ).replace('[9999]', group.ebtCardLastFour)}
                   </span>
                 )}
               </label>
