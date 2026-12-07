@@ -54,7 +54,7 @@ The [autocomplete component](https://github.com/codeforamerica/sebt-self-service
 
 ## Backend verification and state-specific rules
 
-The [backend verifier](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Infrastructure/Services/SmartyAddressVerificationService.cs) calls Smarty US Street with the state's secret key (`AuthId` and `AuthToken`). It uses the configured base URL and timeout, selects the best match, and maps Smarty's structured response into the portal address model.
+The [backend verifier](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Infrastructure/Services/SmartyAddressVerificationService.cs) calls Smarty US Street with the configured secret key (`AuthId` and `AuthToken`). It uses the configured base URL and timeout, selects the best match, and maps Smarty's structured response into the portal address model.
 
 An address counts as deliverable when Smarty's [DPV match code](https://www.smarty.com/docs/apis/us-street-api/reference) is `Y` (confirmed), `S` (confirmed by ignoring the unit), or `D` (building confirmed, unit missing). Accepting `D` means **an address missing its apartment or unit number still passes**.
 
@@ -77,8 +77,8 @@ Configuration is per state and environment. The table shows each key and its def
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `Smarty:Enabled` | `false` | Selects the real backend Smarty verifier. When false, the API uses a pass-through verifier that makes no Smarty request; General Delivery policy and the state rules still apply. |
-| `Smarty:AuthId` | empty | The ID half of the state's Smarty secret key. Required when `Smarty:Enabled` is true, or the API fails at startup. |
-| `Smarty:AuthToken` | empty | The token half of the state's Smarty secret key. Required when `Smarty:Enabled` is true, or the API fails at startup. |
+| `Smarty:AuthId` | empty | The ID half of the Smarty secret key. Required when `Smarty:Enabled` is true, or the API fails at startup. |
+| `Smarty:AuthToken` | empty | The token half of the Smarty secret key. Required when `Smarty:Enabled` is true, or the API fails at startup. |
 | `Smarty:BaseUrl` | `https://us-street.api.smarty.com` | US Street API host. |
 | `Smarty:TimeoutSeconds` | `20` | HTTP timeout; validated to be between 1 and 120 seconds. Keep it well under 30: the web tier gives up on any request after 30 seconds, while the API may still be working. |
 | `AddressValidationPolicy:AllowGeneralDelivery` | `true` | Whether General Delivery addresses are accepted. Turning it off can exclude people without a fixed address; make this a state/program policy decision. |
@@ -93,8 +93,8 @@ Configuration is per state and environment. The table shows each key and its def
 
 ### Turning on backend verification
 
-1. Obtain the state's Smarty secret key. Each state has its own Smarty account. Provision the key for the target environment:
-   - **AWS (ECS)**: the API reads `Smarty__AuthId` and `Smarty__AuthToken` from Secrets Manager ([`sebt_application/main.tf`](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/tofu/modules/sebt_application/main.tf)).
+1. Obtain a Smarty secret key. The non-production AWS environments for all states share one Smarty account owned by Code for America. Provision the key for the target environment:
+   - **AWS (ECS)**: set `SMARTY_AUTH_ID` and `SMARTY_AUTH_TOKEN` in Doppler, which syncs them to Secrets Manager. The API reads them from there as `Smarty__AuthId` and `Smarty__AuthToken` ([`sebt_application/main.tf`](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/tofu/modules/sebt_application/main.tf)). Doppler is the source of truth, so change the values there rather than in the AWS console.
    - **IIS (DC production)**: set `Smarty:AuthId` and `Smarty:AuthToken` in `appsettings.Production.json`, replacing the release package's `YOUR_SMARTY_*` placeholders ([`publish-api.sh`](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/scripts/ci/publish-api.sh) generates that template).
    - **Local development**: Aspire loads them from Doppler.
 2. Set `Smarty:Enabled` to `true`. On IIS this goes in `appsettings.Production.json`, where the release template already sets it. On AWS it goes in the `AppConfig` settings profile. Never put credentials in `AppConfig`.
@@ -104,7 +104,7 @@ Configuration is per state and environment. The table shows each key and its def
 
 ### Turning on frontend autocomplete
 
-1. Provision the state's Smarty embedded key and restrict it to the portal's hostnames in Smarty. If the deployed hostname isn't on that list, Smarty rejects every request and the form silently shows no suggestions. Smarty treats `example.gov` and `www.example.gov` as different hostnames, so list every hostname the portal answers on.
+1. Provision a Smarty embedded key for the environment and restrict it to the portal's hostnames in Smarty. If the deployed hostname isn't on that list, Smarty rejects every request and the form silently shows no suggestions. Smarty treats `example.gov` and `www.example.gov` as different hostnames, so list every hostname the portal answers on.
 2. Set **`SMARTY_EMBEDDED_KEY` on the web/Next.js server process** for the target environment. The server reads it on each request and passes it to the browser, so no rebuild is needed. Don't use the old `NEXT_PUBLIC_SMARTY_EMBEDDED_KEY` name or a build argument, which would fix the value at build time. The [runtime client config ADR](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/adr/0023-runtime-client-config.md) explains why.
    - **AWS (ECS)**: set the `SMARTY_EMBEDDED_KEY` GitHub environment variable; the deploy workflow passes it to the web task.
    - **IIS (DC production)**: fill in the `SMARTY_EMBEDDED_KEY` entry in the web tier's [`web.config`](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/scripts/ci/templates/web.config), which ships empty.
