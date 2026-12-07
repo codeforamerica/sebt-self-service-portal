@@ -17,7 +17,8 @@ const ADDRESS_FORM_DATA_BY_STATE: Record<
   { street: string; city: string; state: string; zip: string }
 > = {
   dc: { street: '456 Oak Avenue NW', city: 'Washington', state: 'DC', zip: '20002' },
-  co: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' }
+  co: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' },
+  demo: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' }
 }
 const ADDRESS_FORM_DATA = forCurrentState(ADDRESS_FORM_DATA_BY_STATE)
 
