@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.FeatureManagement;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
@@ -6,6 +7,8 @@ using SEBT.Portal.Core.AppSettings;
 using SEBT.Portal.Core.Models.EnrollmentCheck;
 using SEBT.Portal.Core.Services;
 using SEBT.Portal.Core.StateConnector;
+using SEBT.Portal.Infrastructure.Services;
+using SEBT.Portal.Tests.Unit.TestSupport;
 using SEBT.Portal.UseCases.EnrollmentCheck;
 
 namespace SEBT.Portal.Tests.Unit.UseCases.EnrollmentCheck;
@@ -17,8 +20,64 @@ public class CheckEnrollmentCommandHandlerTests
     private readonly ILogger<CheckEnrollmentCommandHandler> _logger = Substitute.For<ILogger<CheckEnrollmentCommandHandler>>();
     private readonly IFeatureManager _featureManager = Substitute.For<IFeatureManager>();
 
+    private static readonly IdentifierHasher Hasher = new(
+        Options.Create(new IdentifierHasherSettings
+        {
+            SecretKey = TestPortalCryptography.TestIdentifierHasherSecretKey
+        }));
+
     private CheckEnrollmentCommandHandler CreateHandler() =>
-        new(_enrollmentCheckService, _submissionLogger, _logger, _featureManager);
+        new(_enrollmentCheckService, _submissionLogger, Hasher, _logger, _featureManager);
+
+    private static CheckEnrollmentCommand SingleChildCommand() => new()
+    {
+        Children = [new() { FirstName = "Jane", LastName = "Doe", DateOfBirth = new DateOnly(2015, 3, 12) }],
+        IpAddress = "127.0.0.1"
+    };
+
+    private void ConnectorReturnsMatch(string? sourceChildId) =>
+        _enrollmentCheckService
+            .CheckEnrollmentAsync(Arg.Any<EnrollmentCheckRequest>(), Arg.Any<CancellationToken>())
+            .Returns(call => new EnrollmentCheckResult
+            {
+                Results =
+                [
+                    new()
+                    {
+                        CheckId = call.Arg<EnrollmentCheckRequest>().Children[0].CheckId,
+                        FirstName = "Jane",
+                        LastName = "Doe",
+                        DateOfBirth = new DateOnly(2015, 3, 12),
+                        Status = EnrollmentStatus.Match,
+                        SourceChildId = sourceChildId
+                    }
+                ]
+            });
+
+    [Fact]
+    public async Task Handle_LogsKeyedHashOfSourceChildId()
+    {
+        ConnectorReturnsMatch("1129264");
+
+        await CreateHandler().Handle(SingleChildCommand());
+
+        await _submissionLogger.Received(1).LogSubmissionAsync(
+            Arg.Is<EnrollmentCheckSubmission>(s =>
+                s.ChildResults[0].SourceChildIdHash == Hasher.Hash("1129264")),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_WhenConnectorReturnsNoSourceChildId_LogsNullHash()
+    {
+        ConnectorReturnsMatch(null);
+
+        await CreateHandler().Handle(SingleChildCommand());
+
+        await _submissionLogger.Received(1).LogSubmissionAsync(
+            Arg.Is<EnrollmentCheckSubmission>(s => s.ChildResults[0].SourceChildIdHash == null),
+            Arg.Any<CancellationToken>());
+    }
 
     [Fact]
     public async Task Handle_WhenNoChildren_ReturnsValidationFailed()

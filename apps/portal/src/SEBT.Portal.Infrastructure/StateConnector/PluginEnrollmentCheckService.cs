@@ -63,6 +63,7 @@ public class PluginEnrollmentCheckService(
                 ? null
                 : MapEligibilityType(result.EligibilityType.Value),
             SchoolName = result.SchoolName,
+            SourceChildId = result.SourceChildId,
             Details = CopyOrEmpty(result.Details)
         };
 

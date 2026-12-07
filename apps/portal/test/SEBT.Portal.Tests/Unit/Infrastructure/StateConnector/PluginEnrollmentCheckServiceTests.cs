@@ -158,6 +158,7 @@ public class PluginEnrollmentCheckServiceTests
                         StatusMessage = "Fuzzy match on name",
                         EligibilityType = PluginEligibilityType.Snap,
                         SchoolName = "Oak Hill Elementary",
+                        SourceChildId = "1129264",
                         Details = details
                     }
                 ],
@@ -177,6 +178,7 @@ public class PluginEnrollmentCheckServiceTests
         Assert.Equal("Fuzzy match on name", child.StatusMessage);
         Assert.Equal(EligibilityType.Snap, child.EligibilityType);
         Assert.Equal("Oak Hill Elementary", child.SchoolName);
+        Assert.Equal("1129264", child.SourceChildId);
         Assert.Equal(details, child.Details);
     }
 
@@ -209,6 +211,7 @@ public class PluginEnrollmentCheckServiceTests
         Assert.Null(child.StatusMessage);
         Assert.Null(child.EligibilityType);
         Assert.Null(child.SchoolName);
+        Assert.Null(child.SourceChildId);
         Assert.Empty(child.Details);
     }
 

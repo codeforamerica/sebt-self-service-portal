@@ -23,8 +23,6 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
     private const int DaysSinceCoLoadedUpdate = -5;
     private const int DaysSinceBasicIdProofingCompleted = -10;
 
-    private bool IsDc => string.Equals(_settings.State, "dc", StringComparison.OrdinalIgnoreCase);
-
     public DatabaseSeeder(
         IDataSeeder dataSeeder,
         SeedingSettings? settings = null,
@@ -66,9 +64,11 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
     /// <returns>An array of User instances configured for testing.</returns>
     private User[] CreateTestUsers(DateTime now)
     {
-        var users = new List<User>
+        var users = new List<User>();
+
+        if (_settings.IncludesScenario(SeedScenarios.CoLoaded))
         {
-            UserFactory.CreateCoLoadedUser(u =>
+            users.Add(UserFactory.CreateCoLoadedUser(u =>
             {
                 u.Email = _settings.BuildEmail(SeedScenarios.CoLoaded.Name);
                 u.IdProofingStatus = IdProofingStatus.Completed;
@@ -76,13 +76,13 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
                 u.CoLoadedLastUpdated = now.AddDays(-5);
                 u.IdProofingCompletedAt = now.AddDays(-10);
                 u.Phone = "8185558439";
-                u.SnapId = "SNAP-CO-001";
-                u.TanfId = "TANF-CO-001";
+                u.SnapId = "SNAP-LINKED-001";
+                u.TanfId = "TANF-LINKED-001";
                 u.Ssn = "123456789";
-            }),
-        };
+            }));
+        }
 
-        if (IsDc)
+        if (_settings.IncludesScenario(SeedScenarios.CoLoadedPendingIdProofing))
         {
             // Digit-only SNAP/TANF IDs: id-proofing UI strips non-digits and requires 7–8 digits.
             users.Add(UserFactory.CreateNonCoLoadedUser(u =>
@@ -98,9 +98,9 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
             }));
         }
 
-        users.AddRange(
-        [
-            UserFactory.CreateNonCoLoadedUser(u =>
+        if (_settings.IncludesScenario(SeedScenarios.NonCoLoaded))
+        {
+            users.Add(UserFactory.CreateNonCoLoadedUser(u =>
             {
                 u.Email = _settings.BuildEmail(SeedScenarios.NonCoLoaded.Name);
                 u.IdProofingStatus = IdProofingStatus.InProgress;
@@ -108,15 +108,19 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
                 u.IdProofingCompletedAt = null;
                 u.Phone = "5555551234";
                 u.SnapId = "SNAP-NCO-001";
-            }),
-            UserFactory.CreateNonCoLoadedUser(u =>
+            }));
+        }
+
+        if (_settings.IncludesScenario(SeedScenarios.NotStarted))
+        {
+            users.Add(UserFactory.CreateNonCoLoadedUser(u =>
             {
                 u.Email = _settings.BuildEmail(SeedScenarios.NotStarted.Name);
                 u.IdProofingStatus = IdProofingStatus.NotStarted;
                 u.IalLevel = UserIalLevel.None;
                 u.IdProofingCompletedAt = null;
-            })
-        ]);
+            }));
+        }
 
         return users.ToArray();
     }
@@ -170,8 +174,7 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
 
             foreach (var scenario in SeedScenarios.UserScenarios)
             {
-                // Skip DC-only scenarios when not running as DC
-                if (!IsDc && SeedScenarios.DcOnlyScenarios.Contains(scenario))
+                if (!_settings.IncludesScenario(scenario))
                 {
                     continue;
                 }
@@ -199,8 +202,8 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
 
                             u.CoLoadedLastUpdated = now.AddDays(DaysSinceCoLoadedUpdate);
                             u.Phone = "8185558439";
-                            u.SnapId = "SNAP-CO-001";
-                            u.TanfId = "TANF-CO-001";
+                            u.SnapId = "SNAP-LINKED-001";
+                            u.TanfId = "TANF-LINKED-001";
                             u.Ssn = "123456789";
                         });
                     }
@@ -228,8 +231,8 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
                             u.IdProofingCompletedAt = now.AddDays(DaysSinceIdProofingCompleted);
                             u.CoLoadedLastUpdated = now.AddDays(DaysSinceCoLoadedUpdate);
                             u.Phone = "8185558439";
-                            u.SnapId = "SNAP-CO-NC-001";
-                            u.TanfId = "TANF-CO-NC-001";
+                            u.SnapId = "SNAP-LINKED-NONE-001";
+                            u.TanfId = "TANF-LINKED-NONE-001";
                             u.Ssn = "123456789";
                         });
                     }
@@ -371,8 +374,7 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
                 _settings.BuildEmail(SeedScenarios.IdProofInProgress.Name));
             foreach (var scenario in SeedScenarios.UserScenarios)
             {
-                // Skip DC-only scenarios when not running as DC
-                if (!IsDc && SeedScenarios.DcOnlyScenarios.Contains(scenario))
+                if (!_settings.IncludesScenario(scenario))
                 {
                     continue;
                 }
@@ -400,8 +402,8 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
 
                             u.CoLoadedLastUpdated = now.AddDays(DaysSinceCoLoadedUpdate);
                             u.Phone = "8185558439";
-                            u.SnapId = "SNAP-CO-001";
-                            u.TanfId = "TANF-CO-001";
+                            u.SnapId = "SNAP-LINKED-001";
+                            u.TanfId = "TANF-LINKED-001";
                             u.Ssn = "123456789";
                         });
                     }
@@ -429,8 +431,8 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
                             u.IdProofingCompletedAt = now.AddDays(DaysSinceIdProofingCompleted);
                             u.CoLoadedLastUpdated = now.AddDays(DaysSinceCoLoadedUpdate);
                             u.Phone = "8185558439";
-                            u.SnapId = "SNAP-CO-NC-001";
-                            u.TanfId = "TANF-CO-NC-001";
+                            u.SnapId = "SNAP-LINKED-NONE-001";
+                            u.TanfId = "TANF-LINKED-NONE-001";
                             u.Ssn = "123456789";
                         });
                     }
@@ -543,6 +545,7 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
     /// <summary>
     /// Clears seeded test data from the database.
     /// Deletes users matching the configured email pattern to avoid deleting production data.
+    /// Covers every persona, not only the configured sets, so narrowing the sets removes stale users.
     /// </summary>
     /// <param name="cancellationToken">A token to cancel the operation.</param>
     public async Task ClearSeededDataAsync(CancellationToken cancellationToken = default)
@@ -578,10 +581,10 @@ public class DatabaseSeeder : Core.Services.IDatabaseSeeder
                 nameof(scenarioName));
         }
 
-        if (!IsDc && SeedScenarios.DcOnlyScenarios.Contains(scenario))
+        if (!_settings.IncludesScenario(scenario))
         {
             throw new InvalidOperationException(
-                $"Seed scenario '{scenarioName}' is DC-only and cannot be reseeded when Seeding:State is '{_settings.State}'.");
+                $"Seed scenario '{scenarioName}' belongs to set '{scenario.Set}', which is not listed in Seeding:ScenarioSets.");
         }
 
         var normalizedEmail = EmailNormalizer.Normalize(_settings.BuildEmail(scenario.Name));

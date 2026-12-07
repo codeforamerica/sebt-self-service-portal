@@ -11,5 +11,12 @@ public class ChildCheckResult
     public string? StatusMessage { get; init; }
     public EligibilityType? EligibilityType { get; init; }
     public string? SchoolName { get; init; }
+
+    /// <summary>
+    /// The state's identifier for the matched child, matching <c>SummerEbtCase.SourceChildId</c>.
+    /// Null when the connector has no confident match or doesn't expose one.
+    /// </summary>
+    public string? SourceChildId { get; init; }
+
     public IDictionary<string, object> Details { get; init; } = new Dictionary<string, object>();
 }
