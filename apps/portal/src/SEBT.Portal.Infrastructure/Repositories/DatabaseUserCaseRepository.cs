@@ -73,7 +73,8 @@ public class DatabaseUserCaseRepository : IUserCaseRepository
                 displayed,
                 caseIdHash,
                 _identifierHasher.Hash(displayed.ApplicationId) ?? string.Empty,
-                _identifierHasher.Hash(displayed.ApplicationStudentId) ?? string.Empty));
+                _identifierHasher.Hash(displayed.ApplicationStudentId) ?? string.Empty,
+                _identifierHasher.Hash(displayed.SourceChildId) ?? string.Empty));
         }
 
         return identities;
@@ -89,13 +90,14 @@ public class DatabaseUserCaseRepository : IUserCaseRepository
             .AsNoTracking()
             .Where(e => e.UserId == userId && caseIdHashes.Contains(e.CaseIdHash))
             .Select(e => new ExistingRow(
-                e.Id, e.CaseIdHash, e.ApplicationIdHash, e.ApplicationStudentIdHash, e.LastSeenAt))
+                e.Id, e.CaseIdHash, e.ApplicationIdHash, e.ApplicationStudentIdHash, e.SourceChildIdHash, e.LastSeenAt))
             .ToListAsync(cancellationToken);
 
         var now = _timeProvider.GetUtcNow().UtcDateTime;
         var staleCutoff = now - LastSeenRefreshInterval;
         var staleRowIds = new List<Guid>();
         var newRows = new List<UserCaseEntity>();
+        var sourceChildIdHashBackfills = new Dictionary<Guid, string>();
         var seenIdentities = new HashSet<(string, string, string)>();
 
         foreach (var identity in identities)
@@ -113,10 +115,18 @@ public class DatabaseUserCaseRepository : IUserCaseRepository
             if (row is null)
             {
                 newRows.Add(ToNewEntity(userId, identity, now));
+                continue;
             }
-            else if (row.LastSeenAt < staleCutoff)
+
+            if (row.LastSeenAt < staleCutoff)
             {
                 staleRowIds.Add(row.Id);
+            }
+
+            // Rows recorded before the child id was captured gain it the next time the case is shown.
+            if (row.SourceChildIdHash.Length == 0 && identity.SourceChildIdHash.Length > 0)
+            {
+                sourceChildIdHashBackfills[row.Id] = identity.SourceChildIdHash;
             }
         }
 
@@ -127,16 +137,17 @@ public class DatabaseUserCaseRepository : IUserCaseRepository
                 .ExecuteUpdateAsync(setters => setters.SetProperty(e => e.LastSeenAt, now), cancellationToken);
         }
 
-        if (newRows.Count > 0)
+        if (newRows.Count > 0 || sourceChildIdHashBackfills.Count > 0)
         {
-            await InsertWithoutFlushingOtherChangesAsync(newRows, cancellationToken);
+            await SaveWithoutFlushingOtherChangesAsync(newRows, sourceChildIdHashBackfills, cancellationToken);
         }
     }
 
     // SaveChanges commits everything tracked on the shared request-scoped context, so refuse
     // rather than silently persist another component's unsaved changes.
-    private async Task InsertWithoutFlushingOtherChangesAsync(
+    private async Task SaveWithoutFlushingOtherChangesAsync(
         List<UserCaseEntity> newRows,
+        IReadOnlyDictionary<Guid, string> sourceChildIdHashBackfills,
         CancellationToken cancellationToken)
     {
         if (_dbContext.ChangeTracker.HasChanges())
@@ -145,6 +156,7 @@ public class DatabaseUserCaseRepository : IUserCaseRepository
                 "Cannot record displayed cases while the database context has other unsaved changes.");
         }
 
+        var backfilledRows = await LoadAndApplyBackfillsAsync(sourceChildIdHashBackfills, cancellationToken);
         _dbContext.UserCases.AddRange(newRows);
         try
         {
@@ -153,9 +165,30 @@ public class DatabaseUserCaseRepository : IUserCaseRepository
         catch
         {
             // Callers may swallow this failure, so don't leave rows queued for the next save in this scope.
-            DetachRows(newRows);
+            DetachRows(newRows.Concat(backfilledRows));
             throw;
         }
+    }
+
+    private async Task<List<UserCaseEntity>> LoadAndApplyBackfillsAsync(
+        IReadOnlyDictionary<Guid, string> sourceChildIdHashBackfills,
+        CancellationToken cancellationToken)
+    {
+        if (sourceChildIdHashBackfills.Count == 0)
+        {
+            return [];
+        }
+
+        var rowIds = sourceChildIdHashBackfills.Keys.ToList();
+        var rows = await _dbContext.UserCases
+            .Where(e => rowIds.Contains(e.Id) && e.SourceChildIdHash == string.Empty)
+            .ToListAsync(cancellationToken);
+        foreach (var row in rows)
+        {
+            row.SourceChildIdHash = sourceChildIdHashBackfills[row.Id];
+        }
+
+        return rows;
     }
 
     private UserCaseEntity ToNewEntity(Guid userId, CaseIdentity identity, DateTime now) => new()
@@ -172,6 +205,7 @@ public class DatabaseUserCaseRepository : IUserCaseRepository
             ? null
             : _piiEncryption.Encrypt(identity.Source.ApplicationStudentId),
         ApplicationStudentIdHash = identity.ApplicationStudentIdHash,
+        SourceChildIdHash = identity.SourceChildIdHash,
         CreatedAt = now,
         LastSeenAt = now
     };
@@ -193,11 +227,13 @@ public class DatabaseUserCaseRepository : IUserCaseRepository
         string CaseIdHash,
         string ApplicationIdHash,
         string ApplicationStudentIdHash,
+        string SourceChildIdHash,
         DateTime LastSeenAt);
 
     private sealed record CaseIdentity(
         UserCaseIdentifiers Source,
         string CaseIdHash,
         string ApplicationIdHash,
-        string ApplicationStudentIdHash);
+        string ApplicationStudentIdHash,
+        string SourceChildIdHash);
 }

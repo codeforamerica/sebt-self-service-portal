@@ -235,6 +235,12 @@ variable "seeding_email_pattern" {
   default     = ""
 }
 
+variable "seeding_scenario_sets" {
+  type        = list(string)
+  description = "Seed persona sets to load (e.g. [\"core\", \"card-status\"]). Valid names are in SeedScenarioSets.cs. Empty loads every set."
+  default     = []
+}
+
 variable "dc_source_db_name" {
   type        = string
   description = "DC-only: name of the DcSource database (alongside SebtPortal on the same RDS instance) holding the seeded mock data the DC plugin's stored procedures read from. When non-empty, the API task gets a DC_SOURCE_DB_NAME env var so Program.cs builds DCConnector:ConnectionString. Empty means the DC plugin path isn't wired (the typical case for CO and for in-memory mock mode)."

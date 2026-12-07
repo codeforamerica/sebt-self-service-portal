@@ -164,7 +164,15 @@ module "app" {
 
   seeding_enabled       = "true"
   seeding_email_pattern = "sebt.dc+{0}@codeforamerica.org"
-  dc_source_db_name     = "DcSource"
+  seeding_scenario_sets = [
+    "core",
+    "card-status",
+    "benefit-window",
+    "mixed-eligibility",
+    "benefit-match-edges",
+    "simple-households",
+  ]
+  dc_source_db_name = "DcSource"
 
   state_api_environment_variables = {
     "IdProofingRequirements__household+view__application"        = "IAL1"

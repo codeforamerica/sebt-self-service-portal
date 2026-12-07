@@ -36,6 +36,11 @@ operations:
           enum: applicationStatus
         applicationStudentId:
           from: sebtChldId
+        # Every child's CBMS ids, used for analytics and to link Enrollment Checker results.
+        sourceChildId:
+          from: sebtChldId
+        sourceApplicationId:
+          from: sebtAppId
         ebtCaseNumber:
           from: cbmsCsId
         caseDisplayNumber:
@@ -138,6 +143,8 @@ operations:
       # The winning (argmax) row's eligibility text rides along per child — even on a sub-threshold
       # non-match — and CBMS's root-level respMsg is surfaced result-level.
       statusMessageField: sebtEligSts
+      # Read only from a row scored above the threshold; links the check to a portal household.
+      sourceChildIdField: sebtChldId
       messageField: respMsg
       # CO's match: pick the child's highest-confidence candidate row (argmax by mtchCnfd) and
       # match iff that best is STRICTLY greater than the threshold AND that SAME row is SEBT-eligible.

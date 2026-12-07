@@ -11,5 +11,12 @@ public class ChildCheckResult
     public string? StatusMessage { get; init; }
     public EligibilityType? EligibilityType { get; init; }
     public string? SchoolName { get; init; }
+
+    /// <summary>
+    /// The state's identifier for the matched child, matching <c>SummerEbtCase.SourceChildId</c>.
+    /// Persisted only as a keyed hash; never returned to the browser.
+    /// </summary>
+    public string? SourceChildId { get; init; }
+
     public IDictionary<string, object> Details { get; init; } = new Dictionary<string, object>();
 }
