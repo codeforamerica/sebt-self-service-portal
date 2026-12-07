@@ -40,6 +40,17 @@
                     <input type="hidden" id="id-hidden-input" name="credentialId" <#if auth.selectedCredential?has_content>value="${auth.selectedCredential}"</#if>/>
                     <@buttons.loginButton />
                 </form>
+                <#-- Fixture users from the realm import; this realm serves only previews, the demo and local dev.
+                     Only users with a current ID verification are listed: the others stop at ID proofing, which the demo can't run. -->
+                <details class="sebt-demo-accounts">
+                    <summary>${msg("sebtDemoAccountsTitle")}</summary>
+                    <p>${msg("sebtDemoAccountsIntro")}</p>
+                    <ul>
+                        <#list ["verified", "co-loaded", "review", "co-active", "co-notactivated", "co-frozen", "co-undeliverable", "co-damaged", "co-lost", "co-stolen", "co-deactivatedbystate", "co-processed"] as demoUser>
+                            <li><code>${demoUser}</code></li>
+                        </#list>
+                    </ul>
+                </details>
             </#if>
             </div>
         </div>

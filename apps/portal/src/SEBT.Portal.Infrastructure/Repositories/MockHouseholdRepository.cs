@@ -241,6 +241,15 @@ public class MockHouseholdRepository : IHouseholdRepository
     {
         var now = _timeProvider.GetUtcNow().UtcDateTime;
 
+        // Benefits start a month before this repository's clock, so seeded cases are mid-season whenever it runs.
+        SummerEbtCase CreateCurrentCase(
+            string childFirstName,
+            string childLastName,
+            string eligibilityType,
+            Action<SummerEbtCase>? customize = null) =>
+            HouseholdFactory.CreateSummerEbtCase(
+                childFirstName, childLastName, eligibilityType, customize, benefitStart: now.Date.AddDays(-30));
+
         // Use a fixed seed for deterministic data generation across runs
         HouseholdFactory.SetSeed(12345);
 
@@ -272,14 +281,14 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase("Sophia", "Martinez", "SNAP", c =>
+                CreateCurrentCase("Sophia", "Martinez", "SNAP", c =>
                 {
                     c.IssuanceType = IssuanceType.SnapEbtCard;
                     c.IsCoLoaded = true;
                     c.EbtCaseNumber = "SNAP-LINKED-001";
                     c.ApplicationStudentId = "SNAP-PERSON-LINKED-001";
                 }),
-                HouseholdFactory.CreateSummerEbtCase("James", "Martinez", "TANF", c =>
+                CreateCurrentCase("James", "Martinez", "TANF", c =>
                 {
                     c.IssuanceType = IssuanceType.TanfEbtCard;
                     c.IsCoLoaded = true;
@@ -373,18 +382,18 @@ public class MockHouseholdRepository : IHouseholdRepository
                 PostalCode = "80202"
             };
             var appBenefitStart = SnapToWeekday(new Faker().Date.Between(
-                new DateTime(2026, 6, 15),
-                new DateTime(2026, 6, 30)));
+                now.AddDays(-45),
+                now.AddDays(-30)));
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase("John", "Doe", "Application", c =>
+                CreateCurrentCase("John", "Doe", "Application", c =>
                 {
                     c.IssuanceType = IssuanceType.SnapEbtCard;
                     c.IsCoLoaded = true;
                     c.BenefitAvailableDate = appBenefitStart;
                     c.BenefitExpirationDate = appBenefitStart.AddDays(122);
                 }),
-                HouseholdFactory.CreateSummerEbtCase("Jane", "Doe", "Application", c =>
+                CreateCurrentCase("Jane", "Doe", "Application", c =>
                 {
                     c.IssuanceType = IssuanceType.SnapEbtCard;
                     c.IsCoLoaded = true;
@@ -394,6 +403,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
         });
         verified.Email = verifiedEmail;
+        verified.Phone = "4634368526"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         verified.UserProfile = new UserProfile { FirstName = "John", MiddleName = "Robert", LastName = "DoeMOCK" };
         _households[verifiedEmail] = verified;
         IndexByPhone(verified);
@@ -426,6 +436,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
         });
         pending.Email = pendingEmail;
+        pending.Phone = "5292254633"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         pending.UserProfile = new UserProfile { FirstName = "Jane", MiddleName = "Marie", LastName = "SmithMOCK" };
         _households[pendingEmail] = pending;
         IndexByPhone(pending);
@@ -442,6 +453,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             }
         });
         denied.Email = deniedEmail;
+        denied.Phone = "8153983537"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         denied.UserProfile = new UserProfile { FirstName = "Robert", MiddleName = null, LastName = "JohnsonMOCK" };
         _households[deniedEmail] = denied;
         IndexByPhone(denied);
@@ -471,10 +483,11 @@ public class MockHouseholdRepository : IHouseholdRepository
             var reviewChild = h.Applications.First().Children.First();
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase(reviewChild.FirstName, reviewChild.LastName, "NSLP")
+                CreateCurrentCase(reviewChild.FirstName, reviewChild.LastName, "NSLP")
             };
         });
         review.Email = reviewEmail;
+        review.Phone = "7366360323"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         review.UserProfile = new UserProfile { FirstName = "Susan", MiddleName = "Lee", LastName = "WilliamsMOCK" };
         _households[reviewEmail] = review;
         IndexByPhone(review);
@@ -495,7 +508,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             h.AddressOnFile = null;
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase("Emma", "Garcia", "TANF", c =>
+                CreateCurrentCase("Emma", "Garcia", "TANF", c =>
                 {
                     c.IssuanceType = IssuanceType.TanfEbtCard;
                 })
@@ -540,7 +553,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             var notStartedChild = h.Applications.First().Children.First();
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase(notStartedChild.FirstName, notStartedChild.LastName, "NSLP")
+                CreateCurrentCase(notStartedChild.FirstName, notStartedChild.LastName, "NSLP")
             };
         });
         notStarted.Email = notStartedEmail;
@@ -561,6 +574,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             }
         });
         cancelled.Email = cancelledEmail;
+        cancelled.Phone = "2275083447"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         cancelled.UserProfile = new UserProfile { FirstName = "David", MiddleName = "James", LastName = "DavisMOCK" };
         _households[cancelledEmail] = cancelled;
         IndexByPhone(cancelled);
@@ -587,12 +601,12 @@ public class MockHouseholdRepository : IHouseholdRepository
             var scChildFirst = scChildFaker.Name.FirstName();
             var scChildLast = scChildFaker.Name.LastName();
             var appBenefitStart = SnapToWeekday(scChildFaker.Date.Between(
-                new DateTime(2026, 6, 15),
-                new DateTime(2026, 6, 30)));
+                now.AddDays(-45),
+                now.AddDays(-30)));
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase(scChildFirst, scChildLast, "Medicaid"),
-                HouseholdFactory.CreateSummerEbtCase(appChild.FirstName, appChild.LastName, "Application", c =>
+                CreateCurrentCase(scChildFirst, scChildLast, "Medicaid"),
+                CreateCurrentCase(appChild.FirstName, appChild.LastName, "Application", c =>
                 {
                     c.BenefitAvailableDate = appBenefitStart;
                     c.BenefitExpirationDate = appBenefitStart.AddDays(122);
@@ -600,6 +614,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
         });
         singleChild.Email = singleChildEmail;
+        singleChild.Phone = "3756299823"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         singleChild.UserProfile = new UserProfile { FirstName = "Amanda", MiddleName = "Rose", LastName = "TaylorMOCK" };
         _households[singleChildEmail] = singleChild;
         IndexByPhone(singleChild);
@@ -634,13 +649,14 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase("Michael", "Brown", "NSLP"),
-                HouseholdFactory.CreateSummerEbtCase("Sarah", "Brown", "NSLP"),
-                HouseholdFactory.CreateSummerEbtCase("David", "Brown", "NSLP"),
-                HouseholdFactory.CreateSummerEbtCase("Emily", "Brown", "NSLP")
+                CreateCurrentCase("Michael", "Brown", "NSLP"),
+                CreateCurrentCase("Sarah", "Brown", "NSLP"),
+                CreateCurrentCase("David", "Brown", "NSLP"),
+                CreateCurrentCase("Emily", "Brown", "NSLP")
             };
         });
         largeFamily.Email = largeFamilyEmail;
+        largeFamily.Phone = "4009878510"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         largeFamily.UserProfile = new UserProfile { FirstName = "Christopher", MiddleName = "Michael", LastName = "BrownMOCK" };
         _households[largeFamilyEmail] = largeFamily;
         IndexByPhone(largeFamily);
@@ -681,7 +697,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             var expiredChild = h.Applications.First().Children.First();
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase(expiredChild.FirstName, expiredChild.LastName, "NSLP", c =>
+                CreateCurrentCase(expiredChild.FirstName, expiredChild.LastName, "NSLP", c =>
                 {
                     c.EbtCardStatus = CardStatus.DeactivatedByState;
                     c.BenefitAvailableDate = now.AddDays(-120);
@@ -690,6 +706,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
         });
         expired.Email = expiredEmail;
+        expired.Phone = "7162787546"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         expired.UserProfile = new UserProfile { FirstName = "Patricia", MiddleName = "Ann", LastName = "GarciaMOCK" };
         _households[expiredEmail] = expired;
         IndexByPhone(expired);
@@ -706,6 +723,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             }
         });
         unknown.Email = unknownEmail;
+        unknown.Phone = "2158974592"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         unknown.UserProfile = new UserProfile { FirstName = "Unknown", MiddleName = null, LastName = "UserMOCK" };
         _households[unknownEmail] = unknown;
         IndexByPhone(unknown);
@@ -782,7 +800,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase("Maya", "Torres", "NSLP", c =>
+                CreateCurrentCase("Maya", "Torres", "NSLP", c =>
                 {
                     c.EbtCardStatus = CardStatus.Undeliverable;
                     c.EbtCardLastFour = "5678";
@@ -820,7 +838,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase("Lucas", "Rivera", "NSLP", c =>
+                CreateCurrentCase("Lucas", "Rivera", "NSLP", c =>
                 {
                     c.EbtCardStatus = CardStatus.Frozen;
                     c.EbtCardLastFour = "9012";
@@ -859,7 +877,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase("Sofia", "Morales", "NSLP", c =>
+                CreateCurrentCase("Sofia", "Morales", "NSLP", c =>
                 {
                     c.IssuanceType = IssuanceType.SummerEbt;
                     c.EbtCardStatus = CardStatus.NotActivated;
@@ -898,7 +916,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase("Diego", "Navarro", "NSLP", c =>
+                CreateCurrentCase("Diego", "Navarro", "NSLP", c =>
                 {
                     c.IssuanceType = IssuanceType.SummerEbt;
                     c.EbtCardStatus = CardStatus.DeactivatedByState;
@@ -940,21 +958,21 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
             h.SummerEbtCases = new List<SummerEbtCase>
             {
-                HouseholdFactory.CreateSummerEbtCase("Camila", "Ortiz", "NSLP", c =>
+                CreateCurrentCase("Camila", "Ortiz", "NSLP", c =>
                 {
                     c.IssuanceType = IssuanceType.SummerEbt;
                     c.EbtCardStatus = CardStatus.Active;
                     c.EbtCardLastFour = "1234";
                     c.BenefitExpirationDate = now.AddDays(3);
                 }),
-                HouseholdFactory.CreateSummerEbtCase("Mateo", "Ortiz", "NSLP", c =>
+                CreateCurrentCase("Mateo", "Ortiz", "NSLP", c =>
                 {
                     c.IssuanceType = IssuanceType.SummerEbt;
                     c.EbtCardStatus = CardStatus.Active;
                     c.EbtCardLastFour = "2345";
                     c.BenefitExpirationDate = now.AddDays(4);
                 }),
-                HouseholdFactory.CreateSummerEbtCase("Sofia", "Ortiz", "NSLP", c =>
+                CreateCurrentCase("Sofia", "Ortiz", "NSLP", c =>
                 {
                     c.IssuanceType = IssuanceType.SummerEbt;
                     c.EbtCardStatus = CardStatus.Active;
@@ -968,6 +986,158 @@ public class MockHouseholdRepository : IHouseholdRepository
         cardActive.UserProfile = new UserProfile { FirstName = "Lorena", MiddleName = "Paz", LastName = "OrtizMOCK" };
         _households[cardActiveEmail] = cardActive;
         IndexByPhone(cardActive);
+
+        // Approved Summer EBT with a damaged card.
+        var cardDamagedEmail = _settings.BuildEmail(SeedScenarios.CardDamaged.Name);
+        var cardDamaged = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+        {
+            h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
+            var app = h.Applications.FirstOrDefault();
+            if (app != null)
+            {
+                app.IssuanceType = IssuanceType.SummerEbt;
+                app.BenefitIssueDate = now.AddDays(-20);
+                app.BenefitExpirationDate = now.AddDays(70);
+                app.Children = new List<Child>
+                {
+                    new Child { FirstName = "Mateo", LastName = "Vega" }
+                };
+            }
+            h.AddressOnFile = new Address
+            {
+                StreetAddress1 = "610 Damaged Drive",
+                City = "Aurora",
+                State = "CO",
+                PostalCode = "80010"
+            };
+            h.SummerEbtCases = new List<SummerEbtCase>
+            {
+                CreateCurrentCase("Mateo", "Vega", "NSLP", c =>
+                {
+                    c.EbtCardStatus = CardStatus.Damaged;
+                    c.EbtCardLastFour = "1357";
+                })
+            };
+        });
+        cardDamaged.Email = cardDamagedEmail;
+        cardDamaged.Phone = "3035551010"; // Deterministic phone so DevelopmentPhoneOverride can route to this persona in dev
+        cardDamaged.UserProfile = new UserProfile { FirstName = "Ana", MiddleName = "Lucia", LastName = "VegaMOCK" };
+        _households[cardDamagedEmail] = cardDamaged;
+        IndexByPhone(cardDamaged);
+
+        // Approved Summer EBT with a stolen card.
+        var cardStolenEmail = _settings.BuildEmail(SeedScenarios.CardStolen.Name);
+        var cardStolen = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+        {
+            h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
+            var app = h.Applications.FirstOrDefault();
+            if (app != null)
+            {
+                app.IssuanceType = IssuanceType.SummerEbt;
+                app.BenefitIssueDate = now.AddDays(-20);
+                app.BenefitExpirationDate = now.AddDays(70);
+                app.Children = new List<Child>
+                {
+                    new Child { FirstName = "Diego", LastName = "Cruz" }
+                };
+            }
+            h.AddressOnFile = new Address
+            {
+                StreetAddress1 = "620 Stolen Street",
+                City = "Boulder",
+                State = "CO",
+                PostalCode = "80301"
+            };
+            h.SummerEbtCases = new List<SummerEbtCase>
+            {
+                CreateCurrentCase("Diego", "Cruz", "NSLP", c =>
+                {
+                    c.EbtCardStatus = CardStatus.Stolen;
+                    c.EbtCardLastFour = "2468";
+                })
+            };
+        });
+        cardStolen.Email = cardStolenEmail;
+        cardStolen.Phone = "3035551011"; // Deterministic phone so DevelopmentPhoneOverride can route to this persona in dev
+        cardStolen.UserProfile = new UserProfile { FirstName = "Rafael", MiddleName = "Jose", LastName = "CruzMOCK" };
+        _households[cardStolenEmail] = cardStolen;
+        IndexByPhone(cardStolen);
+
+        // Approved Summer EBT with a lost card.
+        var cardLostEmail = _settings.BuildEmail(SeedScenarios.CardLost.Name);
+        var cardLost = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+        {
+            h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
+            var app = h.Applications.FirstOrDefault();
+            if (app != null)
+            {
+                app.IssuanceType = IssuanceType.SummerEbt;
+                app.BenefitIssueDate = now.AddDays(-20);
+                app.BenefitExpirationDate = now.AddDays(70);
+                app.Children = new List<Child>
+                {
+                    new Child { FirstName = "Camila", LastName = "Navarro" }
+                };
+            }
+            h.AddressOnFile = new Address
+            {
+                StreetAddress1 = "630 Lost Lane",
+                City = "Fort Collins",
+                State = "CO",
+                PostalCode = "80521"
+            };
+            h.SummerEbtCases = new List<SummerEbtCase>
+            {
+                CreateCurrentCase("Camila", "Navarro", "NSLP", c =>
+                {
+                    c.EbtCardStatus = CardStatus.Lost;
+                    c.EbtCardLastFour = "3579";
+                })
+            };
+        });
+        cardLost.Email = cardLostEmail;
+        cardLost.Phone = "3035551012"; // Deterministic phone so DevelopmentPhoneOverride can route to this persona in dev
+        cardLost.UserProfile = new UserProfile { FirstName = "Elena", MiddleName = "Rosa", LastName = "NavarroMOCK" };
+        _households[cardLostEmail] = cardLost;
+        IndexByPhone(cardLost);
+
+        // Approved Summer EBT with a processed card.
+        var cardProcessedEmail = _settings.BuildEmail(SeedScenarios.CardProcessed.Name);
+        var cardProcessed = HouseholdFactory.CreateHouseholdDataWithStatus(ApplicationStatus.Approved, h =>
+        {
+            h.BenefitIssuanceType = BenefitIssuanceType.SummerEbt;
+            var app = h.Applications.FirstOrDefault();
+            if (app != null)
+            {
+                app.IssuanceType = IssuanceType.SummerEbt;
+                app.BenefitIssueDate = now.AddDays(-20);
+                app.BenefitExpirationDate = now.AddDays(70);
+                app.Children = new List<Child>
+                {
+                    new Child { FirstName = "Gabriel", LastName = "Salazar" }
+                };
+            }
+            h.AddressOnFile = new Address
+            {
+                StreetAddress1 = "640 Processed Place",
+                City = "Lakewood",
+                State = "CO",
+                PostalCode = "80226"
+            };
+            h.SummerEbtCases = new List<SummerEbtCase>
+            {
+                CreateCurrentCase("Gabriel", "Salazar", "NSLP", c =>
+                {
+                    c.EbtCardStatus = CardStatus.Processed;
+                    c.EbtCardLastFour = "4680";
+                })
+            };
+        });
+        cardProcessed.Email = cardProcessedEmail;
+        cardProcessed.Phone = "3035551013"; // Deterministic phone so DevelopmentPhoneOverride can route to this persona in dev
+        cardProcessed.UserProfile = new UserProfile { FirstName = "Carmen", MiddleName = "Ines", LastName = "SalazarMOCK" };
+        _households[cardProcessedEmail] = cardProcessed;
+        IndexByPhone(cardProcessed);
 
         // Scenario: names cased as state backends supply them (CBMS sends all caps). Other personas
         // are already well-cased, so this is the only mock household that exercises display casing.
@@ -997,19 +1167,19 @@ public class MockHouseholdRepository : IHouseholdRepository
             h.SummerEbtCases = new List<SummerEbtCase>
             {
                 // All caps → displays as "Hilde Mcnamaramock".
-                HouseholdFactory.CreateSummerEbtCase("HILDE", "MCNAMARAMOCK", "Medicaid", c =>
+                CreateCurrentCase("HILDE", "MCNAMARAMOCK", "Medicaid", c =>
                 {
                     c.IssuanceType = IssuanceType.SummerEbt;
                     c.EbtCardStatus = CardStatus.Active;
                 }),
                 // All lowercase → displays as "Isidro Keigwinmock".
-                HouseholdFactory.CreateSummerEbtCase("isidro", "keigwinmock", "NSLP", c =>
+                CreateCurrentCase("isidro", "keigwinmock", "NSLP", c =>
                 {
                     c.IssuanceType = IssuanceType.SummerEbt;
                     c.EbtCardStatus = CardStatus.Lost;
                 }),
                 // Mixed case → displays unchanged.
-                HouseholdFactory.CreateSummerEbtCase("Angus", "MacDonaldMOCK", "NSLP", c =>
+                CreateCurrentCase("Angus", "MacDonaldMOCK", "NSLP", c =>
                 {
                     c.IssuanceType = IssuanceType.SummerEbt;
                     c.EbtCardStatus = CardStatus.Active;
@@ -1017,6 +1187,7 @@ public class MockHouseholdRepository : IHouseholdRepository
             };
         });
         nameCasing.Email = nameCasingEmail;
+        nameCasing.Phone = "4282461649"; // Matches the Keycloak fixture user so OIDC phone lookup routes here
         // All-caps guardian, since the dashboard headline is where mis-casing is most visible.
         nameCasing.UserProfile = new UserProfile { FirstName = "DELLA", MiddleName = "MAE", LastName = "ALDENMOCK" };
         _households[nameCasingEmail] = nameCasing;
@@ -1057,17 +1228,17 @@ public class MockHouseholdRepository : IHouseholdRepository
                 };
                 h.SummerEbtCases = new List<SummerEbtCase>
                 {
-                    HouseholdFactory.CreateSummerEbtCase("Noah", "Reyes", "NSLP", c =>
+                    CreateCurrentCase("Noah", "Reyes", "NSLP", c =>
                     {
                         c.IssuanceType = IssuanceType.SummerEbt;
                         c.BenefitExpirationDate = now.AddDays(3);
                     }),
-                    HouseholdFactory.CreateSummerEbtCase("Mia", "Reyes", "NSLP", c =>
+                    CreateCurrentCase("Mia", "Reyes", "NSLP", c =>
                     {
                         c.IssuanceType = IssuanceType.SummerEbt;
                         c.BenefitExpirationDate = now.AddDays(4);
                     }),
-                    HouseholdFactory.CreateSummerEbtCase("Luna", "Reyes", "NSLP", c =>
+                    CreateCurrentCase("Luna", "Reyes", "NSLP", c =>
                     {
                         c.IssuanceType = IssuanceType.SummerEbt;
                         c.BenefitExpirationDate = now.AddDays(10);
@@ -1105,7 +1276,7 @@ public class MockHouseholdRepository : IHouseholdRepository
                 };
                 h.SummerEbtCases = new List<SummerEbtCase>
                 {
-                    HouseholdFactory.CreateSummerEbtCase("Ethan", "Park", "NSLP", c =>
+                    CreateCurrentCase("Ethan", "Park", "NSLP", c =>
                     {
                         c.IssuanceType = IssuanceType.SummerEbt;
                         c.EbtCardStatus = CardStatus.Lost;
@@ -1143,11 +1314,11 @@ public class MockHouseholdRepository : IHouseholdRepository
                 };
                 h.SummerEbtCases = new List<SummerEbtCase>
                 {
-                    HouseholdFactory.CreateSummerEbtCase("Aiden", "Chen", "NSLP", c =>
+                    CreateCurrentCase("Aiden", "Chen", "NSLP", c =>
                     {
                         c.IssuanceType = IssuanceType.SummerEbt;
                     }),
-                    HouseholdFactory.CreateSummerEbtCase("Lily", "Chen", "SNAP", c =>
+                    CreateCurrentCase("Lily", "Chen", "SNAP", c =>
                     {
                         c.IssuanceType = IssuanceType.SnapEbtCard;
                         c.IsCoLoaded = true;
@@ -1184,7 +1355,7 @@ public class MockHouseholdRepository : IHouseholdRepository
                         var simpleChild = app.Children.First();
                         h.SummerEbtCases = new List<SummerEbtCase>
                         {
-                            HouseholdFactory.CreateSummerEbtCase(simpleChild.FirstName, simpleChild.LastName, "NSLP")
+                            CreateCurrentCase(simpleChild.FirstName, simpleChild.LastName, "NSLP")
                         };
                     }
                     h.AddressOnFile = new Address
