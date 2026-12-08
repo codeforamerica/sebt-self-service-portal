@@ -350,7 +350,9 @@ public class ColoradoEnrollmentCheckService : ColoradoCbmsServiceBase, IEnrollme
                 DateOfBirth = TryParseDob(best.StdDob) ?? child.DateOfBirth,
                 Status = status,
                 MatchConfidence = best.MtchCnfd,
-                StatusMessage = sebtEligSts
+                StatusMessage = sebtEligSts,
+                // A sub-threshold candidate may be a different child, so only a confident match is linkable.
+                SourceChildId = aboveThreshold ? best.SebtChldId : null
             });
         }
 

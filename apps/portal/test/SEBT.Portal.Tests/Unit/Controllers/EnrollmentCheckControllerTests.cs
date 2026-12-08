@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NSubstitute;
@@ -63,6 +64,49 @@ public class EnrollmentCheckControllerTests
         var response = Assert.IsType<EnrollmentCheckApiResponse>(okResult.Value);
         Assert.Single(response.Results);
         Assert.Equal("Match", response.Results[0].Status);
+    }
+
+    [Fact]
+    public async Task CheckEnrollment_NeverExposesTheStateChildIdInTheResponse()
+    {
+        // The handler keeps the state child id for hashing; the public response must not carry it.
+        const string stateChildId = "1129264";
+        var controller = new EnrollmentCheckController
+        {
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext()
+            }
+        };
+
+        _handler.Handle(Arg.Any<CheckEnrollmentCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result<EnrollmentCheckResult>.Success(new EnrollmentCheckResult
+            {
+                Results =
+                [
+                    new()
+                    {
+                        CheckId = Guid.Parse("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"),
+                        FirstName = "Jane",
+                        LastName = "Doe",
+                        DateOfBirth = new DateOnly(2015, 3, 12),
+                        Status = EnrollmentStatus.Match,
+                        SourceChildId = stateChildId
+                    }
+                ]
+            }));
+
+        var request = new EnrollmentCheckApiRequest
+        {
+            Children = [new() { FirstName = "Jane", LastName = "Doe", DateOfBirth = "2015-03-12" }]
+        };
+
+        var result = await controller.CheckEnrollment(_handler, request);
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        var json = JsonSerializer.Serialize(okResult.Value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.DoesNotContain(stateChildId, json);
+        Assert.DoesNotContain("sourceChildId", json, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
