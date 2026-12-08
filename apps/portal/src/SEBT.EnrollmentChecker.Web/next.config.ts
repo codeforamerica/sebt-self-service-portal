@@ -17,6 +17,8 @@ if (process.env.BUILD_STANDALONE === 'true' && process.env.BUILD_STATIC === 'tru
 }
 
 const nextConfig: NextConfig = {
+  // Two servers share this source folder, so each needs its own build folder.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   reactCompiler: true,
   basePath: basePath,
   transpilePackages: ['@sebt/design-system'],

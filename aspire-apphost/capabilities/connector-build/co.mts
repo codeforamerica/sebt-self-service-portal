@@ -33,6 +33,7 @@ function pluginDestination(config: AppHostConfig): string {
 async function provision({
   builder,
   config,
+  startAfter,
 }: ConnectorBuildContext): Promise<ConnectorBuildCapability> {
   // This builds the plugin csproj, and not scripts/dev/build-co.sh. That script runs
   // `dotnet build` at the root of the repository, which also builds each test project.
@@ -49,6 +50,9 @@ async function provision({
     ])
     // A finished one-shot job otherwise stays in the dashboard and looks like a fault.
     .withHiddenOnCompletion();
+  for (const target of startAfter) {
+    await pluginBuild.waitFor(target);
+  }
 
   return {
     requirements: {

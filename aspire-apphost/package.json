@@ -8,10 +8,11 @@
   },
   "scripts": {
     "preinstall": "node ../scripts/dev/check-toolchain.mjs",
-    "aspire:lint": "eslint apphost.mts compose.mts config.mts \"capabilities/**/*.mts\" \"shared/**/*.mts\"",
+    "aspire:lint": "eslint apphost.mts compose.mts config.mts scope.mts \"capabilities/**/*.mts\" \"shared/**/*.mts\"",
     "aspire:start": "aspire run",
     "aspire:dc": "STATE=dc aspire run",
     "aspire:co": "STATE=co aspire run",
+    "aspire:all": "STATE=all aspire run",
     "aspire:stop": "aspire stop",
     "aspire:stop:all": "aspire stop --all",
     "aspire:status": "aspire describe",

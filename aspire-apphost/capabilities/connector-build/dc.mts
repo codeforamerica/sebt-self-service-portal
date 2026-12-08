@@ -39,6 +39,7 @@ function pluginDestination(config: AppHostConfig): string {
 async function provision({
   builder,
   config,
+  startAfter,
 }: ConnectorBuildContext): Promise<ConnectorBuildCapability> {
   const connectorPath = config.dcConnectorPath;
 
@@ -62,6 +63,9 @@ async function provision({
       [],
     )
     .withHiddenOnCompletion();
+  for (const target of startAfter) {
+    await nugetStore.waitFor(target);
+  }
 
   // This job waits for the store above. Then a restore that needs the package finds the
   // source.

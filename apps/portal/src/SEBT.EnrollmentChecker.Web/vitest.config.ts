@@ -14,7 +14,7 @@ export default defineConfig({
     globals: true,
     css: true,
     include: ['src/**/*.test.{ts,tsx}'],
-    exclude: ['e2e/**', 'node_modules/**', '.next/**'],
+    exclude: ['e2e/**', 'node_modules/**', '.next/**', '.next-dev-*/**'],
   },
   resolve: {
     alias: {

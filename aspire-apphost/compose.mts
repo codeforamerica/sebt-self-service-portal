@@ -5,7 +5,12 @@
 // answers the question of how it starts. A later test can also call `composeGraph` with
 // a builder of its own.
 
-import type { DistributedApplicationBuilder } from "./.aspire/modules/aspire.mjs";
+import type {
+  DistributedApplicationBuilder,
+  ExecutableResource,
+  NextJsAppResource,
+  ProjectResource,
+} from "./.aspire/modules/aspire.mjs";
 import { cacheProviderFor } from "./capabilities/cache/contract.mjs";
 import type { CacheProvider } from "./capabilities/cache/contract.mjs";
 import { connectorBuildProviderFor } from "./capabilities/connector-build/contract.mjs";
@@ -20,6 +25,7 @@ import {
 } from "./capabilities/developer-secrets/routing.mjs";
 import type { RoutedSecrets } from "./capabilities/developer-secrets/routing.mjs";
 import { developerSecretSettings } from "./capabilities/developer-secrets/settings.mjs";
+import type { DeveloperSecretSettings } from "./capabilities/developer-secrets/settings.mjs";
 import {
   applyRequirements,
   runPreflight,
@@ -33,8 +39,14 @@ import type { SignInProvider } from "./capabilities/sign-in/contract.mjs";
 import { telemetryProviderFor } from "./capabilities/telemetry/contract.mjs";
 import type { TelemetryProvider } from "./capabilities/telemetry/contract.mjs";
 import type { AppHostConfig, SupportedState } from "./config.mjs";
-import { addApi, addWebApps } from "./shared/apps.mjs";
-import { addPortalDatabase } from "./shared/database.mjs";
+import {
+  addApi,
+  addChecker,
+  addPortal,
+  addWorkspaceInstall,
+} from "./shared/apps.mjs";
+import { addPortalDatabase, addSqlServer } from "./shared/database.mjs";
+import type { SqlServer } from "./shared/database.mjs";
 
 /** The provider that answers each capability, for one state. */
 export interface StateCapabilities {
@@ -84,18 +96,60 @@ export async function runCapabilityPreflight(
   await runPreflight("telemetry", telemetry.preflight(config));
 }
 
+/** The resources of one state that a later state in the same graph can refer to. */
+interface StateGraph {
+  api: ProjectResource;
+  /** The portal application. */
+  web: NextJsAppResource;
+  /** The public enrollment checker. Each state deploys it. */
+  checker: NextJsAppResource;
+}
+
+/** The resources that every state in the graph uses, made one time. */
+interface GraphWideResources {
+  routed: RoutedSecrets;
+  secretSettings: DeveloperSecretSettings;
+  sqlServer: SqlServer;
+  workspaceInstall: ExecutableResource;
+}
+
+/** Makes the shared resources one time, and then the resources of each state in order. */
+export async function composeGraph(
+  builder: DistributedApplicationBuilder,
+  configs: readonly AppHostConfig[],
+  developerSecrets: DeveloperSecrets,
+): Promise<void> {
+  const routed = routeDeveloperSecrets(developerSecrets);
+  const shared: GraphWideResources = {
+    routed,
+    secretSettings: await developerSecretSettings(builder, routed),
+    sqlServer: await addSqlServer(builder, configs[0]),
+    workspaceInstall: await addWorkspaceInstall(builder),
+  };
+
+  let previous: StateGraph | undefined;
+  for (const config of configs) {
+    previous = await composeState(builder, config, shared, previous);
+  }
+}
+
 /**
  * Makes the resources of one state and discharges what each capability needs.
  *
  * Each part of a state is a capability, so there is no switch on the state here.
  */
-export async function composeGraph(
+async function composeState(
   builder: DistributedApplicationBuilder,
   config: AppHostConfig,
-  developerSecrets: DeveloperSecrets,
-): Promise<void> {
+  shared: GraphWideResources,
+  previous: StateGraph | undefined,
+): Promise<StateGraph> {
   const { cache, connectorBuild, householdSource, signIn, telemetry } =
     capabilitiesFor(config.state);
+
+  if (config.scope.sharesGraph) {
+    console.log(`[${config.state}] composing`);
+  }
 
   // Each key a capability sets, so the Doppler secrets can be checked against them.
   const capabilityKeys: string[] = [];
@@ -110,10 +164,9 @@ export async function composeGraph(
     await applyRequirements(targets, capability, requirements);
   };
 
-  const routed = routeDeveloperSecrets(developerSecrets);
-  const secretSettings = await developerSecretSettings(builder, routed);
+  const { routed, secretSettings } = shared;
 
-  const database = await addPortalDatabase(builder, config);
+  const database = await addPortalDatabase(shared.sqlServer, config);
   const api = await addApi(builder, config, database, {
     jwtSecretSupplied: secretSettings.api.some((setting) => setting.key === jwtSecretKey),
   });
@@ -124,6 +177,8 @@ export async function composeGraph(
   const connectorBuildCapability = await connectorBuild.provision({
     builder,
     config,
+    // The checker is the last resource of a state, so this state starts after the one before it.
+    startAfter: previous ? [previous.checker] : [],
   });
   await apply(
     { api },
@@ -145,14 +200,21 @@ export async function composeGraph(
   const signInCapability = await signIn.provision({ builder, config });
   await apply({ api }, "sign-in", signInCapability.requirements);
 
-  const apps = await addWebApps(builder, config, api);
+  const web = await addPortal(builder, config, api, shared.workspaceInstall);
+  const checker = await addChecker(
+    builder,
+    config,
+    api,
+    web,
+    shared.workspaceInstall,
+  );
 
   // Telemetry comes after the applications, because all 3 of them export.
   const telemetryCapability = await telemetry.provision({
     config,
     api,
-    web: apps.web,
-    checker: apps.checker,
+    web,
+    checker,
   });
   await apply({ api }, "telemetry", telemetryCapability.requirements);
 
@@ -161,21 +223,23 @@ export async function composeGraph(
   // hold a fixed port.
   if (signInCapability.bindPortal) {
     await apply(
-      { api, portal: apps.web },
+      { api, portal: web },
       "sign-in portal binding",
-      await signInCapability.bindPortal(apps.web),
+      await signInCapability.bindPortal(web),
     );
   }
 
   // After every capability, so the check sees each key they set.
   if (secretSettings.api.length + secretSettings.web.length > 0) {
     assertNoCapabilityOverlap(routed, capabilityKeys);
-    await applyRequirements({ api, portal: apps.web }, "developer-secrets", {
+    await applyRequirements({ api, portal: web }, "developer-secrets", {
       settings: secretSettings.api,
       portalSettings: secretSettings.web,
       waits: [],
     });
   }
+
+  return { api, web, checker };
 }
 
 function routeDeveloperSecrets(developerSecrets: DeveloperSecrets): RoutedSecrets {

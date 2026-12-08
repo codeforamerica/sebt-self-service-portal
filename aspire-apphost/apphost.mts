@@ -1,9 +1,9 @@
 // Aspire AppHost for the SEBT Self-Service Portal.
 //
-// This AppHost composes the resource graph for one state. DC and CO need different
-// dependencies. DC needs a DcSource database. CO needs Redis and an OIDC provider. Thus
-// the AppHost builds one graph for one state. It does not model each state and start a
-// subset.
+// This AppHost composes the resource graph for one state, or for every state side by
+// side. DC and CO need different dependencies. DC needs a DcSource database. CO needs
+// Redis and an OIDC provider. Thus the AppHost builds the graph for the states that
+// STATE names. It does not model each state and start a subset.
 //
 // Two kinds of module give the resources:
 //
@@ -32,7 +32,7 @@
 // To add a state, add one provider for each capability. The type of each registry is
 // `Record<SupportedState, ...>`, so the compiler gives the list of what is absent.
 //
-// Usage: pnpm aspire:dc or pnpm aspire:co
+// Usage: pnpm aspire:dc, pnpm aspire:co, or pnpm aspire:all
 
 import { createBuilder } from "./.aspire/modules/aspire.mjs";
 import {
@@ -49,19 +49,29 @@ import { notifyDeveloperSecrets } from "./capabilities/developer-secrets/notific
 import {
   dopplerEnvironment,
   dopplerProject,
-  loadConfig,
+  loadConfigs,
   repoRoot,
 } from "./config.mjs";
 
-const config = loadConfig();
-console.log(`[apphost] composing resource graph for STATE=${config.state}`);
+const configs = loadConfigs();
+const states = configs.map((config) => config.state).join(", ");
+console.log(
+  configs.length > 1
+    ? `[apphost] composing resource graph for states: ${states}`
+    : `[apphost] composing resource graph for STATE=${states}`,
+);
 
-announceCapabilities(config);
-await runCapabilityPreflight(config);
+for (const config of configs) {
+  if (config.scope.sharesGraph) {
+    console.log(`[${config.state}] capabilities`);
+  }
+  announceCapabilities(config);
+  await runCapabilityPreflight(config);
+}
 
 // Loaded before the builder exists, so a Doppler failure stops the start in a second.
 const developerSecrets = loadDeveloperSecrets({
-  useDoppler: config.useDoppler,
+  useDoppler: configs[0].useDoppler,
   expectedProject: dopplerProject,
   expectedEnvironment: dopplerEnvironment,
   run: runDopplerCli(repoRoot),
@@ -70,6 +80,6 @@ const secretsMessage = describeDeveloperSecrets(developerSecrets);
 console.log(`[secrets] ${secretsMessage}`);
 
 const builder = await createBuilder();
-await composeGraph(builder, config, developerSecrets);
+await composeGraph(builder, configs, developerSecrets);
 await notifyDeveloperSecrets(builder, secretsMessage);
 await builder.build().run();

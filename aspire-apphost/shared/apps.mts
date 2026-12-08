@@ -6,21 +6,16 @@
 
 import { resolve } from "node:path";
 
+import { EndpointProperty, refExpr } from "../.aspire/modules/aspire.mjs";
 import type {
   DistributedApplicationBuilder,
+  ExecutableResource,
   NextJsAppResource,
   ProjectResource,
 } from "../.aspire/modules/aspire.mjs";
 import { repoRoot } from "../config.mjs";
 import type { AppHostConfig } from "../config.mjs";
 import type { PortalDatabase } from "./database.mjs";
-
-export interface WebApps {
-  /** The portal application. */
-  web: NextJsAppResource;
-  /** The public enrollment checker. Each state deploys it. */
-  checker: NextJsAppResource;
-}
 
 export async function addApi(
   builder: DistributedApplicationBuilder,
@@ -32,7 +27,7 @@ export async function addApi(
   // Seeding__EnableDevEndpoints. Thus this module does not set them again.
   const api = await builder
     .addProject(
-      "api",
+      config.scope.resourceName("api"),
       resolve(
         repoRoot,
         "apps/portal/src/SEBT.Portal.Api/SEBT.Portal.Api.csproj",
@@ -59,29 +54,52 @@ export async function addApi(
     // repository holds a signing key. A token from before a restart is not valid after the
     // restart. This is not a problem on a local machine, because a token expires in 15 minutes.
     const jwtSecret = await builder.addParameterWithGeneratedValue(
-      "jwt-secret",
+      config.scope.resourceName("jwt-secret"),
       { minLength: 64, lower: true, upper: true, numeric: true },
       { secret: true },
     );
     await api.withEnvironment("JwtSettings__SecretKey", jwtSecret);
   }
 
+  const { sharesGraph, apiLogPath } = config.scope;
+  if (sharesGraph && apiLogPath !== undefined) {
+    // The `http` launch profile pins port 5280, and only one API can hold it.
+    await api.withEndpointCallback("http", async (endpoint) => {
+      await endpoint.port.set(null);
+    });
+    // Without a health check, `waitFor` on this API returns as soon as its process exists.
+    await api.withHttpHealthCheck({ path: "/health", statusCode: 200, endpointName: "http" });
+    // MSBuild reads this from the environment; otherwise each start rebuilds the portal
+    // in its dev server's folder.
+    await api.withEnvironment("BuildFrontend", "false");
+    // Both APIs share one content root, so each needs its own log file. WriteTo[0] is the
+    // File sink in the API's appsettings.json.
+    await api.withEnvironment("Serilog__WriteTo__0__Args__path", apiLogPath);
+  }
+
   return api;
 }
 
-export async function addWebApps(
+export async function addWorkspaceInstall(
   builder: DistributedApplicationBuilder,
-  config: AppHostConfig,
-  api: ProjectResource,
-): Promise<WebApps> {
-  const apiEndpoint = await api.getEndpoint("http");
-
+): Promise<ExecutableResource> {
   // Both apps are members of one pnpm workspace, so one install at the root serves both.
   // An install for each app would run two installs into one node_modules at the same time.
   const workspaceInstall = await builder
     .addExecutable("workspace-install", "pnpm", repoRoot, ["install"])
     // A finished one-shot job otherwise stays in the dashboard and looks like a fault.
     .withHiddenOnCompletion();
+
+  return workspaceInstall;
+}
+
+export async function addPortal(
+  builder: DistributedApplicationBuilder,
+  config: AppHostConfig,
+  api: ProjectResource,
+  workspaceInstall: ExecutableResource,
+): Promise<NextJsAppResource> {
+  const apiEndpoint = await api.getEndpoint("http");
 
   // `withPnpm` runs `pnpm dev`. Thus the `predev` hook of the package continues to make
   // the design tokens and the locale files. This is the same loop as `pnpm web:dev`.
@@ -94,19 +112,52 @@ export async function addWebApps(
   // The OTLP exporter and the browser logs are not here. Read
   // ../capabilities/telemetry/contract.mts.
   const web = await builder
-    .addNextJsApp("web", resolve(repoRoot, "apps/portal/src/SEBT.Portal.Web"))
+    .addNextJsApp(
+      config.scope.resourceName("web"),
+      resolve(repoRoot, "apps/portal/src/SEBT.Portal.Web"),
+    )
     .withPnpm({ install: false })
     .withEnvironment("STATE", config.state)
     .withEnvironment("BACKEND_URL", apiEndpoint)
     .waitForCompletion(workspaceInstall)
     .waitFor(api);
 
+  if (config.scope.nextDistDir) {
+    // Two dev servers share one source folder, so each writes to its own build folder.
+    await web.withEnvironment("NEXT_DIST_DIR", config.scope.nextDistDir);
+    // The theme file exists only after the portal's `predev` generators finish.
+    await web.withHttpHealthCheck({
+      path: `/themes/theme-${config.state}.css`,
+      statusCode: 200,
+      endpointName: "http",
+    });
+  }
+
+  if (config.scope.sharesGraph) {
+    // Cookies ignore ports, so each state's portal gets its own hostname on the dashboard.
+    await web.withUrlForEndpoint("http", async (url) => {
+      url.url = (url.url ?? "").replace("localhost", config.scope.portalHost);
+    });
+  }
+
+  return web;
+}
+
+export async function addChecker(
+  builder: DistributedApplicationBuilder,
+  config: AppHostConfig,
+  api: ProjectResource,
+  web: NextJsAppResource,
+  workspaceInstall: ExecutableResource,
+): Promise<NextJsAppResource> {
+  const apiEndpoint = await api.getEndpoint("http");
+
   // deploy-enrollment-checker.yaml builds and sends a static export for DC and for CO.
   // Thus the checker belongs to the graph of each state, and not to the CO graph alone.
   //
   // In a deployed environment, the checker reads window.__CHECKER_CONFIG__ from a
   // config.js. The deploy writes that file into the bucket of the checker, and that file
-  // goes with a static export only. Here the checker runs `next dev`, so
+  // goes with a static export only. Here the checker is not a static export, so
   // lib/client-config.ts uses the build-time environment below.
   //
   // The other flags keep the defaults of their schema. These flags are the school field,
@@ -123,10 +174,14 @@ export async function addWebApps(
   // NEXT_PUBLIC_STATE from STATE, and it writes over the value that it received. STATE
   // alone controls the build. NEXT_PUBLIC_STATE alone would be discarded, and the build
   // would quietly give the checker of CO.
+  const { sharesGraph, nextDistDir, portalHost } = config.scope;
   const checker = await builder
     .addNextJsApp(
-      "enrollment-checker",
+      config.scope.resourceName("enrollment-checker"),
       resolve(repoRoot, "apps/portal/src/SEBT.EnrollmentChecker.Web"),
+      // Every state's generators write the same files, so each checker is built
+      // before the next state's run.
+      sharesGraph ? { runScriptName: "start:built" } : undefined,
     )
     .withPnpm({ install: false })
     .withEnvironment("STATE", config.state)
@@ -134,6 +189,17 @@ export async function addWebApps(
     .withEnvironment("BACKEND_URL", apiEndpoint)
     .waitForCompletion(workspaceInstall)
     .waitFor(api);
+
+  if (sharesGraph && nextDistDir !== undefined) {
+    // Aspire sets `development`, and `next build` then fails prerendering `/_global-error`.
+    await checker.withEnvironment("NODE_ENV", "production");
+    await checker.withEnvironment("NEXT_DIST_DIR", nextDistDir);
+    // Without a health check, `waitFor` on this checker returns before its build finishes.
+    await checker.withHttpHealthCheck({ path: "/", statusCode: 200, endpointName: "http" });
+    // The portal's generators also write shared design-system files, so the checker's
+    // generators run after them.
+    await checker.waitFor(web);
+  }
 
   // The portal returns CORS headers for the origin of the checker, and the checker has a
   // link back to the portal. Thus each application needs the URL of the other. An
@@ -143,10 +209,14 @@ export async function addWebApps(
     "ENROLLMENT_CHECKER_ORIGIN",
     await checker.getEndpoint("http"),
   );
+  const portalEndpoint = await web.getEndpoint("http");
+  // The link back lands on the state's portal hostname, where that portal's cookies live.
   await checker.withEnvironment(
     "NEXT_PUBLIC_PORTAL_URL",
-    await web.getEndpoint("http"),
+    sharesGraph
+      ? refExpr`http://${portalHost}:${await portalEndpoint.property(EndpointProperty.Port)}`
+      : portalEndpoint,
   );
 
-  return { web, checker };
+  return checker;
 }
