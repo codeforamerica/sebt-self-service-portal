@@ -258,6 +258,9 @@ public class PortalDbContext : DbContext
             entity.Property(e => e.Status).IsRequired().HasMaxLength(50);
             entity.Property(e => e.EligibilityType).HasMaxLength(50);
             entity.Property(e => e.SchoolName).HasMaxLength(255);
+            entity.Property(e => e.SourceChildIdHash).HasMaxLength(64);
+            entity.HasIndex(e => e.SourceChildIdHash)
+                .HasDatabaseName("IX_DeidentifiedChildResults_SourceChildIdHash");
         });
 
         modelBuilder.Entity<CardReplacementRequestEntity>(entity =>
@@ -331,9 +334,17 @@ public class PortalDbContext : DbContext
                 .HasDefaultValueSql("GETUTCDATE()")
                 .ValueGeneratedOnAdd();
 
+            entity.Property(e => e.SourceChildIdHash)
+                .IsRequired()
+                .HasMaxLength(64)
+                .HasDefaultValue(string.Empty);
+
             entity.HasIndex(e => new { e.UserId, e.CaseIdHash, e.ApplicationIdHash, e.ApplicationStudentIdHash })
                 .IsUnique()
                 .HasDatabaseName("IX_UserCases_User_CaseIdentity");
+
+            entity.HasIndex(e => e.SourceChildIdHash)
+                .HasDatabaseName("IX_UserCases_SourceChildIdHash");
         });
 
         modelBuilder.Entity<UserActionEntity>(entity =>

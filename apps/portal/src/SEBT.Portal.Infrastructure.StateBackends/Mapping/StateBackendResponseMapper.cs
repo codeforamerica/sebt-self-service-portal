@@ -23,6 +23,8 @@ internal static class StateBackendResponseMapper
             ["childDateOfBirth"] = FieldTarget.DateTime((c, v) => c.ChildDateOfBirth = v),
             ["applicationId"] = FieldTarget.String((c, v) => c.ApplicationId = v),
             ["applicationStudentId"] = FieldTarget.String((c, v) => c.ApplicationStudentId = v),
+            ["sourceApplicationId"] = FieldTarget.String((c, v) => c.SourceApplicationId = v),
+            ["sourceChildId"] = FieldTarget.String((c, v) => c.SourceChildId = v),
             ["householdType"] = FieldTarget.String((c, v) => c.HouseholdType = v),
             ["eligibilityType"] = FieldTarget.String((c, v) => c.EligibilityType = v),
             ["ebtCaseNumber"] = FieldTarget.String((c, v) => c.EbtCaseNumber = v),

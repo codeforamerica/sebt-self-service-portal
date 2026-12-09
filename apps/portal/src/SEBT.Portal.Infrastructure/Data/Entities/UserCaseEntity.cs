@@ -52,6 +52,12 @@ public class UserCaseEntity
     public string ApplicationStudentIdHash { get; set; } = string.Empty;
 
     /// <summary>
+    /// HMAC-SHA256 of the state's child id, or empty when unknown. Hash only, since it exists to join
+    /// Enrollment Checker results; matches <c>DeidentifiedChildResults.SourceChildIdHash</c>.
+    /// </summary>
+    public string SourceChildIdHash { get; set; } = string.Empty;
+
+    /// <summary>
     /// UTC timestamp when this user was first shown this case.
     /// </summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
