@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
+using SEBT.Portal.Core.AppSettings;
 using SEBT.Portal.Core.Models;
 using SEBT.Portal.Core.Models.AddressUpdate;
 using SEBT.Portal.Core.Models.Auth;
@@ -10,6 +12,7 @@ using SEBT.Portal.Core.Models.UserActions;
 using SEBT.Portal.Core.Repositories;
 using SEBT.Portal.Core.Services;
 using SEBT.Portal.Core.Utilities;
+using SEBT.Portal.Infrastructure.Services;
 using SEBT.Portal.Kernel;
 using SEBT.Portal.Kernel.Results;
 using SEBT.Portal.UseCases.Household;
@@ -1111,6 +1114,195 @@ public class UpdateAddressCommandHandlerTests
         Assert.Equal("too_long", success.Value.Reason);
         await _stateAddressUpdateService.DidNotReceive()
             .UpdateAddressAsync(Arg.Any<AddressUpdateRequest>(), Arg.Any<CancellationToken>());
+    }
+
+    // The verification stand-in expands "MLK JR" to the long name, as the real address lookup does.
+    private UpdateAddressCommandHandler CreateHandlerWithStreetLengthRule()
+    {
+        var streetLengthRule = new AddressValidationService(
+            Options.Create(new AddressValidationDataSettings
+            {
+                StreetAbbreviations = new Dictionary<string, string> { ["MARTIN LUTHER KING JR"] = "MLK JR" },
+                MaxStreetAddressLength = 30
+            }),
+            new EmptyBlockedAddressDataSource());
+
+        _addressVerificationService
+            .ValidateAndNormalizeAsync(Arg.Any<AddressUpdateOperationRequest>(), Arg.Any<CancellationToken>())
+            .Returns(call =>
+            {
+                var request = call.Arg<AddressUpdateOperationRequest>();
+                var expandedStreet = request.StreetAddress1.Replace(
+                    "MLK JR", "MARTIN LUTHER KING JR", StringComparison.OrdinalIgnoreCase);
+                return Task.FromResult(
+                    Result<AddressUpdateSuccess>.Success(
+                        new AddressUpdateSuccess
+                        {
+                            NormalizedAddress = new Address
+                            {
+                                StreetAddress1 = expandedStreet,
+                                City = request.City,
+                                State = request.State,
+                                PostalCode = request.PostalCode
+                            },
+                            WasCorrected = expandedStreet != request.StreetAddress1,
+                            IsGeneralDelivery = false
+                        }));
+            });
+
+        return new UpdateAddressCommandHandler(
+            _validator, _addressVerificationService, streetLengthRule, _resolver, _householdRepository,
+            _piiVisibilityService, _idProofingService, _selfServiceEvaluator, _stateAddressUpdateService,
+            _userActionRepository, _logger);
+    }
+
+    [Fact]
+    public async Task Handle_SuggestsTheShortNameAgain_WhenItIsSubmittedWithoutAcceptEnteredAddress()
+    {
+        var handler = CreateHandlerWithStreetLengthRule();
+        var command = new UpdateAddressCommand
+        {
+            User = CreateUser("user@example.com"),
+            StreetAddress1 = "1234 MLK JR AVENUE SE",
+            City = "Washington",
+            State = "DC",
+            PostalCode = "20020"
+        };
+
+        SetupResolverReturnsEmail();
+        SetupHouseholdWithCases();
+
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        var success = Assert.IsType<SuccessResult<AddressValidationResult>>(result);
+        Assert.False(success.Value.IsValid);
+        Assert.Equal("abbreviated", success.Value.Reason);
+        Assert.Equal("1234 MLK JR AVENUE SE", success.Value.SuggestedAddress?.StreetAddress1);
+        Assert.Equal(30, success.Value.MaxStreetAddressLength);
+        await _stateAddressUpdateService.DidNotReceive()
+            .UpdateAddressAsync(Arg.Any<AddressUpdateRequest>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_PersistsTheShortName_WhenItIsSubmittedWithAcceptEnteredAddress()
+    {
+        var handler = CreateHandlerWithStreetLengthRule();
+        var command = new UpdateAddressCommand
+        {
+            User = CreateUser("user@example.com"),
+            StreetAddress1 = "1234 MLK JR AVENUE SE",
+            City = "Washington",
+            State = "DC",
+            PostalCode = "20020",
+            AcceptEnteredAddress = true
+        };
+
+        SetupResolverReturnsEmail();
+        SetupHouseholdWithCases();
+
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        var success = Assert.IsType<SuccessResult<AddressValidationResult>>(result);
+        Assert.True(success.Value.IsValid);
+        await _stateAddressUpdateService.Received(1).UpdateAddressAsync(
+            Arg.Is<AddressUpdateRequest>(r => r.Address.StreetAddress1 == "1234 MLK JR AVENUE SE"),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_LogsLimitAndStreetLengthWithoutTheStreet_WhenNormalizedStreetIsTooLong()
+    {
+        const string longStreet = "12345 Some Very Long Unknown Street Name NW";
+        _addressVerificationService
+            .ValidateAndNormalizeAsync(Arg.Any<AddressUpdateOperationRequest>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(
+                Result<AddressUpdateSuccess>.Success(
+                    new AddressUpdateSuccess
+                    {
+                        NormalizedAddress = new Address
+                        {
+                            StreetAddress1 = longStreet,
+                            City = "Washington",
+                            State = "DC",
+                            PostalCode = "20001"
+                        },
+                        WasCorrected = false,
+                        IsGeneralDelivery = false
+                    })));
+        _addressValidationService
+            .ValidateAsync(Arg.Any<Address>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(
+                AddressValidationResult.Invalid(
+                    "Enter a street address shorter than 30 characters.", "too_long", maxStreetAddressLength: 30)));
+
+        var handler = CreateHandler();
+        var command = CreateValidCommand();
+
+        await handler.Handle(command, CancellationToken.None);
+
+        _logger.Received().Log(
+            LogLevel.Information,
+            Arg.Any<EventId>(),
+            Arg.Is<object>(o =>
+                o.ToString()!.Contains("too_long") &&
+                o.ToString()!.Contains("limit 30") &&
+                o.ToString()!.Contains($"street length {longStreet.Length}") &&
+                !o.ToString()!.Contains(longStreet)),
+            Arg.Any<Exception?>(),
+            Arg.Any<Func<object, Exception?, string>>());
+    }
+
+    [Fact]
+    public async Task Handle_LogsLimitAndStreetLengthWithoutTheStreet_WhenAcceptedEnteredStreetIsTooLong()
+    {
+        var enteredStreet = new string('X', 35);
+        _addressVerificationService
+            .ValidateAndNormalizeAsync(Arg.Any<AddressUpdateOperationRequest>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult(
+                Result<AddressUpdateSuccess>.Success(
+                    new AddressUpdateSuccess
+                    {
+                        NormalizedAddress = new Address
+                        {
+                            StreetAddress1 = "SHORT",
+                            City = "Washington",
+                            State = "DC",
+                            PostalCode = "20001"
+                        },
+                        WasCorrected = true,
+                        IsGeneralDelivery = false
+                    })));
+        _addressValidationService
+            .ValidateAsync(Arg.Any<Address>(), Arg.Any<CancellationToken>())
+            .Returns(call => Task.FromResult(
+                call.Arg<Address>().StreetAddress1 == enteredStreet
+                    ? AddressValidationResult.Invalid(
+                        "Enter a street address shorter than 30 characters.", "too_long", maxStreetAddressLength: 30)
+                    : AddressValidationResult.Valid()));
+
+        var handler = CreateHandler();
+        var command = new UpdateAddressCommand
+        {
+            User = CreateUser("user@example.com"),
+            StreetAddress1 = enteredStreet,
+            City = "Washington",
+            State = "DC",
+            PostalCode = "20001",
+            AcceptEnteredAddress = true
+        };
+
+        await handler.Handle(command, CancellationToken.None);
+
+        _logger.Received().Log(
+            LogLevel.Information,
+            Arg.Any<EventId>(),
+            Arg.Is<object>(o =>
+                o.ToString()!.Contains("too_long") &&
+                o.ToString()!.Contains("limit 30") &&
+                o.ToString()!.Contains("street length 35") &&
+                !o.ToString()!.Contains(enteredStreet)),
+            Arg.Any<Exception?>(),
+            Arg.Any<Func<object, Exception?, string>>());
     }
 
     [Fact]

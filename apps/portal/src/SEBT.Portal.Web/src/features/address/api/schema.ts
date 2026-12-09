@@ -52,7 +52,8 @@ export const AddressUpdateResponseSchema = z.object({
   reason: z.string().nullable().optional(),
   message: z.string().nullable().optional(),
   normalizedAddress: AddressResponseSchema.nullable().optional(),
-  suggestedAddress: AddressResponseSchema.nullable().optional()
+  suggestedAddress: AddressResponseSchema.nullable().optional(),
+  maxStreetAddressLength: z.number().int().positive().nullable().optional()
 })
 
 export type AddressUpdateResponse = z.infer<typeof AddressUpdateResponseSchema>
