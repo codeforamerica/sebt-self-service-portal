@@ -158,7 +158,8 @@ public class HouseholdController : ControllerBase
                             State = validationResult.SuggestedAddress.State,
                             PostalCode = validationResult.SuggestedAddress.PostalCode
                         }
-                        : null
+                        : null,
+                    MaxStreetAddressLength = validationResult.MaxStreetAddressLength
                 };
 
                 return UnprocessableEntity(response);
