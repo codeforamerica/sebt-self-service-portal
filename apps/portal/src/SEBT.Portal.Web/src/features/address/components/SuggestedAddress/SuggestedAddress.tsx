@@ -42,6 +42,7 @@ function toUpdateAddressRequestOrNull(
 export function SuggestedAddress() {
   const { t } = useTranslation('confirmInfo')
   const { t: tCommon } = useTranslation('common')
+  const { t: tDashboard } = useTranslation('dashboard')
   const router = useRouter()
   const currentState = getState()
   const updateAddress = useUpdateAddress()
@@ -50,15 +51,16 @@ export function SuggestedAddress() {
     validationResult,
     enteredAddress,
     setAddress,
+    setValidationResult,
     clearValidationOutcome,
     continuePath,
     formPath
   } = useAddressFlow()
   const [submitError, setSubmitError] = useState<string | null>(null)
 
+  const suggestionIsShortenedStreet = validationResult?.reason === 'abbreviated'
   const isAbbreviated =
-    validationResult?.reason === 'abbreviated' &&
-    getStateConfig(currentState).address.showAbbreviatedNotice
+    suggestionIsShortenedStreet && getStateConfig(currentState).address.showAbbreviatedNotice
 
   // Build the suggested address as UpdateAddressRequest shape
   const suggestedAddr: UpdateAddressRequest | null = validationResult?.suggestedAddress
@@ -73,6 +75,11 @@ export function SuggestedAddress() {
 
   const [selection, setSelection] = useState<'suggested' | 'entered'>('suggested')
 
+  function selectOption(option: 'suggested' | 'entered') {
+    setSelection(option)
+    setSubmitError(null)
+  }
+
   async function handleContinue() {
     const selectedAddress = selection === 'suggested' ? suggestedAddr : enteredAddress
     if (!selectedAddress) {
@@ -83,38 +90,36 @@ export function SuggestedAddress() {
     const addressStateCategory = classifyAddressState(selectedAddress.state, currentState)
 
     try {
-      const payload =
-        selection === 'entered'
-          ? { ...selectedAddress, acceptEnteredAddress: true }
-          : selectedAddress
+      // A shortened street is the form the state accepts, so it is saved as sent. Verifying it
+      // again can expand the name and bring back the same suggestion.
+      const saveAsSent = selection === 'entered' || suggestionIsShortenedStreet
+      const payload = saveAsSent
+        ? { ...selectedAddress, acceptEnteredAddress: true }
+        : selectedAddress
 
       const result = await updateAddress.mutateAsync(payload)
       trackAddressUpdateSubmit({ setPageData, trackEvent }, result, null, addressStateCategory)
 
-      if (result.status !== 'valid' && result.status !== 'suggestion') {
-        setSubmitError(t('addressUpdateError', 'Something went wrong. Please try again.'))
-        return
-      }
-
-      const normalized = toUpdateAddressRequestOrNull(result.normalizedAddress)
-      if (normalized) {
-        flushSync(() => setAddress(normalized))
+      if (result.status === 'valid') {
+        const saved = toUpdateAddressRequestOrNull(result.normalizedAddress) ?? selectedAddress
+        flushSync(() => setAddress(saved))
         router.push(continuePath)
         return
       }
 
-      const suggested = toUpdateAddressRequestOrNull(result.suggestedAddress)
-      if (suggested) {
-        flushSync(() => setAddress(suggested))
-        router.push(continuePath)
+      const streetOverLimit = result.reason === 'too_long' || result.reason === 'abbreviated'
+      if (selection === 'entered' && streetOverLimit && result.maxStreetAddressLength != null) {
+        setSubmitError(t('validationStreetAddress', { limit: result.maxStreetAddressLength }))
         return
       }
 
-      flushSync(() => setAddress(selectedAddress))
-      router.push(continuePath)
+      if (selection === 'suggested' && result.status === 'suggestion' && enteredAddress) {
+        setValidationResult(result, enteredAddress)
+      }
+      setSubmitError(tDashboard('alertAddressUpdateError'))
     } catch (err) {
       trackAddressUpdateSubmit({ setPageData, trackEvent }, null, err, addressStateCategory)
-      setSubmitError(t('addressUpdateError', 'Something went wrong. Please try again.'))
+      setSubmitError(tDashboard('alertAddressUpdateError'))
     }
   }
 
@@ -123,7 +128,7 @@ export function SuggestedAddress() {
     router.push(formPath)
   }
 
-  // Use abbreviated copy for DC 30-char abbreviation, suggested copy otherwise
+  // Use abbreviated copy when the street was shortened to fit the state's limit, suggested copy otherwise
   const title = isAbbreviated
     ? t('abbreviatedTitle', 'We abbreviated your address') // TODO remove fallback
     : t('suggestedTitle')
@@ -131,7 +136,7 @@ export function SuggestedAddress() {
     ? t('abbreviatedBody1', 'We updated the street address to a format we can accept.') // TODO remove fallback
     : t('suggestedBody')
 
-  // For abbreviated, show additional context about the 30-char limit
+  // For abbreviated, show additional context about the street length limit
   const bodyDetail = isAbbreviated
     ? t('abbreviatedBody4', 'If the suggested address is correct, tap "Use suggested address".')
     : null
@@ -202,7 +207,7 @@ export function SuggestedAddress() {
             name="address-selection"
             value="suggested"
             checked={selection === 'suggested'}
-            onChange={() => setSelection('suggested')}
+            onChange={() => selectOption('suggested')}
           />
           <label
             className="usa-radio__label"
@@ -221,7 +226,7 @@ export function SuggestedAddress() {
             name="address-selection"
             value="entered"
             checked={selection === 'entered'}
-            onChange={() => setSelection('entered')}
+            onChange={() => selectOption('entered')}
           />
           <label
             className="usa-radio__label"
