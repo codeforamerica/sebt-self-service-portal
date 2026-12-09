@@ -54,6 +54,12 @@ const checkerStateConfigs: Record<StateCode, CheckerStateConfig> = {
     flow: { useReviewStep: true, distinguishNoResults: true, resultsLayout: 'household' },
     landing: { useAccordion: true },
     assets: {}
+  },
+  // Colorado's flow with no artwork until NC assets exist.
+  nc: {
+    flow: { useReviewStep: true, distinguishNoResults: true, resultsLayout: 'household' },
+    landing: { useAccordion: true },
+    assets: {}
   }
 }
 

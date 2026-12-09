@@ -10,7 +10,7 @@
  * Supported state codes — add new states here. The single list: the apps' env schemas
  * and the design-token scripts import it, and `stateOverrides` must cover every entry.
  */
-export const STATE_CODES = ['dc', 'co', 'demo'] as const
+export const STATE_CODES = ['dc', 'co', 'demo', 'nc'] as const
 
 export type StateCode = (typeof STATE_CODES)[number]
 
@@ -343,6 +343,54 @@ const stateOverrides: Record<StateCode, StateOverride> = {
     assets: {
       logo: {
         src: getStateAssetPath('demo', 'logo.svg'),
+        width: 287,
+        height: 33
+      }
+    }
+  },
+  // North Carolina on the demo's look and Colorado's behavior until NC content and tokens exist.
+  nc: {
+    name: 'North Carolina',
+    programName: 'Summer EBT (SUN Bucks)',
+    siteDisplayName: 'North Carolina Summer EBT (SUN Bucks)',
+    portalMetadataDescription: 'Manage your Summer EBT (SUN Bucks) benefits online.',
+    supportedLanguages: ['en', 'es'],
+    loginMode: 'oidc',
+    cardIdentifier: 'cardLastFour',
+    hasCoLoadedBenefits: false,
+    address: {
+      defaultCity: '',
+      defaultState: 'NC',
+      showStreetAddressHint: false,
+      notFoundAction: 'useEnteredAddress',
+      showAbbreviatedNotice: false,
+      autocompletePreferStates: 'NC'
+    },
+    showLoadingInterstitial: true,
+    actionButtonBg: 'bg-primary',
+    actionButtonText: 'text-white',
+    pageTitleText: 'text-primary',
+    links: {
+      footer: {
+        publicNotifications: '#',
+        accessibility: '#',
+        privacyAndSecurity: '#',
+        googleTranslateDisclaimer: '#',
+        about: '#',
+        termsAndConditions: '#'
+      },
+      help: {
+        faqs: '#',
+        contactUs: '#',
+        sebtMainSite: '#'
+      },
+      external: {
+        contactUsAssistance: '#'
+      }
+    },
+    assets: {
+      logo: {
+        src: getStateAssetPath('nc', 'logo.svg'),
         width: 287,
         height: 33
       }
