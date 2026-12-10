@@ -25,6 +25,8 @@ const PLANS = [
   { label: "dev-dc", env: "DC_PLAN" },
   { label: "dev-co", env: "CO_PLAN" },
   { label: "dev-demo", env: "DEMO_PLAN" },
+  { label: "dev-nc-shared", env: "NC_SHARED_PLAN" },
+  { label: "dev-nc", env: "NC_PLAN" },
 ];
 
 function extractPlanSummary(plan) {
