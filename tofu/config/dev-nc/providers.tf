@@ -4,6 +4,7 @@ provider "aws" {
   default_tags {
     tags = {
       project     = var.project
+      program     = "safety-net"
       environment = var.environment
       state       = var.state
       tofu        = "true"
