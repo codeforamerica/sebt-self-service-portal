@@ -30,7 +30,7 @@ output "enrollment_checker_url" {
 
 output "keycloak_hostname" {
   description = "Base URL of the Keycloak IdP NC signs in through."
-  value       = var.keycloak_hostname
+  value       = local.keycloak_hostname
 }
 
 output "web_endpoint_url" {

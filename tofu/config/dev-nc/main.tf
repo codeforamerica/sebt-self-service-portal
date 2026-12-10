@@ -106,11 +106,12 @@ module "app" {
   }
 
   state_web_environment_variables = {
-    OIDC_DISCOVERY_ENDPOINT = local.keycloak_discovery
-    OIDC_REDIRECT_URI       = local.oidc_callback
-    OIDC_LANGUAGE_PARAM     = "en"
+    ENROLLMENT_CHECKER_ORIGIN = "https://dev.nc.sebt-enrollment.codeforamerica.app"
+    OIDC_DISCOVERY_ENDPOINT   = local.keycloak_discovery
+    OIDC_REDIRECT_URI         = local.oidc_callback
+    OIDC_LANGUAGE_PARAM       = "en"
     # Widens the CSP to the Keycloak origin (src/proxy.ts).
-    OIDC_ISSUER_ORIGIN = var.keycloak_hostname
+    OIDC_ISSUER_ORIGIN = local.keycloak_hostname
   }
 
   state_web_secrets = {

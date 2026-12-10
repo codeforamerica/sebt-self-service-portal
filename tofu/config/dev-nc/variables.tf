@@ -15,12 +15,6 @@ variable "image_tag" {
   default     = "latest"
 }
 
-variable "keycloak_hostname" {
-  type        = string
-  description = "Base URL of the Keycloak IdP in dev-nc-shared."
-  default     = "https://auth.dev.nc.sebt-portal.codeforamerica.app"
-}
-
 variable "project" {
   type        = string
   description = "Project name used for resource naming."

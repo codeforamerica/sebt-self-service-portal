@@ -13,6 +13,6 @@ variable "project" {
 
 variable "state" {
   type        = string
-  description = "State abbreviation (e.g. dc, co)."
+  description = "State abbreviation (e.g. dc, co, nc)."
   default     = "nc"
 }
