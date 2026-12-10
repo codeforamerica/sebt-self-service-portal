@@ -352,9 +352,9 @@ S3 - Confirm Delete Address - Title,!N/A!,!N/A!
 S3 - Parent Profile Update - Action Update Address,!N/A!,!N/A!
 S4 - Mailing Address Update - Title Your,Tell us where to safely send your mail,Cuéntanos a qué dirección podemos enviarte tu correo de forma segura
 S4 - Mailing Address Update - Helper Street Address,!N/A!,!N/A!
-S4 - Mailing Address Update - Alert Body,"There was an issue with the address provided. If you can, please enter a street address shorter than 30 characters.","Hubo un problema con la dirección que ingresaste. Si puedes, escribe una dirección de calle de menos de 30 caracteres."
+S4 - Mailing Address Update - Alert Body,"There was an issue with the address provided. If you can, please enter a street address shorter than {{limit}} characters.","Hubo un problema con la dirección que ingresaste. Si puedes, escribe una dirección de calle de menos de {{limit}} caracteres."
 S4 - Mailing Address Update - Alert Action,Contact us if you need more help.,Contáctanos si necesitas más ayuda
-S4 - Mailing Address Update - Validation Street Address,Enter a street address shorter than 30 characters.,Escribe una dirección de calle de menos de 30 caracteres.
+S4 - Mailing Address Update - Validation Street Address,Enter a street address shorter than {{limit}} characters.,Escribe una dirección de calle de menos de {{limit}} caracteres.
 S4 - Abbreviated Address - Title,!N/A!,!N/A!
 S4 - Abbreviated Address - Body 1,!N/A!,!N/A!
 S4 - Abbreviated Address - Body 2,!N/A!,!N/A!
@@ -395,7 +395,7 @@ S5 - Bulk Order New Cards Confirm - Summary Address,New cards will be mailed to 
 S5 - Bulk Order New Cards Confirm - Action,Order cards,Pedir tarjetas
 S6 - Replacement Card - Pre-title,Replace card ending in [9999],Reemplazar la tarjeta que termina en [9999]
 S6 - Replacement Card Address - Title,Do you want the new card mailed to this address?,¿Deseas que el reemplazo de la tarjeta que termina en [9999] se envíe por correo a esta dirección?
-S6 - Confirm Request Replacement Card - Title,A few things to know before replacing Summer EBT cards,Algunas cosas que debes saber antes de reemplazar las tarjetas de Summer EBT
+S6 - Confirm Request Replacement Card - Title,A few things to know before replacing Summer EBT cards,Lo que debe saber antes de reemplazar sus tarjetas de Summer EBT
 S6 - Confirm Request Replacement Card - Body,"Once a replacement card is created, the previous card will be permanently deactivated
 Cards will arrive by mail in around 7-10 business days
 Any remaining balance on the previous card will automatically be rolled over to the replacement card","Una vez que se creen las tarjetas de reemplazo, las tarjetas anteriores se desactivarán de forma permanente 
