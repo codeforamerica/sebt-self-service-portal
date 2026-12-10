@@ -213,6 +213,13 @@ export const ADDRESS_DEFAULTS: Record<StateCode, MockAddress> = {
     city: 'Denver',
     state: 'CO',
     postalCode: '80203'
+  },
+  nc: {
+    streetAddress1: '1 E Edenton St',
+    streetAddress2: null,
+    city: 'Raleigh',
+    state: 'NC',
+    postalCode: '27601'
   }
 }
 
