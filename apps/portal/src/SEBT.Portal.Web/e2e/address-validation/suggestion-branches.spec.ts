@@ -12,7 +12,8 @@ const ENTERED_BY_STATE: Record<
 > = {
   dc: { street: '456 Oak Avenue NW', city: 'Washington', state: 'DC', zip: '20002' },
   co: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' },
-  demo: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' }
+  demo: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' },
+  nc: { street: '1 E Edenton St', city: 'Raleigh', state: 'NC', zip: '27601' }
 }
 const ENTERED = forCurrentState(ENTERED_BY_STATE)
 
@@ -40,6 +41,13 @@ const SUGGESTED_BY_STATE: Record<
     city: 'Denver',
     state: 'CO',
     postalCode: '80203-1716'
+  },
+  nc: {
+    streetAddress1: '1 East Edenton Street',
+    streetAddress2: null,
+    city: 'Raleigh',
+    state: 'NC',
+    postalCode: '27601-1004'
   }
 }
 const SUGGESTED = forCurrentState(SUGGESTED_BY_STATE)

@@ -97,6 +97,16 @@ describe('state', () => {
       expect(config.languageSubmenuClass).toBe('bg-primary-dark')
     })
 
+    it('returns NC config', () => {
+      const config = getStateConfig('nc')
+      expect(config.name).toBe('North Carolina')
+      expect(config.loginMode).toBe('oidc')
+      expect(config.address.defaultState).toBe('NC')
+      expect(config.supportedLanguages).toEqual(['en', 'es'])
+      expect(config.assets.seal).toBeUndefined()
+      expect(config.assets.logo.src).toBe(getStateAssetPath('nc', 'logo.svg'))
+    })
+
     it('returns undefined for optional CSS classes on DC', () => {
       const config = getStateConfig('dc')
       expect(config.languageSelectorClass).toBeUndefined()
@@ -140,6 +150,10 @@ describe('state', () => {
 
     it('returns full name for co', () => {
       expect(getStateName('co')).toBe('Colorado')
+    })
+
+    it('returns full name for nc', () => {
+      expect(getStateName('nc')).toBe('North Carolina')
     })
   })
 

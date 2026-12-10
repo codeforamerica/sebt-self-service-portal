@@ -1,6 +1,7 @@
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
-const { extractPlanSummary, splitBudget, buildCommentBody, COMMENT_LIMIT } = require('./post-plan-comment.js');
+const postPlanComment = require('./post-plan-comment.js');
+const { extractPlanSummary, splitBudget, buildCommentBody, COMMENT_LIMIT } = postPlanComment;
 
 const HEADER = 'OpenTofu used the selected providers to generate the following execution plan';
 
@@ -41,6 +42,32 @@ describe('buildCommentBody', () => {
     assert.match(body, /## Plan output — dev-co\n\n```\nco plan\n```/);
     assert.doesNotMatch(body, /dev-co-shared/);
     assert.ok(body.indexOf('dev-dc') < body.indexOf('dev-co'));
+  });
+
+  it('posts the NC plans, shared config first', async () => {
+    process.env.NC_SHARED_PLAN = 'nc shared plan';
+    process.env.NC_PLAN = 'nc app plan';
+    let posted;
+    const github = {
+      rest: {
+        issues: {
+          listComments: async () => ({ data: [] }),
+          createComment: async ({ body }) => { posted = body; },
+        },
+      },
+    };
+    const context = { repo: { owner: 'o', repo: 'r' }, issue: { number: 1 } };
+
+    try {
+      await postPlanComment({ github, context });
+    } finally {
+      delete process.env.NC_SHARED_PLAN;
+      delete process.env.NC_PLAN;
+    }
+
+    assert.match(posted, /## Plan output — dev-nc-shared\n\n```\nnc shared plan\n```/);
+    assert.match(posted, /## Plan output — dev-nc\n\n```\nnc app plan\n```/);
+    assert.ok(posted.indexOf('dev-nc-shared') < posted.indexOf('— dev-nc\n'));
   });
 
   it('stays under the comment limit while keeping each plan line', () => {
