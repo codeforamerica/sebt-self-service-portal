@@ -62,8 +62,6 @@ module "app" {
   }
 
   state_api_environment_variables = {
-    # Not Development: no development-only behavior, and sessions must use Redis.
-    "ASPNETCORE_ENVIRONMENT"                     = "Staging"
     "FeatureManagement__use_mock_household_data" = "true"
     "FeatureManagement__use_mock_cbms_responses" = "true"
     "FeatureManagement__bypass_otp"              = "false"
