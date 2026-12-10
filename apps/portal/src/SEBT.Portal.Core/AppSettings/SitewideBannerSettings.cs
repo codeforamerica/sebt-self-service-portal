@@ -39,4 +39,16 @@ public class SitewideBannerSurfaceSettings
     /// Banner severity: info, success, warning, or error. Anything else is served as info.
     /// </summary>
     public string? Type { get; set; }
+
+    /// <summary>
+    /// Whether visitors can dismiss the banner: "true" or "false". Held as a string so a typo
+    /// cannot make the binder throw and hide an urgent banner; anything unparseable means false.
+    /// </summary>
+    public string? Dismissible { get; set; }
+
+    /// <summary>
+    /// App-relative paths the banner is limited to (e.g. "/login"). Empty means every page.
+    /// Never set in appsettings files: arrays merge by index across configuration layers.
+    /// </summary>
+    public List<string> Pages { get; set; } = new();
 }

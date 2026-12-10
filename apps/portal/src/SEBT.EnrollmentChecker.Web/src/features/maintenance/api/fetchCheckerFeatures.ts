@@ -11,7 +11,10 @@ export const checkerFeaturesSchema = z.object({
       // The copy is runtime configuration so it can change without a deployment.
       message: z.record(z.string(), z.string()),
       // An unknown future type degrades to 'info' rather than failing the whole parse.
-      type: z.enum(['info', 'success', 'warning', 'error']).catch('info').default('info')
+      type: z.enum(['info', 'success', 'warning', 'error']).catch('info').default('info'),
+      // Malformed values degrade to not dismissible and every page, never a failed parse.
+      dismissible: z.boolean().catch(false).default(false),
+      pages: z.array(z.string()).catch([]).default([])
     })
     .optional(),
   // Legacy shape of the banner, still sent for older bundles. Optional for the same

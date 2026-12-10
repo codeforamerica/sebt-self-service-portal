@@ -45,5 +45,8 @@ public class FeaturesEndpointTests : IClassFixture<PortalWebApplicationFactory>
         Assert.Equal(System.Text.Json.JsonValueKind.False, root.GetProperty("enabled").ValueKind);
         Assert.Equal(System.Text.Json.JsonValueKind.Object, root.GetProperty("message").ValueKind);
         Assert.Equal("info", root.GetProperty("type").GetString());
+        Assert.Equal(System.Text.Json.JsonValueKind.False, root.GetProperty("dismissible").ValueKind);
+        Assert.Equal(System.Text.Json.JsonValueKind.Array, root.GetProperty("pages").ValueKind);
+        Assert.Equal(0, root.GetProperty("pages").GetArrayLength());
     }
 }

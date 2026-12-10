@@ -45,9 +45,14 @@ public class EnrollmentCheckerFeaturesEndpointTests
         UseBanner(enabled: false, DefaultMessage, "warning");
     }
 
-    private void UseBanner(bool enabled, Dictionary<string, string> message, string type) =>
+    private void UseBanner(
+        bool enabled,
+        Dictionary<string, string> message,
+        string type,
+        bool dismissible = false,
+        string[]? pages = null) =>
         _sitewideBannerResolver.ResolveAsync(SitewideBannerSurface.EnrollmentChecker)
-            .Returns(new SitewideBannerState(enabled, message, type));
+            .Returns(new SitewideBannerState(enabled, message, type, dismissible, pages ?? Array.Empty<string>()));
 
     private Task<IActionResult> GetFeatures() =>
         _controller.GetFeatures(_featureManager, _settings, _outagePageStateResolver, _sitewideBannerResolver);
@@ -70,6 +75,17 @@ public class EnrollmentCheckerFeaturesEndpointTests
         Assert.Equal("error", response.SitewideBanner.Type);
         Assert.True(response.MaintenanceBanner.Enabled);
         Assert.Equal(DefaultMessage, response.MaintenanceBanner.Message);
+    }
+
+    [Fact]
+    public async Task GetFeatures_ReturnsDismissibleAndPagesInSitewideBanner()
+    {
+        UseBanner(enabled: true, DefaultMessage, "info", dismissible: true, pages: new[] { "/", "/check" });
+
+        var response = AssertOkResponse(await GetFeatures());
+
+        Assert.True(response.SitewideBanner.Dismissible);
+        Assert.Equal(new[] { "/", "/check" }, response.SitewideBanner.Pages);
     }
 
     [Fact]

@@ -15,10 +15,14 @@ public enum SitewideBannerSurface
 /// <param name="Enabled">True when the banner should be shown.</param>
 /// <param name="Message">Per-language copy keyed by lowercase ISO code; blank entries are removed.</param>
 /// <param name="Type">One of info, success, warning, error.</param>
+/// <param name="Dismissible">True when visitors can dismiss the banner.</param>
+/// <param name="Pages">App-relative paths the banner is limited to, trimmed with blanks removed; empty means every page.</param>
 public sealed record SitewideBannerState(
     bool Enabled,
     IReadOnlyDictionary<string, string> Message,
-    string Type);
+    string Type,
+    bool Dismissible,
+    IReadOnlyList<string> Pages);
 
 /// <summary>
 /// Resolves the sitewide banner for a surface from its feature flag and the hot-reloaded

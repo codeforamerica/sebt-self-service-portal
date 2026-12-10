@@ -56,7 +56,7 @@ public sealed class SitewideBannerResolver : ISitewideBannerResolver
         catch (Exception ex)
         {
             _logger.LogError(ex, "Sitewide banner configuration for {Surface} could not be read; serving it disabled", surface);
-            return new SitewideBannerState(false, new Dictionary<string, string>(), DefaultType);
+            return new SitewideBannerState(false, new Dictionary<string, string>(), DefaultType, false, Array.Empty<string>());
         }
 
         var enabled = await _featureManager.IsEnabledAsync(flagName);
@@ -64,7 +64,36 @@ public sealed class SitewideBannerResolver : ISitewideBannerResolver
             .Where(entry => !string.IsNullOrWhiteSpace(entry.Value))
             .ToDictionary(entry => entry.Key, entry => entry.Value);
 
-        return new SitewideBannerState(enabled, message, ResolveType(surface, surfaceSettings.Type));
+        var pages = (surfaceSettings.Pages ?? new List<string>())
+            .Where(page => !string.IsNullOrWhiteSpace(page))
+            .Select(page => page.Trim())
+            .ToList();
+
+        return new SitewideBannerState(
+            enabled,
+            message,
+            ResolveType(surface, surfaceSettings.Type),
+            ResolveDismissible(surface, surfaceSettings.Dismissible),
+            pages);
+    }
+
+    private bool ResolveDismissible(SitewideBannerSurface surface, string? configured)
+    {
+        if (string.IsNullOrWhiteSpace(configured))
+        {
+            return false;
+        }
+
+        if (bool.TryParse(configured.Trim(), out var dismissible))
+        {
+            return dismissible;
+        }
+
+        _logger.LogWarning(
+            "Sitewide banner dismissible value {Dismissible} for {Surface} is not true or false; serving it not dismissible",
+            configured,
+            surface);
+        return false;
     }
 
     private string ResolveType(SitewideBannerSurface surface, string? configured)

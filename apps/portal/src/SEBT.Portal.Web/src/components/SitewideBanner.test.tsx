@@ -8,6 +8,12 @@ import { server } from '@/mocks/server'
 
 import { SitewideBanner } from './SitewideBanner'
 
+const mockPathname = vi.hoisted(() => vi.fn(() => '/'))
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => mockPathname()
+}))
+
 // Must mirror useSitewideBanner's queryKey and polling cadence.
 const QUERY_KEY = ['sitewideBanner']
 const REFETCH_INTERVAL_MS = 60_000
@@ -37,6 +43,11 @@ async function waitForSettled(qc: QueryClient, status: 'success' | 'error') {
   await waitFor(() => expect(qc.getQueryState(QUERY_KEY)?.status).toBe(status))
 }
 
+// The banner is read in page order rather than announced as an alert, so find it by its copy.
+async function findBannerAlert(text: string | RegExp) {
+  return (await screen.findByText(text)).closest('.usa-alert')
+}
+
 async function advanceOnePollCycle() {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(REFETCH_INTERVAL_MS)
@@ -45,6 +56,7 @@ async function advanceOnePollCycle() {
 
 describe('SitewideBanner (portal)', () => {
   afterEach(async () => {
+    mockPathname.mockReturnValue('/')
     vi.useRealTimers()
     vi.restoreAllMocks()
     await act(async () => {
@@ -62,15 +74,26 @@ describe('SitewideBanner (portal)', () => {
   it('renders the configured override with its type', async () => {
     mockBanner({ enabled: true, message: { en: 'Override copy' }, type: 'success' })
     renderBanner()
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('Override copy')
-    expect(alert).toHaveClass('usa-alert--success')
+    expect(await findBannerAlert('Override copy')).toHaveClass('usa-alert--success')
   })
 
   it('falls back to the content-sheet copy when there is no override', async () => {
     mockBanner({ enabled: true, message: {}, type: 'info' })
     renderBanner()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Benefits')
+    expect(await findBannerAlert(/Benefits/)).toBeInTheDocument()
+  })
+
+  it('limits the banner to the pages it lists, using the current pathname', async () => {
+    mockBanner({ enabled: true, message: { en: 'Override copy' }, pages: ['/login'] })
+    mockPathname.mockReturnValue('/login')
+    const shown = renderBanner()
+    expect(await findBannerAlert('Override copy')).toBeInTheDocument()
+    shown.unmount()
+
+    mockPathname.mockReturnValue('/dashboard')
+    const { container, qc } = renderBanner()
+    await waitForSettled(qc, 'success')
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('renders nothing and warns when the initial request fails', async () => {

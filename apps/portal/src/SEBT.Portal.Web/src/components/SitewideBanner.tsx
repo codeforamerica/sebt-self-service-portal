@@ -2,6 +2,7 @@
 
 import { useSitewideBanner } from '@/features/sitewide-banner'
 import { SitewideBanner as SharedSitewideBanner } from '@sebt/design-system/client'
+import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
 /**
@@ -10,6 +11,7 @@ import { useEffect } from 'react'
  */
 export function SitewideBanner() {
   const { data, error, isStale } = useSitewideBanner()
+  const pathname = usePathname()
 
   useEffect(() => {
     if (!error) {
@@ -29,7 +31,9 @@ export function SitewideBanner() {
   return (
     <SharedSitewideBanner
       banner={data && !isStale ? data : null}
-      contentKey="alertSitewide"
+      contentKey="alertPortal"
+      pathname={pathname}
+      dismissStorageKey="sitewideBanner_portalDismissed"
     />
   )
 }

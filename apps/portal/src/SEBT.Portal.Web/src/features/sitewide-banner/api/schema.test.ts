@@ -7,9 +7,35 @@ describe('SitewideBannerResponseSchema', () => {
     const result = SitewideBannerResponseSchema.parse({
       enabled: true,
       message: { en: 'Hello', es: 'Hola' },
-      type: 'warning'
+      type: 'warning',
+      dismissible: true,
+      pages: ['/login']
     })
-    expect(result).toEqual({ enabled: true, message: { en: 'Hello', es: 'Hola' }, type: 'warning' })
+    expect(result).toEqual({
+      enabled: true,
+      message: { en: 'Hello', es: 'Hola' },
+      type: 'warning',
+      dismissible: true,
+      pages: ['/login']
+    })
+  })
+
+  it('defaults dismissible to false and pages to empty when absent', () => {
+    const result = SitewideBannerResponseSchema.parse({ enabled: true, message: {} })
+    expect(result.dismissible).toBe(false)
+    expect(result.pages).toEqual([])
+  })
+
+  it('degrades malformed dismissible and pages instead of failing', () => {
+    const result = SitewideBannerResponseSchema.safeParse({
+      enabled: true,
+      message: {},
+      dismissible: 'yes',
+      pages: 'login'
+    })
+    expect(result.success).toBe(true)
+    expect(result.data?.dismissible).toBe(false)
+    expect(result.data?.pages).toEqual([])
   })
 
   it('defaults the type to info when absent', () => {

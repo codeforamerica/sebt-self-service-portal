@@ -6,6 +6,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { server } from '../mocks/server'
 import { SitewideBanner } from './SitewideBanner'
 
+const mockPathname = vi.hoisted(() => vi.fn(() => '/'))
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => mockPathname()
+}))
+
 vi.mock('@/lib/stateConfig', () => ({
   getEnrollmentConfig: () => ({ apiBaseUrl: '' })
 }))
@@ -56,12 +62,17 @@ async function advanceOnePollCycle() {
   })
 }
 
+async function findBannerAlert(text: string | RegExp) {
+  return (await screen.findByText(text)).closest('.usa-alert')
+}
+
 function warnText(warn: { mock: { calls: unknown[][] } }) {
   return warn.mock.calls.map((call) => String(call[0])).join('\n')
 }
 
 describe('SitewideBanner (checker)', () => {
   afterEach(async () => {
+    mockPathname.mockReturnValue('/')
     vi.useRealTimers()
     vi.restoreAllMocks()
     await act(async () => {
@@ -76,12 +87,12 @@ describe('SitewideBanner (checker)', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('renders the configured message as an alert when the flag is on', async () => {
+  it('renders the configured message when the flag is on', async () => {
     mockFeatures(true)
     renderBanner()
-    // role="alert" (assertive live region) is the intended semantics for this
-    // banner; screen readers announce it immediately when it mounts.
-    expect(await screen.findByRole('alert')).toHaveTextContent(EN_COPY)
+    expect(await findBannerAlert(EN_COPY)).toBeInTheDocument()
+    // Like USWDS's site alert, it is read in page order rather than announced on every load.
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('prefers sitewideBanner over the legacy field and renders its type', async () => {
@@ -94,15 +105,32 @@ describe('SitewideBanner (checker)', () => {
       )
     )
     renderBanner()
-    const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('Sitewide copy')
-    expect(alert).toHaveClass('usa-alert--error')
+    expect(await findBannerAlert('Sitewide copy')).toHaveClass('usa-alert--error')
+  })
+
+  it('limits the banner to the pages it lists, using the current pathname', async () => {
+    server.use(
+      http.get('/api/enrollment/features', () =>
+        HttpResponse.json({
+          sitewideBanner: { enabled: true, message: { en: 'Sitewide copy' }, pages: ['/check'] }
+        })
+      )
+    )
+    mockPathname.mockReturnValue('/check')
+    const shown = renderBanner()
+    expect(await findBannerAlert('Sitewide copy')).toBeInTheDocument()
+    shown.unmount()
+
+    mockPathname.mockReturnValue('/other')
+    const { container, qc } = renderBanner()
+    await waitForSettled(qc, 'success')
+    expect(container).toBeEmptyDOMElement()
   })
 
   it('renders the legacy field as a warning when the API predates sitewideBanner', async () => {
     mockFeatures(true)
     renderBanner()
-    expect(await screen.findByRole('alert')).toHaveClass('usa-alert--warning')
+    expect(await findBannerAlert(EN_COPY)).toHaveClass('usa-alert--warning')
   })
 
   it('re-resolves the message when the language changes, without a refetch', async () => {

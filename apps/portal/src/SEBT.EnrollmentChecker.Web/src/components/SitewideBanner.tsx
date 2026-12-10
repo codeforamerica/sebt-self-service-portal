@@ -4,6 +4,7 @@ import { useCheckerFeatures } from '@/features/maintenance/hooks/useCheckerFeatu
 import { getEnrollmentConfig } from '@/lib/stateConfig'
 import type { SitewideBannerState } from '@sebt/design-system'
 import { SitewideBanner as SharedSitewideBanner } from '@sebt/design-system/client'
+import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
 
 /**
@@ -14,6 +15,7 @@ import { useEffect } from 'react'
 export function SitewideBanner() {
   const { apiBaseUrl } = getEnrollmentConfig()
   const { data, error, isStale } = useCheckerFeatures(apiBaseUrl)
+  const pathname = usePathname()
 
   useEffect(() => {
     if (!error) {
@@ -37,5 +39,12 @@ export function SitewideBanner() {
       (data.maintenanceBanner ? { ...data.maintenanceBanner, type: 'warning' } : null)
   }
 
-  return <SharedSitewideBanner banner={banner} />
+  return (
+    <SharedSitewideBanner
+      banner={banner}
+      contentKey="alertChecker"
+      pathname={pathname}
+      dismissStorageKey="sitewideBanner_checkerDismissed"
+    />
+  )
 }

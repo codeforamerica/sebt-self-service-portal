@@ -21,7 +21,9 @@ public class FeaturesControllerSitewideBannerTests
         _resolver.ResolveAsync(SitewideBannerSurface.Portal).Returns(new SitewideBannerState(
             true,
             new Dictionary<string, string> { ["en"] = "Heads up" },
-            "warning"));
+            "warning",
+            true,
+            new[] { "/login", "/" }));
 
         var result = await _controller.GetSitewideBanner(_resolver);
 
@@ -29,13 +31,15 @@ public class FeaturesControllerSitewideBannerTests
         Assert.True(response.Enabled);
         Assert.Equal("Heads up", response.Message["en"]);
         Assert.Equal("warning", response.Type);
+        Assert.True(response.Dismissible);
+        Assert.Equal(new[] { "/login", "/" }, response.Pages);
     }
 
     [Fact]
     public async Task GetSitewideBanner_WhenDisabled_ReturnsDisabledState()
     {
         _resolver.ResolveAsync(SitewideBannerSurface.Portal).Returns(
-            new SitewideBannerState(false, new Dictionary<string, string>(), "info"));
+            new SitewideBannerState(false, new Dictionary<string, string>(), "info", false, Array.Empty<string>()));
 
         var result = await _controller.GetSitewideBanner(_resolver);
 
@@ -43,6 +47,8 @@ public class FeaturesControllerSitewideBannerTests
         Assert.False(response.Enabled);
         Assert.Empty(response.Message);
         Assert.Equal("info", response.Type);
+        Assert.False(response.Dismissible);
+        Assert.Empty(response.Pages);
     }
 
     [Fact]

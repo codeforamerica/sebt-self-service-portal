@@ -60,7 +60,13 @@ describe('fetchCheckerFeatures', () => {
       )
     )
     const features = await fetchCheckerFeatures('')
-    expect(features.sitewideBanner).toEqual({ enabled: true, message: { en: 'hello' }, type: 'info' })
+    expect(features.sitewideBanner).toEqual({
+      enabled: true,
+      message: { en: 'hello' },
+      type: 'info',
+      dismissible: false,
+      pages: []
+    })
   })
 
   it('degrades an unknown sitewide banner type to info', async () => {
@@ -73,6 +79,30 @@ describe('fetchCheckerFeatures', () => {
     )
     const features = await fetchCheckerFeatures('')
     expect(features.sitewideBanner?.type).toBe('info')
+  })
+
+  it('parses dismissible and pages and degrades malformed values', async () => {
+    server.use(
+      http.get('/api/enrollment/features', () =>
+        HttpResponse.json({
+          sitewideBanner: { enabled: true, message: {}, dismissible: true, pages: ['/', '/check'] }
+        })
+      )
+    )
+    const features = await fetchCheckerFeatures('')
+    expect(features.sitewideBanner?.dismissible).toBe(true)
+    expect(features.sitewideBanner?.pages).toEqual(['/', '/check'])
+
+    server.use(
+      http.get('/api/enrollment/features', () =>
+        HttpResponse.json({
+          sitewideBanner: { enabled: true, message: {}, dismissible: 'yes', pages: 'login' }
+        })
+      )
+    )
+    const degraded = await fetchCheckerFeatures('')
+    expect(degraded.sitewideBanner?.dismissible).toBe(false)
+    expect(degraded.sitewideBanner?.pages).toEqual([])
   })
 
   it('parses a payload from an API that sends neither banner field', async () => {

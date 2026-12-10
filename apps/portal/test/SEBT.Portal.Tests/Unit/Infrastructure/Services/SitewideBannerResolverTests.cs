@@ -183,6 +183,8 @@ public class SitewideBannerResolverTests
         Assert.False(state.Enabled);
         Assert.Empty(state.Message);
         Assert.Equal("info", state.Type);
+        Assert.False(state.Dismissible);
+        Assert.Empty(state.Pages);
         VerifyLogged(LogLevel.Error);
     }
 
@@ -195,5 +197,59 @@ public class SitewideBannerResolverTests
 
         Assert.True(state.Enabled);
         Assert.Empty(state.Message);
+    }
+
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    [InlineData(" true ", true)]
+    [InlineData("false", false)]
+    [InlineData("", false)]
+    [InlineData("  ", false)]
+    [InlineData(null, false)]
+    public async Task Dismissible_IsReadLeniently_WithoutLoggingForValidOrBlankValues(string? configured, bool expected)
+    {
+        Configure(SitewideBannerSurface.Portal, s => s.Dismissible = configured);
+
+        var state = await CreateResolver().ResolveAsync(SitewideBannerSurface.Portal);
+
+        Assert.Equal(expected, state.Dismissible);
+        _logger.DidNotReceiveWithAnyArgs().Log(default, default, default!, default, default!);
+    }
+
+    [Fact]
+    public async Task Dismissible_UnparseableValueIsFalseAndLogsWarningNamingSurfaceAndValue()
+    {
+        Configure(SitewideBannerSurface.EnrollmentChecker, s => s.Dismissible = "yes");
+
+        var state = await CreateResolver().ResolveAsync(SitewideBannerSurface.EnrollmentChecker);
+
+        Assert.False(state.Dismissible);
+        _logger.Received(1).Log(
+            LogLevel.Warning,
+            Arg.Any<EventId>(),
+            Arg.Is<object>(o => o.ToString()!.Contains("yes") && o.ToString()!.Contains("EnrollmentChecker")),
+            Arg.Any<Exception?>(),
+            Arg.Any<Func<object, Exception?, string>>());
+    }
+
+    [Theory]
+    [InlineData(SitewideBannerSurface.Portal)]
+    [InlineData(SitewideBannerSurface.EnrollmentChecker)]
+    public async Task Pages_AreTrimmedAndBlankEntriesDropped(SitewideBannerSurface surface)
+    {
+        Configure(surface, s => s.Pages = new List<string> { " /login ", "", "   ", "/dashboard/" });
+
+        var state = await CreateResolver().ResolveAsync(surface);
+
+        Assert.Equal(new[] { "/login", "/dashboard/" }, state.Pages);
+    }
+
+    [Fact]
+    public async Task Pages_DefaultToEmpty()
+    {
+        var state = await CreateResolver().ResolveAsync(SitewideBannerSurface.Portal);
+
+        Assert.Empty(state.Pages);
     }
 }
