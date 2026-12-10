@@ -91,9 +91,30 @@ jobs:
       image_tag: ${{ github.sha }}
     secrets: inherit
 
+  # Off until the repository variable NC_ENABLED is 'true': the NC account, dev-nc
+  # GitHub environment, Doppler config and DNS delegation are set up by hand first.
+  plan-nc-shared:
+    needs: check-infra-changes
+    if: needs.check-infra-changes.outputs.changed == 'true' && vars.NC_ENABLED == 'true'
+    uses: ./.github/workflows/plan.yaml
+    with:
+      environment: dev-nc
+      config: dev-nc-shared
+    secrets: inherit
+
+  plan-nc:
+    needs: check-infra-changes
+    if: needs.check-infra-changes.outputs.changed == 'true' && vars.NC_ENABLED == 'true'
+    uses: ./.github/workflows/plan.yaml
+    with:
+      environment: dev-nc
+      config: dev-nc
+      image_tag: ${{ github.sha }}
+    secrets: inherit
+
   plan-comment:
-    needs: [plan-dc-shared, plan-dc, plan-co-shared, plan-co, plan-demo]
-    if: always() && (needs.plan-dc-shared.outputs.plan || needs.plan-dc.outputs.plan || needs.plan-co-shared.outputs.plan || needs.plan-co.outputs.plan || needs.plan-demo.outputs.plan)
+    needs: [plan-dc-shared, plan-dc, plan-co-shared, plan-co, plan-demo, plan-nc-shared, plan-nc]
+    if: always() && (needs.plan-dc-shared.outputs.plan || needs.plan-dc.outputs.plan || needs.plan-co-shared.outputs.plan || needs.plan-co.outputs.plan || needs.plan-demo.outputs.plan || needs.plan-nc-shared.outputs.plan || needs.plan-nc.outputs.plan)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -107,6 +128,8 @@ jobs:
           CO_SHARED_PLAN: ${{ needs.plan-co-shared.outputs.plan }}
           CO_PLAN: ${{ needs.plan-co.outputs.plan }}
           DEMO_PLAN: ${{ needs.plan-demo.outputs.plan }}
+          NC_SHARED_PLAN: ${{ needs.plan-nc-shared.outputs.plan }}
+          NC_PLAN: ${{ needs.plan-nc.outputs.plan }}
         with:
           script: |
             const postPlanComment = require('./.github/workflows/scripts/post-plan-comment.js');
@@ -340,9 +363,39 @@ jobs:
       register_keycloak_host: true
     secrets: inherit
 
+  # The network, logging, bastion, RDS instance and Keycloak in the NC account.
+  # Off until NC_ENABLED is 'true', like plan-nc-shared.
+  deploy-nc-shared:
+    if: github.event_name != 'pull_request' && vars.NC_ENABLED == 'true'
+    uses: ./.github/workflows/deploy-config.yaml
+    with:
+      environment: dev-nc
+      config: dev-nc-shared
+    secrets: inherit
+
+  publish-nc:
+    if: github.event_name != 'pull_request' && vars.NC_ENABLED == 'true'
+    needs: build
+    uses: ./.github/workflows/publish-images.yaml
+    with:
+      environment: dev-nc
+      image_tag: ${{ needs.build.outputs.image_tag }}
+    secrets: inherit
+
+  deploy-nc:
+    if: github.event_name != 'pull_request' && vars.NC_ENABLED == 'true'
+    needs: [build, publish-nc, deploy-nc-shared]
+    uses: ./.github/workflows/deploy-config.yaml
+    with:
+      environment: dev-nc
+      config: dev-nc
+      image_tag: ${{ needs.build.outputs.image_tag }}
+      register_keycloak_host: true
+    secrets: inherit
+
   create-deployment-record:
-    needs: [deploy-dc, deploy-co, deploy-demo]
-    if: always() && (needs.deploy-dc.result == 'success' || needs.deploy-co.result == 'success' || needs.deploy-demo.result == 'success')
+    needs: [deploy-dc, deploy-co, deploy-demo, deploy-nc]
+    if: always() && (needs.deploy-dc.result == 'success' || needs.deploy-co.result == 'success' || needs.deploy-demo.result == 'success' || needs.deploy-nc.result == 'success')
     runs-on: ubuntu-latest
     permissions:
       deployments: write
@@ -358,6 +411,7 @@ jobs:
               'deploy-dc': 'dev-dc',
               'deploy-co': 'dev-co',
               'deploy-demo': 'dev-demo',
+              'deploy-nc': 'dev-nc',
             };
             const jobs = JSON.parse(process.env.DEPLOY_JOBS);
             const ref = context.sha;
