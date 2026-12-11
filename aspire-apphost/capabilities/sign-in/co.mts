@@ -142,14 +142,23 @@ async function provision({ builder, config }: SignInContext): Promise<SignInCapa
       refExpr`http://${portalHost}:${portalPort}`,
     );
 
+    const callbackUri = sharesGraph
+      ? refExpr`http://${portalHost}:${portalPort}/callback`
+      : refExpr`${portalEndpoint}/callback`;
+
     return {
       settings: [
         {
           key: "Oidc__CallbackRedirectUri",
-          value: sharesGraph
-            ? refExpr`http://${portalHost}:${portalPort}/callback`
-            : refExpr`${portalEndpoint}/callback`,
+          value: callbackUri,
           why: "Where the API sends the browser after the IdP round trip, on a port that Aspire allocates.",
+        },
+        // The API falls back to the callback above only when this key is null, so a value
+        // in a developer's appsettings file would otherwise win.
+        {
+          key: "Oidc__StepUp__RedirectUri",
+          value: callbackUri,
+          why: "Step-up returns to the same callback, whatever a local appsettings file says.",
         },
       ],
       // src/proxy.ts reads OIDC_ISSUER_ORIGIN and puts it in the connect-src and the
