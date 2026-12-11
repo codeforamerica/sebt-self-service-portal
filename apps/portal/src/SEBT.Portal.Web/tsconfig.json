@@ -48,14 +48,5 @@
     ".next-dev-co/types/**/*.ts",
     ".next-dev-co/dev/types/**/*.ts"
   ],
-  "exclude": [
-    "node_modules",
-    ".next",
-    ".next-dev-dc",
-    ".next-dev-co",
-    "out",
-    "dist",
-    "e2e",
-    "playwright.config.ts"
-  ]
+  "exclude": ["node_modules", ".next", ".next-dev-*", "out", "dist", "e2e", "playwright.config.ts"]
 }

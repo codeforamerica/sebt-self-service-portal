@@ -62,8 +62,7 @@
   "exclude": [
     "node_modules",
     ".next",
-    ".next-dev-dc",
-    ".next-dev-co",
+    ".next-dev-*",
     "out",
     "dist",
     "e2e"
