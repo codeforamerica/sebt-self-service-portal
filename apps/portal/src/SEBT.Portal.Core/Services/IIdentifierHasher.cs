@@ -28,6 +28,14 @@ public interface IIdentifierHasher
     string? HashForStorage(string? value);
 
     /// <summary>
+    /// Hashes a value with the storage key and no normalization, so values that differ only by
+    /// dashes or whitespace (such as emails) hash differently.
+    /// </summary>
+    /// <param name="plaintext">The plaintext value to hash exactly as given.</param>
+    /// <returns>The HMAC-SHA256 hash as a 64-character hex string, or null if input is null/whitespace.</returns>
+    string? HashExact(string? plaintext);
+
+    /// <summary>
     /// Hashes a value for emission to analytics tools. Skips the storage-side
     /// normalization (no trim, no dash/space stripping) and returns lowercase
     /// hex so external pipelines can reproduce the digest from a published
