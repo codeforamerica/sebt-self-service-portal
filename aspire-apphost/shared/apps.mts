@@ -123,7 +123,7 @@ export async function addPortal(
     .waitFor(api);
 
   if (config.scope.nextDistDir) {
-    // Two dev servers share one source folder, so each writes to its own build folder.
+    // One dev server per state runs from this folder, so each writes to its own build folder.
     await web.withEnvironment("NEXT_DIST_DIR", config.scope.nextDistDir);
     // The theme file exists only after the portal's `predev` generators finish.
     await web.withHttpHealthCheck({

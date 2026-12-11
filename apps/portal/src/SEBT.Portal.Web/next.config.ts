@@ -8,7 +8,7 @@ const withBundleAnalyzer = bundleAnalyzer({
 })
 
 const nextConfig: NextConfig = {
-  // Two dev servers share this source folder, so each needs its own build folder.
+  // Under aspire:all one dev server per state runs from this folder, so each needs its own build folder.
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // NOTE: @sebt/design-system is NOT in transpilePackages. Turbopack handles
   // TypeScript natively. Using transpilePackages caused the entire barrel to
