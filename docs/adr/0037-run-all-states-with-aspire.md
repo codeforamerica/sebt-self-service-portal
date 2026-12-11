@@ -39,4 +39,4 @@ Within each state of the all-states graph, the portal waits for the API's `/heal
 ## Follow-ups
 
 - Investigate intermittent macOS `dotnet` crashes (`SIGSEGV` in `libcoreclr.dylib`) during connector builds and API starts.
-- When adding a state, update `include` for its generated types and `exclude` for its `.next-dev-<state>` directory in both web apps' `tsconfig.json` files.
+- When adding a state, update `include` for its generated types in both web apps' `tsconfig.json` files.
