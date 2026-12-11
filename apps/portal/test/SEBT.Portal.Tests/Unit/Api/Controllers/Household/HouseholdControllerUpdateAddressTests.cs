@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -44,6 +45,9 @@ public class HouseholdControllerUpdateAddressTests
             State = "DC",
             PostalCode = "20001-1234"
         };
+
+    private static JsonElement SerializeBody(object? value) =>
+        JsonSerializer.SerializeToElement(value, value!.GetType(), new JsonSerializerOptions(JsonSerializerDefaults.Web));
 
     [Fact]
     public void UpdateAddress_RequiresAuthorization()
@@ -188,6 +192,79 @@ public class HouseholdControllerUpdateAddressTests
         Assert.Equal("blocked", response.Reason);
         Assert.Equal("This address cannot receive mail.", response.Message);
         Assert.Null(response.SuggestedAddress);
+    }
+
+    [Fact]
+    public async Task UpdateAddress_SerializesMaxStreetAddressLength_WhenStreetIsTooLong()
+    {
+        var controller = CreateController();
+        _commandHandler.Handle(Arg.Any<UpdateAddressCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result<AddressValidationResult>.Success(
+                AddressValidationResult.Invalid(
+                    "Enter a street address shorter than 25 characters.", "too_long", maxStreetAddressLength: 25)));
+
+        var result = await controller.UpdateAddress(CreateRequest(), _commandHandler, CancellationToken.None);
+
+        var body = SerializeBody(Assert.IsType<UnprocessableEntityObjectResult>(result).Value);
+        Assert.Equal(25, body.GetProperty("maxStreetAddressLength").GetInt32());
+    }
+
+    [Fact]
+    public async Task UpdateAddress_SerializesMaxStreetAddressLength_WhenStreetIsAbbreviated()
+    {
+        var controller = CreateController();
+        _commandHandler.Handle(Arg.Any<UpdateAddressCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result<AddressValidationResult>.Success(
+                AddressValidationResult.Suggestion(CreateAddress(), "abbreviated", maxStreetAddressLength: 30)));
+
+        var result = await controller.UpdateAddress(CreateRequest(), _commandHandler, CancellationToken.None);
+
+        var body = SerializeBody(Assert.IsType<UnprocessableEntityObjectResult>(result).Value);
+        Assert.Equal(30, body.GetProperty("maxStreetAddressLength").GetInt32());
+    }
+
+    [Fact]
+    public async Task UpdateAddress_OmitsMaxStreetAddressLength_WhenAddressIsBlocked()
+    {
+        var controller = CreateController();
+        _commandHandler.Handle(Arg.Any<UpdateAddressCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result<AddressValidationResult>.Success(
+                AddressValidationResult.Invalid("This address cannot receive mail.", "blocked")));
+
+        var result = await controller.UpdateAddress(CreateRequest(), _commandHandler, CancellationToken.None);
+
+        var body = SerializeBody(Assert.IsType<UnprocessableEntityObjectResult>(result).Value);
+        Assert.Equal("blocked", body.GetProperty("reason").GetString());
+        Assert.False(body.TryGetProperty("maxStreetAddressLength", out _));
+    }
+
+    [Fact]
+    public async Task UpdateAddress_OmitsMaxStreetAddressLength_WhenSuggestionIsANormalization()
+    {
+        var controller = CreateController();
+        _commandHandler.Handle(Arg.Any<UpdateAddressCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result<AddressValidationResult>.Success(
+                AddressValidationResult.Suggestion(CreateAddress(), "suggested")));
+
+        var result = await controller.UpdateAddress(CreateRequest(), _commandHandler, CancellationToken.None);
+
+        var body = SerializeBody(Assert.IsType<UnprocessableEntityObjectResult>(result).Value);
+        Assert.Equal("suggested", body.GetProperty("reason").GetString());
+        Assert.False(body.TryGetProperty("maxStreetAddressLength", out _));
+    }
+
+    [Fact]
+    public async Task UpdateAddress_OmitsMaxStreetAddressLength_WhenAddressIsValid()
+    {
+        var controller = CreateController();
+        _commandHandler.Handle(Arg.Any<UpdateAddressCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result<AddressValidationResult>.Success(AddressValidationResult.Valid(CreateAddress())));
+
+        var result = await controller.UpdateAddress(CreateRequest(), _commandHandler, CancellationToken.None);
+
+        var body = SerializeBody(Assert.IsType<OkObjectResult>(result).Value);
+        Assert.Equal("valid", body.GetProperty("status").GetString());
+        Assert.False(body.TryGetProperty("maxStreetAddressLength", out _));
     }
 
     [Fact]

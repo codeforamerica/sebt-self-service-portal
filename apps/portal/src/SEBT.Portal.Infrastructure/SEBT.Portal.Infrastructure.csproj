@@ -55,6 +55,9 @@
            NuGetAudit restores clean after GHSA-846f-f764-76mx (fixed in 10.0.13). Remove the
            pin once both depend on a patched version. -->
       <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+      <!-- Transitive dependency of Microsoft.IdentityModel.Tokens; pinned for GHSA-jhxf-6qff-p2jg
+           (fixed in 10.0.16). Remove the pin once IdentityModel depends on a patched version. -->
+      <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     </ItemGroup>
 
   <!-- State connector contract lives in-repo (apps/connectors/state). Reference the project

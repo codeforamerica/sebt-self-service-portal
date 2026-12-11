@@ -123,6 +123,52 @@ function getPostalInput() {
   return screen.getByRole('textbox', { name: /zip code/i })
 }
 
+const LONG_STREET = '1234567890 Northeast Pennsylvania Ave NW'
+
+// Stand-in texts keep assertions independent of the content sheet's wording.
+async function withStreetLengthTexts(
+  texts: { validationStreetAddress: string; alertBody: string },
+  run: () => Promise<void>
+) {
+  const original = structuredClone(i18n.getResourceBundle('en', 'confirmInfo')) as Record<
+    string,
+    string
+  >
+  i18n.removeResourceBundle('en', 'confirmInfo')
+  i18n.addResourceBundle('en', 'confirmInfo', { ...original, ...texts }, true, true)
+  try {
+    await run()
+  } finally {
+    i18n.removeResourceBundle('en', 'confirmInfo')
+    i18n.addResourceBundle('en', 'confirmInfo', original, true, true)
+  }
+}
+
+function answerTooLong(maxStreetAddressLength?: number) {
+  const counter = { requests: 0 }
+  server.use(
+    http.put('/api/household/address', () => {
+      counter.requests += 1
+      return HttpResponse.json(
+        {
+          status: 'invalid',
+          reason: 'too_long',
+          message: 'Enter a street address shorter than 30 characters.',
+          ...(maxStreetAddressLength === undefined ? {} : { maxStreetAddressLength })
+        },
+        { status: 422 }
+      )
+    })
+  )
+  return counter
+}
+
+async function submitLongStreet(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(getStreetInput(), LONG_STREET)
+  await user.type(getPostalInput(), '20001')
+  await user.click(screen.getByRole('button', { name: /continue/i }))
+}
+
 describe('AddressForm', () => {
   beforeEach(() => {
     mockPush.mockClear()
@@ -388,87 +434,97 @@ describe('AddressForm', () => {
     expect(errorMessages.length).toBeGreaterThanOrEqual(1)
   })
 
-  it('shows inline error when backend rejects an unabbreviatable long address', async () => {
+  // --- Street length: the API holds the limit, the form holds none ---
+
+  it('sends a street longer than 30 characters to the API and moves on when it is accepted', async () => {
+    let requests = 0
     server.use(
-      http.put('/api/household/address', () =>
-        HttpResponse.json(
-          {
-            status: 'invalid',
-            reason: 'too_long',
-            message: 'Enter a street address shorter than 30 characters.'
-          },
-          { status: 422 }
-        )
-      )
+      http.put('/api/household/address', () => {
+        requests += 1
+        return HttpResponse.json({ status: 'valid' }, { status: 200 })
+      })
     )
 
     const { user } = renderForm()
-
-    await user.type(getStreetInput(), '1234567890 Northeast Pennsylvania Ave NW')
-    await user.type(getPostalInput(), '20001')
-
-    const submitButton = screen.getByRole('button', { name: /continue/i })
-    await user.click(submitButton)
+    await submitLongStreet(user)
 
     await waitFor(() => {
-      const inlineError = document.querySelector('.usa-error-message')
-      expect(inlineError).toBeInTheDocument()
-      expect(inlineError).toHaveTextContent(/shorter than 30 characters/i)
+      expect(mockPush).toHaveBeenCalledWith('/profile/address/replacement-cards')
     })
+    expect(requests).toBe(1)
+    expect(document.querySelector('.usa-error-message')).not.toBeInTheDocument()
   })
 
-  it('shows built-in street-length copy when confirmInfo.helperStreetAddress is missing from the bundle', async () => {
-    // The DC sheet marks this key !N/A!, so a DC bundle omits it entirely.
-    const bundle = i18n.getResourceBundle('en', 'confirmInfo')
-    const withoutKey = structuredClone(bundle) as Record<string, string>
-    delete withoutKey.helperStreetAddress
-    i18n.removeResourceBundle('en', 'confirmInfo')
-    i18n.addResourceBundle('en', 'confirmInfo', withoutKey, true, true)
+  it('shows the limit the API sends in the field error and the banner', async () => {
+    const api = answerTooLong(25)
 
-    try {
-      const { user } = renderForm()
+    await withStreetLengthTexts(
+      {
+        validationStreetAddress: 'Street limit is {{limit}} characters.',
+        alertBody: 'Address problem. The limit is {{limit}}.'
+      },
+      async () => {
+        const { user } = renderForm()
+        await submitLongStreet(user)
 
-      await user.type(getStreetInput(), '1234567890 Northeast Pennsylvania Ave NW')
-      await user.type(getPostalInput(), '20001')
-      await user.click(screen.getByRole('button', { name: /continue/i }))
+        await waitFor(() => {
+          expect(document.querySelector('.usa-error-message')).toHaveTextContent(
+            'Street limit is 25 characters.'
+          )
+        })
+        expect(document.getElementById('site-alerts')).toHaveTextContent(
+          'Address problem. The limit is 25.'
+        )
+        expect(api.requests).toBe(1)
+      }
+    )
+  })
 
-      await waitFor(() => {
-        const inlineError = document.querySelector('.usa-error-message')
-        expect(inlineError).toBeInTheDocument()
-        expect(inlineError).toHaveTextContent(/shorter than 30 characters/i)
-      })
-    } finally {
-      i18n.removeResourceBundle('en', 'confirmInfo')
-      i18n.addResourceBundle('en', 'confirmInfo', bundle, true, true)
-    }
+  it('shows street-length texts that have no placeholder unchanged', async () => {
+    const api = answerTooLong(25)
+
+    await withStreetLengthTexts(
+      { validationStreetAddress: 'That street is too long.', alertBody: 'Address problem.' },
+      async () => {
+        const { user } = renderForm()
+        await submitLongStreet(user)
+
+        await waitFor(() => {
+          expect(document.querySelector('.usa-error-message')).toHaveTextContent(
+            'That street is too long.'
+          )
+        })
+        expect(document.getElementById('site-alerts')).toHaveTextContent('Address problem.')
+        expect(api.requests).toBe(1)
+      }
+    )
+  })
+
+  it('shows the general error when a too_long answer carries no limit', async () => {
+    const api = answerTooLong()
+
+    const { user } = renderForm()
+    await submitLongStreet(user)
+
+    await waitFor(() => {
+      expect(screen.getByText(/an error occurred on our end/i)).toBeInTheDocument()
+    })
+    expect(api.requests).toBe(1)
+    expect(document.querySelector('.usa-error-message')).not.toBeInTheDocument()
+    expect(document.getElementById('site-alerts')).toBeEmptyDOMElement()
   })
 
   it('shows page-level error alert with contact link when backend rejects an unabbreviatable long address', async () => {
-    server.use(
-      http.put('/api/household/address', () =>
-        HttpResponse.json(
-          {
-            status: 'invalid',
-            reason: 'too_long',
-            message: 'Enter a street address shorter than 30 characters.'
-          },
-          { status: 422 }
-        )
-      )
-    )
+    const api = answerTooLong(30)
 
     const { user } = renderForm()
-
-    await user.type(getStreetInput(), '1234567890 Northeast Pennsylvania Ave NW')
-    await user.type(getPostalInput(), '20001')
-
-    const submitButton = screen.getByRole('button', { name: /continue/i })
-    await user.click(submitButton)
+    await submitLongStreet(user)
 
     await waitFor(() => {
       const siteAlerts = document.getElementById('site-alerts')!
       expect(siteAlerts.textContent).toContain('issue with the address')
     })
+    expect(api.requests).toBe(1)
 
     const siteAlerts = document.getElementById('site-alerts')!
     const contactLink = siteAlerts.querySelector('a.usa-link')
@@ -479,11 +535,70 @@ describe('AddressForm', () => {
     expect(contactLink).toHaveAttribute('data-analytics-cta-destination-type', 'external_only')
   })
 
-  // TODO: Re-enable once the local 30-char validation in AddressForm.validate() is
-  // removed (or made conditional). The component currently rejects long street
-  // addresses client-side, so the API mock is never called and routing never happens.
-  // See AddressForm.tsx:124 — "Backend does not yet enforce this limit".
-  it.skip('routes to Suggested Address when backend returns an abbreviation for a long DC street', async () => {
+  it('removes the street-length banner on the next submit that is not too_long', async () => {
+    let requests = 0
+    server.use(
+      http.put('/api/household/address', () => {
+        requests += 1
+        return requests === 1
+          ? HttpResponse.json(
+              { status: 'invalid', reason: 'too_long', maxStreetAddressLength: 30 },
+              { status: 422 }
+            )
+          : HttpResponse.json({ status: 'valid' }, { status: 200 })
+      })
+    )
+
+    const { user } = renderForm()
+    await submitLongStreet(user)
+
+    await waitFor(() => {
+      expect(document.getElementById('site-alerts')).not.toBeEmptyDOMElement()
+    })
+
+    await user.clear(getStreetInput())
+    await user.type(getStreetInput(), '123 Main St NW')
+    await user.click(screen.getByRole('button', { name: /continue/i }))
+
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith('/profile/address/replacement-cards')
+    })
+    expect(document.getElementById('site-alerts')).toBeEmptyDOMElement()
+    expect(document.querySelector('.usa-error-message')).not.toBeInTheDocument()
+  })
+
+  it('removes the street-length error and banner when the user edits the street', async () => {
+    const api = answerTooLong(30)
+
+    const { user } = renderForm()
+    await submitLongStreet(user)
+
+    await waitFor(() => {
+      expect(document.getElementById('site-alerts')).not.toBeEmptyDOMElement()
+    })
+
+    await user.type(getStreetInput(), '{Backspace}')
+
+    expect(document.getElementById('site-alerts')).toBeEmptyDOMElement()
+    expect(document.querySelector('.usa-error-message')).not.toBeInTheDocument()
+    expect(api.requests).toBe(1)
+  })
+
+  it('keeps a required-field error on the street while the user types', async () => {
+    const { user } = renderForm()
+    await user.click(screen.getByRole('button', { name: /continue/i }))
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.usa-error-message').length).toBeGreaterThan(0)
+    })
+    const errorsBeforeTyping = document.querySelectorAll('.usa-error-message').length
+
+    await user.type(getStreetInput(), '1')
+
+    expect(document.querySelectorAll('.usa-error-message')).toHaveLength(errorsBeforeTyping)
+  })
+
+  it('routes to Suggested Address when backend returns an abbreviation for a long DC street', async () => {
     server.use(
       http.put('/api/household/address', () => {
         return HttpResponse.json(
@@ -491,12 +606,13 @@ describe('AddressForm', () => {
             status: 'suggestion',
             reason: 'abbreviated',
             suggestedAddress: {
-              streetAddress1: '2100 MLK JR Avenue SE',
+              streetAddress1: '1234 MLK JR Avenue SE',
               streetAddress2: null,
               city: 'Washington',
               state: 'DC',
               postalCode: '20020'
-            }
+            },
+            maxStreetAddressLength: 30
           },
           { status: 422 }
         )
@@ -505,8 +621,8 @@ describe('AddressForm', () => {
 
     const { user } = renderForm()
 
-    // 36 chars: longer than the 30-char DC limit, abbreviates to "2100 MLK JR Avenue SE" (21).
-    await user.type(getStreetInput(), '2100 Martin Luther King Jr Avenue SE')
+    // 36 characters, over DC's limit of 30. The API shortens it to "1234 MLK JR Avenue SE".
+    await user.type(getStreetInput(), '1234 Martin Luther King Jr Avenue SE')
     await user.clear(getPostalInput())
     await user.type(getPostalInput(), '20020')
 
@@ -515,27 +631,6 @@ describe('AddressForm', () => {
 
     await waitFor(() => {
       expect(mockPush).toHaveBeenCalledWith('/profile/address/suggested-address')
-    })
-  })
-
-  it('allows street address of exactly 30 characters', async () => {
-    server.use(
-      http.put('/api/household/address', () => {
-        return HttpResponse.json({ status: 'valid' }, { status: 200 })
-      })
-    )
-
-    const { user } = renderForm()
-
-    // Exactly 30 characters
-    await user.type(getStreetInput(), '123456789012345678901234567890')
-    await user.type(getPostalInput(), '20001')
-
-    const submitButton = screen.getByRole('button', { name: /continue/i })
-    await user.click(submitButton)
-
-    await waitFor(() => {
-      expect(mockPush).toHaveBeenCalledWith('/profile/address/replacement-cards')
     })
   })
 
@@ -631,20 +726,18 @@ describe('AddressForm', () => {
 
   // --- Client-side validation analytics ---
 
-  it('emits a validation error (TOO_LONG, streetAddress1) and makes no backend call for an over-length street', async () => {
+  it('reports TOO_LONG on the submit event, not as a client validation error, for an over-length street', async () => {
+    const api = answerTooLong(30)
     const { user } = renderForm()
 
-    await user.type(getStreetInput(), '1234567890 Northeast Pennsylvania Avenue NW')
-    await user.type(getPostalInput(), '20001')
-
-    await user.click(screen.getByRole('button', { name: /continue/i }))
+    await submitLongStreet(user)
 
     await waitFor(() => {
-      expect(mockTrackEvent).toHaveBeenCalledWith(AnalyticsEvents.ADDRESS_UPDATE_VALIDATION_ERROR)
+      expect(mockTrackEvent).toHaveBeenCalledWith(AnalyticsEvents.ADDRESS_UPDATE_SUBMIT)
     })
+    expect(api.requests).toBe(1)
     expect(mockSetPageData).toHaveBeenCalledWith('error_code', 'TOO_LONG')
-    expect(mockSetPageData).toHaveBeenCalledWith('field_name', 'streetAddress1')
-    expect(mockTrackEvent).not.toHaveBeenCalledWith(AnalyticsEvents.ADDRESS_UPDATE_SUBMIT)
+    expect(mockTrackEvent).not.toHaveBeenCalledWith(AnalyticsEvents.ADDRESS_UPDATE_VALIDATION_ERROR)
   })
 
   it('emits a validation error (REQUIRED, city) and makes no backend call for a missing city', async () => {
