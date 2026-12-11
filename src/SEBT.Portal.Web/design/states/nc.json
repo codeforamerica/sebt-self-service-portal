@@ -2119,7 +2119,7 @@
     },
     "theme-button-border-radius": {
       "$type": "borderRadius",
-      "$value": "{md}"
+      "$value": "{pill}"
     },
     "theme-global-paragraph-styles": {
       "$type": "boolean",
