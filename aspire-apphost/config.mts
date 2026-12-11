@@ -4,13 +4,16 @@
 // change is declared here, with its default. A resource module gets the resolved
 // configuration, and it does not read the environment.
 //
-// The launch command selects the state, and the run time does not. The commands are
-// `pnpm aspire:dc` and `pnpm aspire:co`. STATE decides which resources exist, and Aspire
-// composes the resource graph one time at start. Thus a new state needs a new start of
-// the AppHost.
+// The launch command selects the states, and the run time does not. The commands are
+// `pnpm aspire:dc`, `pnpm aspire:co`, and `pnpm aspire:all`. STATE decides which
+// resources exist, and Aspire composes the resource graph one time at start. Thus a new
+// state needs a new start of the AppHost.
 
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
+
+import { scopeFor } from "./scope.mjs";
+import type { StateScope } from "./scope.mjs";
 
 export type SupportedState = "dc" | "co";
 
@@ -26,8 +29,10 @@ export const dopplerProject = "safety-net-sebt-self-service-portal";
 export const dopplerEnvironment = "local";
 
 export interface AppHostConfig {
-  /** The state whose resource graph this AppHost composes. */
+  /** The state that this configuration describes. */
   state: SupportedState;
+  /** The names and values that keep this state apart from the others in one graph. */
+  scope: StateScope;
   /**
    * The SA password for the 2 SQL Server instances. It agrees with compose.yaml and
    * appsettings.json. A deployed environment does not use it.
@@ -67,18 +72,22 @@ export function parseUseDoppler(raw: string | undefined): boolean {
   );
 }
 
-function resolveState(): SupportedState {
+/** Unset means dc. `all` means every supported state, in the order of supportedStates. */
+export function parseStates(raw: string | undefined): readonly SupportedState[] {
   // The default is dc. This agrees with `${STATE:-dc}` in compose.yaml and with
   // `pnpm dev`.
-  const requested = (process.env.STATE ?? "dc").toLowerCase();
+  const requested = (raw ?? "dc").trim().toLowerCase();
 
+  if (requested === "all") {
+    return supportedStates;
+  }
   if (!supportedStates.includes(requested as SupportedState)) {
     throw new Error(
-      `Unsupported STATE '${requested}'. Supported states: ${supportedStates.join(", ")}.`,
+      `Unsupported STATE '${requested}'. Supported values: ${[...supportedStates, "all"].join(", ")}.`,
     );
   }
 
-  return requested as SupportedState;
+  return [requested as SupportedState];
 }
 
 function resolveDcConnectorPath(state: SupportedState): string {
@@ -97,15 +106,16 @@ function resolveDcConnectorPath(state: SupportedState): string {
   return path;
 }
 
-export function loadConfig(): AppHostConfig {
-  const state = resolveState();
+export function loadConfigs(): AppHostConfig[] {
+  const states = parseStates(process.env.STATE);
 
-  return {
+  return states.map((state) => ({
     state,
+    scope: scopeFor(state, states),
     sqlPassword: process.env.MSSQL_SA_PASSWORD ?? "YourStrong@Passw0rd",
     redisPassword: process.env.REDIS_PASSWORD ?? "LocalDevRedis1!",
     dcConnectorPath: resolveDcConnectorPath(state),
     dashboardOtlpEndpoint: process.env.ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL,
     useDoppler: parseUseDoppler(process.env.USE_DOPPLER),
-  };
+  }));
 }

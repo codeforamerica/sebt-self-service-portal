@@ -17,7 +17,7 @@ export default defineConfig({
     css: true,
     // Support co-located tests: tests next to components in src/
     include: ['src/**/*.test.{ts,tsx}'],
-    exclude: ['e2e/**', 'node_modules/**', '.next/**'],
+    exclude: ['e2e/**', 'node_modules/**', '.next/**', '.next-dev-*/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'json-summary', 'html'],
@@ -27,6 +27,7 @@ export default defineConfig({
         '**/*.config.*',
         '**/*.d.ts',
         '.next/',
+        '.next-dev-*/',
         // Exclude test files from coverage
         '**/*.test.{ts,tsx}'
       ]

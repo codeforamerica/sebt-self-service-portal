@@ -1,6 +1,6 @@
-// The database of the portal. Each state uses it, and no state changes it. A capability
-// that needs its own database makes one, and ../capabilities/household-source/dc.mts is
-// the example.
+// The portal database of each state. Each state uses its own, and no state changes it.
+// A capability that needs its own database makes one, and
+// ../capabilities/household-source/dc.mts is the example.
 
 import type {
   DistributedApplicationBuilder,
@@ -10,19 +10,22 @@ import type {
 } from "../.aspire/modules/aspire.mjs";
 import type { AppHostConfig } from "../config.mjs";
 
-export interface PortalDatabase {
-  /** SQL Server instance that holds the database of the portal. */
+export interface SqlServer {
+  /** SQL Server instance that holds the portal database of each state. */
   sql: SqlServerServerResource;
-  /** The application database of the portal. EF Core migrations apply when the API starts. */
-  portalDb: SqlServerDatabaseResource;
   /** A capability that makes its own SQL Server uses this parameter again. */
   saPassword: ParameterResource;
 }
 
-export async function addPortalDatabase(
+export interface PortalDatabase extends SqlServer {
+  /** The application database of the portal. EF Core migrations apply when the API starts. */
+  portalDb: SqlServerDatabaseResource;
+}
+
+export async function addSqlServer(
   builder: DistributedApplicationBuilder,
   config: AppHostConfig,
-): Promise<PortalDatabase> {
+): Promise<SqlServer> {
   // This password is explicit, and Aspire does not make one. The value must stay the
   // same. Thus the persistent data volume continues to accept it, and an external tool
   // connects with no change.
@@ -46,11 +49,18 @@ export async function addPortalDatabase(
     // makes the container. Thus a new value of MSSQL_SA_PASSWORD needs a new container.
     .withPersistentLifetime();
 
+  return { sql, saPassword };
+}
+
+export async function addPortalDatabase(
+  server: SqlServer,
+  config: AppHostConfig,
+): Promise<PortalDatabase> {
   // The resource name is in kebab-case for the dashboard. Connection strings and EF Core
   // migrations use `databaseName`.
-  const portalDb = await sql.addDatabase("portal-db", {
-    databaseName: "SebtPortal",
+  const portalDb = await server.sql.addDatabase(config.scope.resourceName("portal-db"), {
+    databaseName: config.scope.portalDatabaseName,
   });
 
-  return { sql, portalDb, saPassword };
+  return { ...server, portalDb };
 }
