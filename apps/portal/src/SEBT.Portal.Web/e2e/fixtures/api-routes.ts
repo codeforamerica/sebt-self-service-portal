@@ -129,6 +129,15 @@ export async function setupApiRoutes(page: Page, overrides: ApiRouteOverrides = 
     })
   })
 
+  // The sub-path is not matched by the '**/api/features*' glob below.
+  await page.route('**/api/features/sitewide-banner*', (route) => {
+    void route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ enabled: false, message: {}, type: 'info' })
+    })
+  })
+
   await page.route('**/api/features*', (route) => {
     void route.fulfill({
       status: 200,

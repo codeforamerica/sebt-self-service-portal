@@ -6,7 +6,9 @@ import { skipUnlessLoginMode } from '../fixtures/state'
 // What a screen reader user hears on client-side navigation: VoiceOver must
 // speak the destination's level-1 heading because focus moved to it.
 const SIGNED_OUT = { status: 401, contentType: 'application/json', body: '{}' }
-const FEATURE_FLAGS = { outage_page_enabled: false, enable_beta_banner: false }
+const FEATURE_FLAGS = { outage_page_enabled: false }
+// The sub-path is not matched by the '**/api/features*' glob below, so it needs its own route.
+const SITEWIDE_BANNER_OFF = { enabled: false, message: {}, type: 'info' }
 
 function spokeFocusedHeading(log: string[], headingText: string): boolean {
   return log.some((phrase) => phrase.includes('heading level 1') && phrase.includes(headingText))
@@ -20,6 +22,13 @@ test.describe('VoiceOver on client-side navigation', () => {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify(FEATURE_FLAGS)
+      })
+    )
+    await page.route('**/api/features/sitewide-banner*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(SITEWIDE_BANNER_OFF)
       })
     )
     await page.route('**/api/auth/otp/request', (route) => route.fulfill({ status: 204 }))

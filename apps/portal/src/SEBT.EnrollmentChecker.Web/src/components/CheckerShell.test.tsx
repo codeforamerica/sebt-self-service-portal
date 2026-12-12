@@ -22,8 +22,8 @@ vi.mock('@/components/SeasonGate', () => ({
   SeasonGate: ({ children }: { children: React.ReactNode }) => <>{children}</>
 }))
 
-vi.mock('@/features/maintenance', () => ({
-  MaintenanceBanner: () => <div data-testid="maintenance-banner" />
+vi.mock('@/components/SitewideBanner', () => ({
+  SitewideBanner: () => <div data-testid="sitewide-banner" />
 }))
 
 vi.mock('@sebt/design-system/src/components/layout/Header', () => ({
@@ -55,14 +55,14 @@ describe('CheckerShell', () => {
     )
 
     expect(screen.getByTestId('skip-nav')).toBeInTheDocument()
-    expect(screen.getByTestId('maintenance-banner')).toBeInTheDocument()
+    expect(screen.getByTestId('sitewide-banner')).toBeInTheDocument()
     expect(screen.getByTestId('site-header')).toBeInTheDocument()
     expect(screen.getByTestId('help-section')).toBeInTheDocument()
     expect(screen.getByTestId('site-footer')).toBeInTheDocument()
     expect(screen.getByText('Checker page')).toBeInTheDocument()
   })
 
-  it('keeps full chrome on the outage route but drops the maintenance banner', () => {
+  it('keeps full chrome on the outage route but drops the sitewide banner', () => {
     mockPathname.mockReturnValue('/outage')
 
     render(
@@ -74,7 +74,7 @@ describe('CheckerShell', () => {
     expect(screen.getByTestId('site-header')).toBeInTheDocument()
     expect(screen.getByTestId('help-section')).toBeInTheDocument()
     expect(screen.getByTestId('site-footer')).toBeInTheDocument()
-    expect(screen.queryByTestId('maintenance-banner')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('sitewide-banner')).not.toBeInTheDocument()
     expect(screen.getByText('Outage page')).toBeInTheDocument()
   })
 })

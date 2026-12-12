@@ -92,9 +92,10 @@ public class EnrollmentCheckController : ControllerBase
     /// endpoint at runtime, which is what lets these be toggled via AWS AppConfig
     /// without a checker redeploy.
     /// </summary>
-    /// <param name="featureManager">Feature manager resolving the banner toggle.</param>
-    /// <param name="settings">Enrollment checker settings (banner copy).</param>
+    /// <param name="featureManager">Feature manager resolving the checker feature toggles.</param>
+    /// <param name="settings">Enrollment checker settings (income eligibility figures).</param>
     /// <param name="outagePageStateResolver">Resolves the checker's outage page state (schedule + manual flag).</param>
+    /// <param name="sitewideBannerResolver">Resolves the checker's sitewide banner (flag + configuration).</param>
     /// <returns>An OK result with the checker feature state.</returns>
     /// <response code="200">Returns the current checker feature state.</response>
     [HttpGet("features")]
@@ -106,13 +107,11 @@ public class EnrollmentCheckController : ControllerBase
     public async Task<IActionResult> GetFeatures(
         [FromServices] IFeatureManager featureManager,
         [FromServices] IOptionsMonitor<EnrollmentCheckerSettings> settings,
-        [FromServices] IOutagePageStateResolver outagePageStateResolver)
+        [FromServices] IOutagePageStateResolver outagePageStateResolver,
+        [FromServices] ISitewideBannerResolver sitewideBannerResolver)
     {
-        var bannerEnabled = await featureManager.IsEnabledAsync(FeatureFlags.EnableCheckerMaintenanceBanner);
-
-        // IOptionsMonitor.CurrentValue (not IOptions) so AWS AppConfig hot-reloads
-        // take effect without an app restart.
-        var message = settings.CurrentValue.MaintenanceBanner.Message;
+        var banner = SitewideBannerResponse.From(
+            await sitewideBannerResolver.ResolveAsync(SitewideBannerSurface.EnrollmentChecker));
 
         var outagePageEnabled = (await outagePageStateResolver.ResolveAsync(OutageTarget.EnrollmentChecker)).IsActive;
 
@@ -126,10 +125,11 @@ public class EnrollmentCheckController : ControllerBase
 
         return Ok(new EnrollmentCheckerFeaturesResponse
         {
+            SitewideBanner = banner,
             MaintenanceBanner = new MaintenanceBannerFeature
             {
-                Enabled = bannerEnabled,
-                Message = message
+                Enabled = banner.Enabled,
+                Message = banner.Message
             },
             OutagePage = new OutagePageFeature
             {

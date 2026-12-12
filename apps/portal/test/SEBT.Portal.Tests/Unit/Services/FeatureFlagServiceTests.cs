@@ -299,7 +299,7 @@ public class FeatureFlagServiceTests
     public async Task GetFeatureFlagsAsync_WhenSensitiveFlagsConfigured_ShouldOmitThemRegardlessOfValue(
         bool enabled)
     {
-        const string betaBanner = "enable_beta_banner";
+        const string betaBanner = FeatureFlags.EnablePortalSitewideBanner;
         var features = new[]
         {
             FeatureFlags.BypassOtp,

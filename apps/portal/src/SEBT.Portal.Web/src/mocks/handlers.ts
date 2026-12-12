@@ -50,7 +50,6 @@ export const TEST_FEATURE_FLAGS = {
   show_application_date: true,
   defer_ebt_card_data_loading: false,
   enable_activate_card: false,
-  enable_beta_banner: false,
   outage_page_enabled: false,
   // Applications are closed at launch (DC-701); tests exercising the open state
   // provide their own FeatureFlagsContext with enable_apply: true.
@@ -277,6 +276,11 @@ export const handlers = [
 
     return HttpResponse.json(TEST_FEATURE_FLAGS)
   }),
+
+  // Sitewide banner endpoint — disabled by default; tests override via server.use().
+  http.get('/api/features/sitewide-banner', () =>
+    HttpResponse.json({ enabled: false, message: {}, type: 'info' })
+  ),
 
   // ID proofing endpoint — returns result with optional challenge context.
   // Default returns 'matched'. Tests override via server.use() for other scenarios.

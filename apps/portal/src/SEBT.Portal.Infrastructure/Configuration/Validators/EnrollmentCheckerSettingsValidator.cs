@@ -8,8 +8,8 @@ namespace SEBT.Portal.Infrastructure.Configuration.Validators;
 ///
 /// This section hot-reloads from AWS AppConfig, and a reload this validator rejects fails every consumer
 /// of the section, the checker's features endpoint included, until the value is corrected. So it only
-/// rejects values that are wrong rather than unfinished. Banner copy is deliberately not checked: a blank
-/// banner is not worth taking the features endpoint down.
+/// rejects values that are wrong rather than unfinished. Banner copy lives in its own section
+/// (<see cref="SitewideBannerSettings"/>) with no validator, so a bad banner value cannot fail this one.
 /// </summary>
 public class EnrollmentCheckerSettingsValidator : IValidateOptions<EnrollmentCheckerSettings>
 {
