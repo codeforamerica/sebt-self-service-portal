@@ -40,8 +40,8 @@
                     <input type="hidden" id="id-hidden-input" name="credentialId" <#if auth.selectedCredential?has_content>value="${auth.selectedCredential}"</#if>/>
                     <@buttons.loginButton />
                 </form>
-                <#-- Fixture users from the realm import; this realm serves only previews, the demo and local dev.
-                     Only users with a current ID verification are listed: the others stop at ID proofing, which the demo can't run. -->
+                <#-- Personas picked for demos from the realm import, which serves only previews, the demo and local dev.
+                     Each has a current ID verification (the demo can't run ID proofing); QA-only users like name-casing stay off. -->
                 <details class="sebt-demo-accounts">
                     <summary>${msg("sebtDemoAccountsTitle")}</summary>
                     <p>${msg("sebtDemoAccountsIntro")}</p>
