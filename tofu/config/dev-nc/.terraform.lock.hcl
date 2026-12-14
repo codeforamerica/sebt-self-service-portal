@@ -63,7 +63,7 @@ provider "registry.opentofu.org/hashicorp/archive" {
 
 provider "registry.opentofu.org/hashicorp/aws" {
   version     = "6.43.0"
-  constraints = ">= 3.29.0, >= 5.0.0, >= 5.35.0, >= 5.44.0, >= 5.85.0, >= 5.93.0, >= 5.99.0, >= 6.0.0, ~> 6.0"
+  constraints = ">= 3.29.0, >= 4.15.1, >= 5.0.0, >= 5.35.0, >= 5.44.0, >= 5.79.0, >= 5.83.0, >= 5.85.0, >= 5.93.0, >= 5.99.0, >= 6.0.0, ~> 6.0"
   hashes = [
     "h1:+KqeS3Q6D1NhSzLZmRXoHL1Kzvf30oyALRMvUBMZ8Nc=",
     "h1:3D9yhPDlUFWY4abKnRKJ0VdqpQA8IY5M1tsVtTI8+wc=",
@@ -100,7 +100,7 @@ provider "registry.opentofu.org/hashicorp/aws" {
 
 provider "registry.opentofu.org/hashicorp/random" {
   version     = "3.8.1"
-  constraints = ">= 3.0.0, ~> 3.5"
+  constraints = ">= 3.0.0, >= 3.5.0, ~> 3.5, ~> 3.6"
   hashes = [
     "h1:4XzXwVRt9H0n4AZt0fpNc0AuBIsZH2MF6enFO0Tgm/E=",
     "h1:EHn3jsqOKhWjbg0X+psk0Ww96yz3N7ASqEKKuFvDFwo=",

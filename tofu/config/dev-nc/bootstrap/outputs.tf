@@ -40,6 +40,6 @@ output "ecr_web_repository_url" {
 }
 
 output "ecr_keycloak_repository_url" {
-  description = "ECR repository URL for the Keycloak image. Push an image here before the first dev-nc-shared apply."
+  description = "ECR repository URL for the Keycloak image. Push an image here before the first dev-nc apply."
   value       = aws_ecr_repository.keycloak.repository_url
 }

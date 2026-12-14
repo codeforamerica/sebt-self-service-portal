@@ -44,8 +44,7 @@ describe('buildCommentBody', () => {
     assert.ok(body.indexOf('dev-dc') < body.indexOf('dev-co'));
   });
 
-  it('posts the NC plans, shared config first', async () => {
-    process.env.NC_SHARED_PLAN = 'nc shared plan';
+  it('posts the NC plan', async () => {
     process.env.NC_PLAN = 'nc app plan';
     let posted;
     const github = {
@@ -61,13 +60,10 @@ describe('buildCommentBody', () => {
     try {
       await postPlanComment({ github, context });
     } finally {
-      delete process.env.NC_SHARED_PLAN;
       delete process.env.NC_PLAN;
     }
 
-    assert.match(posted, /## Plan output — dev-nc-shared\n\n```\nnc shared plan\n```/);
     assert.match(posted, /## Plan output — dev-nc\n\n```\nnc app plan\n```/);
-    assert.ok(posted.indexOf('dev-nc-shared') < posted.indexOf('— dev-nc\n'));
   });
 
   it('stays under the comment limit while keeping each plan line', () => {
