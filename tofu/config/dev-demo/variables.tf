@@ -16,16 +16,26 @@ variable "image_tag" {
   default     = "latest"
 }
 
-variable "keycloak_hostname" {
+variable "keycloak_image_tag" {
   type        = string
-  description = "Base URL of the shared Keycloak IdP in dev-co-shared."
-  default     = "https://auth.dev.co.sebt-portal.codeforamerica.app"
+  description = "Image tag for the Keycloak service."
+  default     = "latest"
+}
+
+variable "private_subnets" {
+  type        = list(string)
+  description = "List of private subnet CIDR blocks."
 }
 
 variable "project" {
   type        = string
   description = "Project name used for resource naming."
   default     = "sebt-portal"
+}
+
+variable "public_subnets" {
+  type        = list(string)
+  description = "List of public subnet CIDR blocks."
 }
 
 variable "sender_email" {
@@ -38,4 +48,9 @@ variable "state" {
   type        = string
   description = "State code the demo deploys as."
   default     = "demo"
+}
+
+variable "vpc_cidr" {
+  type        = string
+  description = "IPv4 CIDR block for the VPC."
 }

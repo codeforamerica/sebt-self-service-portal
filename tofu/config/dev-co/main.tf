@@ -14,13 +14,39 @@ terraform {
 # configuring its own instance and re-using a single-use OIDC token.
 provider "doppler" {}
 
-# The network, logging, bastion and RDS instance are owned by dev-co-shared.
+# The network, logging, SSM bastion and RDS instance.
 module "platform" {
-  source = "../../modules/sebt_platform_lookup"
+  source = "../../modules/sebt_platform"
 
-  project     = var.project
-  state       = var.state
-  environment = var.environment
+  project         = var.project
+  state           = var.state
+  environment     = var.environment
+  domain          = var.domain
+  vpc_cidr        = var.vpc_cidr
+  private_subnets = var.private_subnets
+  public_subnets  = var.public_subnets
+}
+
+# Keycloak IdP for non-production OIDC, also used by the CO preview deployments.
+# Push an image before the first apply: ./scripts/preview/build-keycloak.sh
+module "keycloak" {
+  source = "../../modules/sebt_keycloak"
+
+  project             = var.project
+  state               = var.state
+  environment         = var.environment
+  domain              = var.domain
+  hosted_zone_id      = data.aws_route53_zone.main.zone_id
+  vpc_id              = module.platform.vpc_id
+  private_subnets     = module.platform.private_subnets
+  public_subnets      = module.platform.public_subnets
+  logging_key_id      = module.platform.logging_key_arn
+  image_url           = data.aws_ecr_repository.keycloak.repository_url
+  repository_arn      = data.aws_ecr_repository.keycloak.arn
+  image_tag           = var.keycloak_image_tag
+  force_delete        = true
+  skip_final_snapshot = true
+  admin_ingress_cidrs = var.keycloak_admin_ingress_cidrs
 }
 
 # Deploy the application services (API + Web) using the shared wrapper module.
@@ -37,7 +63,7 @@ module "app" {
   hosted_zone_name         = "co.sebt-portal.codeforamerica.app"
   environment              = var.environment
   image_tag                = var.image_tag
-  platform                 = module.platform
+  platform                 = module.platform.for_application
   project                  = var.project
   sender_email             = var.sender_email
   state                    = var.state

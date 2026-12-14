@@ -14,6 +14,7 @@ namespace SEBT.Portal.UseCases.EnrollmentCheck;
 public class CheckEnrollmentCommandHandler(
     IStateEnrollmentCheckService enrollmentCheckService,
     IEnrollmentCheckSubmissionLogger submissionLogger,
+    IIdentifierHasher identifierHasher,
     ILogger<CheckEnrollmentCommandHandler> logger,
     IFeatureManager featureManager)
     : ICommandHandler<CheckEnrollmentCommand, EnrollmentCheckResult>
@@ -87,7 +88,8 @@ public class CheckEnrollmentCommandHandler(
                     BirthYear = r.DateOfBirth.Year,
                     Status = r.Status.ToString(),
                     EligibilityType = r.EligibilityType?.ToString(),
-                    SchoolName = r.SchoolName
+                    SchoolName = r.SchoolName,
+                    SourceChildIdHash = identifierHasher.Hash(r.SourceChildId)
                 }).ToList()
             };
 
@@ -159,7 +161,8 @@ public class CheckEnrollmentCommandHandler(
                     MatchConfidence = r.MatchConfidence,
                     StatusMessage = r.StatusMessage,
                     SchoolName = r.SchoolName,
-                    EligibilityType = r.EligibilityType
+                    EligibilityType = r.EligibilityType,
+                    SourceChildId = r.SourceChildId
                 };
             }).ToList(),
             ResponseMessage = result.ResponseMessage

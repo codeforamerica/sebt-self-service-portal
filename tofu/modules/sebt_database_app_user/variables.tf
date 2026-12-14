@@ -9,17 +9,6 @@ variable "admin_secret_arn" {
   description = "ARN of the RDS-managed master credentials secret, used by the rotation Lambda to create and update the app-user logins."
 }
 
-variable "app_users" {
-  type        = list(string)
-  description = "Pair of SQL Server logins that alternate as the active credential. Deployments sharing an RDS instance need distinct pairs, since logins are server-wide."
-  default     = ["appuser", "appuser_clone"]
-
-  validation {
-    condition     = length(var.app_users) == 2
-    error_message = "app_users must name exactly two logins."
-  }
-}
-
 variable "database_security_group_id" {
   type        = string
   description = "Security group of the RDS instance. The rotation Lambda is granted ingress to it."

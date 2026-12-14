@@ -1,17 +1,14 @@
 """Alternating users rotation Lambda for RDS SQL Server.
 
 Implements the Secrets Manager four-step rotation protocol. Two SQL Server
-logins (APP_USERS) alternate as the active credential each cycle. The inactive
-user's password is updated while the active user's credentials remain valid
-throughout the ECS rolling restart, closing the credential staleness window
-entirely.
+logins — 'appuser' and 'appuser_clone' — alternate as the active credential
+each cycle. The inactive user's password is updated while the active user's
+credentials remain valid throughout the ECS rolling restart, closing the
+credential staleness window entirely.
 
 Environment variables (set by OpenTofu):
     ADMIN_SECRET_ARN     — ARN of the Secrets Manager secret holding RDS admin
                            credentials (the RDS-managed master-user secret).
-    APP_USERS            — Comma-separated pair of logins that alternate
-                           (default: "appuser,appuser_clone"). Deployments sharing
-                           an RDS instance each use their own pair.
     DB_HOST              — RDS SQL Server hostname.
     DB_PORT              — SQL Server port (default: "1433").
     DB_NAME              — Target database name for user creation and connection tests.
@@ -35,6 +32,8 @@ import pymssql
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
+_USERS = ("appuser", "appuser_clone")
 
 
 def handler(event, context):
@@ -217,19 +216,9 @@ def _target_db_names(primary_dbname):
 
 def _other_user(username):
     """Return the inactive app user (the one not currently active)."""
-    users = _app_users()
-    if username not in users:
-        raise ValueError(f"Unexpected username '{username}': must be one of {users}")
-    return users[1] if username == users[0] else users[0]
-
-
-def _app_users():
-    """Return the pair of logins that alternate as the active credential."""
-    configured = os.environ.get("APP_USERS", "appuser,appuser_clone")
-    users = tuple(name.strip() for name in configured.split(",") if name.strip())
-    if len(users) != 2:
-        raise ValueError(f"APP_USERS must name exactly two logins, got {users}")
-    return users
+    if username not in _USERS:
+        raise ValueError(f"Unexpected username '{username}': must be one of {_USERS}")
+    return _USERS[1] if username == _USERS[0] else _USERS[0]
 
 
 def _generate_password(length=32):

@@ -4,12 +4,22 @@ output "bastion_instance_id" {
 }
 
 output "database" {
-  description = "RDS SQL Server instance, in the shape sebt_application's database input takes."
+  description = "RDS SQL Server instance: its endpoint, master credentials and security group."
+  value       = local.database
+}
+
+output "for_application" {
+  description = "The platform in the shape sebt_application's platform input takes."
+  # Leaves out the bastion: its frequent AMI replacements would otherwise defer the app's CloudFront reads to apply.
   value = {
-    host              = module.database.endpoint
-    port              = module.database.port
-    admin_secret_arn  = module.database.secret_arn
-    security_group_id = module.database.security_group_id
+    database                   = local.database
+    logging_bucket_domain_name = module.logging.bucket_domain_name
+    logging_key_arn            = module.logging.kms_key_arn
+    name_prefix                = local.name_prefix
+    private_subnets            = module.vpc.private_subnets
+    public_subnets             = module.vpc.public_subnets
+    vpc_id                     = module.vpc.vpc_id
+    waf_log_group_arn          = module.logging.log_groups["waf"]
   }
 }
 

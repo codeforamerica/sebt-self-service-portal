@@ -65,7 +65,7 @@ module "api" {
     LOG_FORMAT                                   = var.log_as_json ? "json" : "text"
     STATE                                        = var.state
     DB_HOST                                      = var.platform.database.host
-    DB_NAME                                      = var.db_name
+    DB_NAME                                      = "SebtPortal"
     DB_PORT                                      = tostring(var.platform.database.port)
     "Redis__Host"                                = module.redis.primary_endpoint
     "Redis__Port"                                = tostring(module.redis.port)
@@ -274,8 +274,7 @@ module "app_user" {
   admin_secret_arn           = var.platform.database.admin_secret_arn
   database_security_group_id = var.platform.database.security_group_id
 
-  app_users           = var.db_app_users
-  db_name             = var.db_name
+  db_name             = "SebtPortal"
   additional_db_names = var.dc_source_db_name != "" ? [var.dc_source_db_name] : []
   ecs_cluster_name    = module.api.cluster_name
   ecs_service_name    = local.api_ecs_service_name

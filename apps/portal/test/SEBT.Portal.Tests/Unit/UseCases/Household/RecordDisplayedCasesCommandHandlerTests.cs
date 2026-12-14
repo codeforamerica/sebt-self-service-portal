@@ -40,7 +40,13 @@ public class RecordDisplayedCasesCommandHandlerTests
     {
         var command = CreateCommand(
             [
-                new() { SummerEBTCaseID = "SEBT-001", ApplicationId = "APP-9", ApplicationStudentId = "STU-4" },
+                new()
+                {
+                    SummerEBTCaseID = "SEBT-001",
+                    ApplicationId = "APP-9",
+                    ApplicationStudentId = "STU-4",
+                    SourceChildId = "1129264"
+                },
                 new() { SummerEBTCaseID = "SEBT-002" },
                 new() { SummerEBTCaseID = "  " },
                 new() { ChildFirstName = "No", ChildLastName = "Id" }
@@ -55,7 +61,7 @@ public class RecordDisplayedCasesCommandHandlerTests
             Arg.Is<IReadOnlyList<UserCaseIdentifiers>>(list =>
                 list.SequenceEqual(new[]
                 {
-                    new UserCaseIdentifiers("SEBT-001", "APP-9", "STU-4"),
+                    new UserCaseIdentifiers("SEBT-001", "APP-9", "STU-4", "1129264"),
                     new UserCaseIdentifiers("SEBT-002", null, null)
                 })),
             Arg.Any<CancellationToken>());
