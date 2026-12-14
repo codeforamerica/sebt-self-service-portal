@@ -345,6 +345,70 @@ public class AddressValidationServiceTests
         Assert.Equal("Enter a street address shorter than 25 characters.", result.ErrorMessage);
     }
 
+    [Fact]
+    public async Task ValidateAsync_TooLongResult_CarriesConfiguredMaxLength()
+    {
+        var service = CreateService(new AddressValidationDataSettings { MaxStreetAddressLength = 25 });
+        var address = new Address
+        {
+            StreetAddress1 = "12345 Some Very Long Unknown Street Name",
+            City = "Denver",
+            State = "Colorado",
+            PostalCode = "80205"
+        };
+
+        var result = await service.ValidateAsync(address);
+
+        Assert.Equal("too_long", result.Reason);
+        Assert.Equal(25, result.MaxStreetAddressLength);
+    }
+
+    [Fact]
+    public async Task ValidateAsync_AbbreviatedSuggestion_CarriesConfiguredMaxLength()
+    {
+        var service = CreateService(DcSettings);
+        var address = new Address
+        {
+            StreetAddress1 = "1234 Martin Luther King Jr Ave NW",
+            City = "Washington",
+            State = "District of Columbia",
+            PostalCode = "20001"
+        };
+
+        var result = await service.ValidateAsync(address);
+
+        Assert.Equal("abbreviated", result.Reason);
+        Assert.Equal(30, result.MaxStreetAddressLength);
+    }
+
+    [Fact]
+    public async Task ValidateAsync_ResultsNotFromTheLengthRule_CarryNoMaxLength()
+    {
+        var service = CreateService(DcSettings);
+        var blocked = new Address
+        {
+            StreetAddress1 = "645 H Street NE",
+            City = "Washington",
+            State = "District of Columbia",
+            PostalCode = "20002"
+        };
+        var accepted = new Address
+        {
+            StreetAddress1 = "123 Main St NW",
+            City = "Washington",
+            State = "District of Columbia",
+            PostalCode = "20001"
+        };
+
+        var blockedResult = await service.ValidateAsync(blocked);
+        var acceptedResult = await service.ValidateAsync(accepted);
+
+        Assert.Equal("blocked", blockedResult.Reason);
+        Assert.Null(blockedResult.MaxStreetAddressLength);
+        Assert.True(acceptedResult.IsValid);
+        Assert.Null(acceptedResult.MaxStreetAddressLength);
+    }
+
     // --- Empty settings (no blocked addresses, no abbreviations, no limit) ---
 
     [Fact]
