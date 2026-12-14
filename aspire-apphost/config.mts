@@ -23,6 +23,13 @@ export const connectorStateFor: Record<SupportedState, "dc" | "co"> = {
   demo: "co",
 };
 
+/** The portal's database for each state. The demo wipes every user on start, so it keeps to its own. */
+export const portalDatabaseFor: Record<SupportedState, string> = {
+  dc: "SebtPortal",
+  co: "SebtPortal",
+  demo: "SebtPortalDemo",
+};
+
 /** The repository root, from the aspire-apphost directory. */
 export const repoRoot = resolve(import.meta.dirname, "..");
 

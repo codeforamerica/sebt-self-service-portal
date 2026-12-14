@@ -1,6 +1,6 @@
-// The database of the portal. Each state uses it, and no state changes it. A capability
-// that needs its own database makes one, and ../capabilities/household-source/dc.mts is
-// the example.
+// The database of the portal. DC and CO share it, and the demo has its own (see
+// portalDatabaseFor in ../config.mts). A capability that needs its own database makes one,
+// and ../capabilities/household-source/dc.mts is the example.
 
 import type {
   DistributedApplicationBuilder,
@@ -8,6 +8,7 @@ import type {
   SqlServerDatabaseResource,
   SqlServerServerResource,
 } from "../.aspire/modules/aspire.mjs";
+import { portalDatabaseFor } from "../config.mjs";
 import type { AppHostConfig } from "../config.mjs";
 
 export interface PortalDatabase {
@@ -49,7 +50,7 @@ export async function addPortalDatabase(
   // The resource name is in kebab-case for the dashboard. Connection strings and EF Core
   // migrations use `databaseName`.
   const portalDb = await sql.addDatabase("portal-db", {
-    databaseName: "SebtPortal",
+    databaseName: portalDatabaseFor[config.state],
   });
 
   return { sql, portalDb, saPassword };

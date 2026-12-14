@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
 
-import { parseUseDoppler } from "./config.mjs";
+import { parseUseDoppler, portalDatabaseFor } from "./config.mjs";
 
 describe("parseUseDoppler", () => {
   it("uses Doppler when USE_DOPPLER is unset or empty", () => {
@@ -26,4 +26,11 @@ describe("parseUseDoppler", () => {
       );
     });
   }
+});
+
+describe("portalDatabaseFor", () => {
+  it("keeps the demo, which wipes every user on start, out of the database DC and CO share", () => {
+    assert.notEqual(portalDatabaseFor.demo, portalDatabaseFor.dc);
+    assert.notEqual(portalDatabaseFor.demo, portalDatabaseFor.co);
+  });
 });
