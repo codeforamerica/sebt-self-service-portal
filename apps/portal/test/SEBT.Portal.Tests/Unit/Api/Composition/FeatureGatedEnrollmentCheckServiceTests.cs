@@ -56,4 +56,32 @@ public class FeatureGatedEnrollmentCheckServiceTests
         await _plugin.DidNotReceive().CheckEnrollmentAsync(
             Arg.Any<PluginEnrollmentCheckRequest>(), Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task CheckEnrollmentAsync_WhenFlagOn_CarriesSourceChildIdThrough()
+    {
+        var checkId = Guid.Parse("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+        _features.IsEnabledAsync(FeatureFlags.UseConfigurableStateBackend).Returns(true);
+        _adapter.CheckEnrollmentAsync(Arg.Any<CoreEnrollmentCheckRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new CoreEnrollmentCheckResult(
+                [new CoreEnrollmentChildResult(checkId.ToString(), IsMatch: true, SourceChildId: "1129264")]));
+        var sut = new FeatureGatedEnrollmentCheckService(_features, _plugin, _adapter);
+        var request = new PluginEnrollmentCheckRequest
+        {
+            Children =
+            [
+                new PluginChildCheckRequest
+                {
+                    CheckId = checkId,
+                    FirstName = "Ada",
+                    LastName = "Lovelace",
+                    DateOfBirth = new DateOnly(2015, 6, 25),
+                },
+            ],
+        };
+
+        PluginEnrollmentCheckResult result = await sut.CheckEnrollmentAsync(request);
+
+        Assert.Equal("1129264", Assert.Single(result.Results).SourceChildId);
+    }
 }

@@ -1120,4 +1120,114 @@ public class ConfigurableStateBackendCheckEnrollmentTests
         // Act + Assert
         await Assert.ThrowsAsync<HttpRequestException>(() => backend.CheckEnrollmentAsync(request));
     }
+
+    // --- SourceChildId: the state child id that links a check to a portal household ---
+
+    private static StateBackendConfiguration WithSourceChildIdField(StateBackendConfiguration config)
+    {
+        EnrollmentCheckOperationConfig operation = config.Operations.EnrollmentCheck!;
+        return config.WithEnrollment(operation with
+        {
+            Response = operation.Response! with { SourceChildIdField = "sebtChldId" },
+        });
+    }
+
+    private static EnrollmentCheckRequest SingleChildRequest() =>
+        new([new EnrollmentChild("chk-1", "Ada", "Lovelace", new DateOnly(2015, 6, 25))]);
+
+    [Fact]
+    public async Task CheckEnrollmentAsync_ConfidenceThreshold_AboveThreshold_ReadsSourceChildIdAsText()
+    {
+        // A numeric id renders as its raw digits, matching how the household path renders it.
+        const string responseJson =
+            """{ "stdntDtls": [ { "stdReqInd": "1", "mtchCnfd": 95.0, "sebtChldId": 1129264 } ] }""";
+
+        (_, EnrollmentCheckResult result) = await RunAsync(
+            WithSourceChildIdField(CoConfidenceThresholdConfiguration()), SingleChildRequest(), responseJson);
+
+        Assert.Equal("1129264", Assert.Single(result.Results).SourceChildId);
+    }
+
+    [Fact]
+    public async Task CheckEnrollmentAsync_ConfidenceThreshold_IneligibleArgmaxAboveThreshold_StillReadsSourceChildId()
+    {
+        // Mirrors the CO plugin: a confident identity match is linkable whatever its eligibility.
+        const string responseJson =
+            """{ "stdntDtls": [ { "stdReqInd": "1", "mtchCnfd": 95.0, "sebtEligSts": "N", "sebtChldId": 1129264 } ] }""";
+
+        (_, EnrollmentCheckResult result) = await RunAsync(
+            WithSourceChildIdField(CoConfidenceThresholdWithEligibilityConfiguration()), SingleChildRequest(), responseJson);
+
+        EnrollmentChildResult child = Assert.Single(result.Results);
+        Assert.False(child.IsMatch);
+        Assert.Equal("1129264", child.SourceChildId);
+    }
+
+    [Fact]
+    public async Task CheckEnrollmentAsync_ConfidenceThreshold_AtThreshold_OmitsSourceChildId()
+    {
+        const string responseJson =
+            """{ "stdntDtls": [ { "stdReqInd": "1", "mtchCnfd": 90.0, "sebtChldId": 1129264 } ] }""";
+
+        (_, EnrollmentCheckResult result) = await RunAsync(
+            WithSourceChildIdField(CoConfidenceThresholdConfiguration()), SingleChildRequest(), responseJson);
+
+        Assert.Null(Assert.Single(result.Results).SourceChildId);
+    }
+
+    [Fact]
+    public async Task CheckEnrollmentAsync_PerChildConfidenceThreshold_AboveThreshold_ReadsSourceChildId()
+    {
+        const string responseJson = """{ "mtchCnfd": 95.0, "sebtChldId": 1129264 }""";
+
+        (_, EnrollmentCheckResult result) = await RunAsync(
+            WithSourceChildIdField(PerChildConfidenceThresholdConfiguration()), SingleChildRequest(), responseJson);
+
+        Assert.Equal("1129264", Assert.Single(result.Results).SourceChildId);
+    }
+
+    [Theory]
+    [InlineData("true", "1129264")]
+    [InlineData("false", null)]
+    public async Task CheckEnrollmentAsync_PerChildAnyRowValueIn_ReadsSourceChildIdOnlyOnMatch(
+        string isEligible, string? expectedSourceChildId)
+    {
+        string responseJson = $$"""{ "isEligible": "{{isEligible}}", "sebtChldId": 1129264 }""";
+
+        (_, EnrollmentCheckResult result) = await RunAsync(
+            WithSourceChildIdField(DcPerChildConfiguration()), SingleChildRequest(), responseJson);
+
+        Assert.Equal(expectedSourceChildId, Assert.Single(result.Results).SourceChildId);
+    }
+
+    [Fact]
+    public async Task CheckEnrollmentAsync_BatchAnyRowValueIn_ReadsSourceChildIdFromTheMatchingRow()
+    {
+        const string responseJson =
+            """
+            {
+              "stdntDtls": [
+                { "stdReqInd": "1", "sebtEligSts": "N", "sebtChldId": 1000001 },
+                { "stdReqInd": "1", "sebtEligSts": "Y", "sebtChldId": 1129264 }
+              ]
+            }
+            """;
+
+        (_, EnrollmentCheckResult result) = await RunAsync(
+            WithSourceChildIdField(CoConfiguration()), SingleChildRequest(), responseJson);
+
+        Assert.Equal("1129264", Assert.Single(result.Results).SourceChildId);
+    }
+
+    [Fact]
+    public async Task CheckEnrollmentAsync_WhenSourceChildIdFieldNotConfigured_LeavesSourceChildIdNull()
+    {
+        const string responseJson =
+            """{ "stdntDtls": [ { "stdReqInd": "1", "mtchCnfd": 95.0, "sebtChldId": 1129264 } ] }""";
+
+        (_, EnrollmentCheckResult result) = await RunAsync(
+            CoConfidenceThresholdConfiguration(), SingleChildRequest(), responseJson);
+
+        Assert.Null(Assert.Single(result.Results).SourceChildId);
+    }
 }

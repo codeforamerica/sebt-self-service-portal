@@ -36,4 +36,11 @@ public record AddressUpdateResponse
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AddressResponse? SuggestedAddress { get; init; }
+
+    /// <summary>
+    /// The state's street length limit. Present only when that limit produced the outcome
+    /// (Reason "too_long" or "abbreviated").
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? MaxStreetAddressLength { get; init; }
 }

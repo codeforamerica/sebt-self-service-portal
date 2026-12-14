@@ -29,6 +29,39 @@ public class ConfigurableStateBackendLookupHouseholdTests
         """;
 
     [Fact]
+    public async Task LookupHouseholdAsync_MapsSourceIds_AsTextFromNumericFields()
+    {
+        // Arrange — CBMS returns its child and application ids as numbers.
+        StateBackendConfiguration config = BuildConfiguration().WithLookupResponse(
+            new StateBackendResponseMapping
+            {
+                Root = "$.stdntEnrollDtls",
+                Fields = new Dictionary<string, FieldMapping>
+                {
+                    ["summerEBTCaseID"] = new() { From = "sebtChldCwin" },
+                    ["sourceChildId"] = new() { From = "sebtChldId" },
+                    ["sourceApplicationId"] = new() { From = "sebtAppId" },
+                },
+            });
+        var mockHttp = new MockHttpMessageHandler();
+        mockHttp
+            .When(HttpMethod.Post, "http://backend.test/households/lookup")
+            .Respond(
+                "application/json",
+                """{ "stdntEnrollDtls": [ { "sebtChldCwin": 100001, "sebtChldId": 1129264, "sebtAppId": 1199181 } ] }""");
+        var backend = new ConfigurableStateBackend(config, mockHttp.ToHttpClient());
+
+        // Act
+        HouseholdLookupResult result = await backend.LookupHouseholdAsync(
+            new HouseholdLookupRequest(new[] { new IdentitySignal("email", "ada@example.test") }));
+
+        // Assert
+        SummerEbtCase summerEbtCase = Assert.Single(result.Household!.SummerEbtCases);
+        Assert.Equal("1129264", summerEbtCase.SourceChildId);
+        Assert.Equal("1199181", summerEbtCase.SourceApplicationId);
+    }
+
+    [Fact]
     public async Task LookupHouseholdAsync_MapsRootAndFields_IntoCanonicalCases()
     {
         // Arrange
