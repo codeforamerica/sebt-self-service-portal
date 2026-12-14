@@ -70,6 +70,12 @@ public sealed record EnrollmentResponseMapping
     /// <summary>Row property surfaced as the child's <c>StatusMessage</c> — per-row, unlike <see cref="MessageField"/>.</summary>
     public string? StatusMessageField { get; init; }
 
+    /// <summary>
+    /// Row property surfaced as the child's <c>SourceChildId</c>, read only from a confidently identified row
+    /// (score above threshold, or a match under other strategies).
+    /// </summary>
+    public string? SourceChildIdField { get; init; }
+
     /// <summary>Result-level property surfaced as <c>EnrollmentCheckResult.Message</c> — read from the response root, not per-row.</summary>
     public string? MessageField { get; init; }
 

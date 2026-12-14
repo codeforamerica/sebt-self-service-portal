@@ -34,7 +34,8 @@ public class EnrollmentCheckSubmissionLoggerTests
                     BirthYear = 2015,
                     Status = "Match",
                     EligibilityType = "SNAP",
-                    SchoolName = "Lincoln Elementary"
+                    SchoolName = "Lincoln Elementary",
+                    SourceChildIdHash = "child-id-hash"
                 }
             }
         };
@@ -51,5 +52,6 @@ public class EnrollmentCheckSubmissionLoggerTests
         Assert.Single(stored.ChildResults);
         Assert.Equal(2015, stored.ChildResults.First().BirthYear);
         Assert.Equal("Match", stored.ChildResults.First().Status);
+        Assert.Equal("child-id-hash", stored.ChildResults.First().SourceChildIdHash);
     }
 }

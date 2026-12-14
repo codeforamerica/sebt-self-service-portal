@@ -14,13 +14,17 @@ terraform {
 # configuring its own instance and re-using a single-use OIDC token.
 provider "doppler" {}
 
-# The network, logging, bastion and RDS instance are owned by dev-dc-shared.
+# The network, logging, SSM bastion and RDS instance.
 module "platform" {
-  source = "../../modules/sebt_platform_lookup"
+  source = "../../modules/sebt_platform"
 
-  project     = var.project
-  state       = var.state
-  environment = var.environment
+  project         = var.project
+  state           = var.state
+  environment     = var.environment
+  domain          = var.domain
+  vpc_cidr        = var.vpc_cidr
+  private_subnets = var.private_subnets
+  public_subnets  = var.public_subnets
 }
 
 # Deploy the application services (API + Web) using the shared wrapper module.
@@ -33,7 +37,7 @@ module "app" {
   hosted_zone_name  = "dc.sebt-portal.codeforamerica.app"
   environment       = var.environment
   image_tag         = var.image_tag
-  platform          = module.platform
+  platform          = module.platform.for_application
   project           = var.project
   sender_email      = var.sender_email
   state             = var.state

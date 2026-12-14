@@ -135,7 +135,7 @@ jobs:
           echo "url=$WEB_URL" >> "$GITHUB_OUTPUT"
           echo "Deployment URL: $WEB_URL"
 
-      # The shared realm's clients need each host as a valid redirect URI.
+      # The realm's clients need the host as a valid redirect URI.
       # Idempotent, so it runs on every deploy.
       - name: Register the host with Keycloak
         if: inputs.register_keycloak_host
@@ -144,9 +144,14 @@ jobs:
           PREVIEW_KEYCLOAK_DEPLOY_CLIENT_ID: ${{ vars.PREVIEW_KEYCLOAK_DEPLOY_CLIENT_ID }}
           PREVIEW_KEYCLOAK_DEPLOY_CLIENT_SECRET: ${{ secrets.PREVIEW_KEYCLOAK_DEPLOY_CLIENT_SECRET }}
           PREVIEW_KEYCLOAK_DEPLOY_SECRET_ID: ${{ vars.PREVIEW_KEYCLOAK_DEPLOY_SECRET_ID }}
-          PREVIEW_KEYCLOAK_ADMIN_BYPASS_SECRET_ID: ${{ vars.PREVIEW_KEYCLOAK_ADMIN_BYPASS_SECRET_ID }}
         run: |
           KEYCLOAK_HOSTNAME="$(tofu -chdir="tofu/config/${CONFIG}" output -raw keycloak_hostname)"
+          # The config runs its own Keycloak; keycloak.sh would otherwise look for dev-co's secret.
+          PREVIEW_KEYCLOAK_ADMIN_BYPASS_SECRET_ID="$(tofu -chdir="tofu/config/${CONFIG}" output -raw keycloak_admin_bypass_secret_name)"
+          export PREVIEW_KEYCLOAK_ADMIN_BYPASS_SECRET_ID
+          # A first apply can finish while Keycloak is still importing its realm.
+          curl -sf --retry 30 --retry-delay 10 --retry-all-errors -o /dev/null \
+            "${KEYCLOAK_HOSTNAME}/realms/sebt/.well-known/openid-configuration"
           source scripts/preview/common.sh
           source scripts/preview/keycloak.sh
           ensure_keycloak_preview_host_redirects \
