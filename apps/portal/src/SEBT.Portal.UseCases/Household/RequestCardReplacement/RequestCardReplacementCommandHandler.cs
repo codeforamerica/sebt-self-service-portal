@@ -2,6 +2,8 @@ using Medallion.Threading;
 using Microsoft.Extensions.Logging;
 using SEBT.Portal.Core.Models;
 using SEBT.Portal.Core.Models.Auth;
+using SEBT.Portal.Core.Models.Household;
+using SEBT.Portal.Core.Models.UserActions;
 using SEBT.Portal.Core.Repositories;
 using SEBT.Portal.Core.Services;
 using SEBT.Portal.Core.StateConnector;
@@ -13,8 +15,9 @@ namespace SEBT.Portal.UseCases.Household;
 
 /// <summary>
 /// Handles card replacement requests for an authenticated user's household.
-/// Validates input, resolves household identity, enforces minimum IAL, enforces
-/// per-case self-service rules, enforces 2-week cooldown via portal DB, and
+/// Validates input, resolves household identity, enforces minimum IAL, rejects case
+/// refs not on the household, enforces per-case self-service rules, enforces 2-week
+/// cooldown via portal DB, and
 /// dispatches to the state connector. Persists replacement-request records for
 /// future cooldown enforcement only when the connector reports success, so a
 /// failed dispatch does not burn the user's 14-day cooldown for an action that
@@ -31,6 +34,7 @@ public class RequestCardReplacementCommandHandler(
     ICardReplacementRequestRepository cardReplacementRepo,
     IIdentifierHasher identifierHasher,
     IDistributedLockProvider distributedLockProvider,
+    IUserActionRepository userActionRepository,
     ILogger<RequestCardReplacementCommandHandler> logger)
     : ICommandHandler<RequestCardReplacementCommand>
 {
@@ -85,10 +89,25 @@ public class RequestCardReplacementCommandHandler(
                 $"This household requires {decision.RequiredLevel}. Complete identity verification to request card replacements.");
         }
 
-        // Co-loaded cases are managed by caseworkers, not the portal.
         var requestedSummerEbtCaseIds = command.CaseRefs
             .Select(r => r.SummerEbtCaseId)
             .ToHashSet(StringComparer.Ordinal);
+
+        // Application ids are matched too, so only state-sourced ids reach the connector and audit rows.
+        var householdCaseRefs = household.SummerEbtCases
+            .Select(c => (c.SummerEBTCaseID, c.ApplicationId, c.ApplicationStudentId))
+            .ToHashSet();
+        var allRequestedCasesOnHousehold = command.CaseRefs.All(r =>
+            householdCaseRefs.Contains((r.SummerEbtCaseId, r.ApplicationId, r.ApplicationStudentId)));
+        if (!allRequestedCasesOnHousehold)
+        {
+            logger.LogWarning(
+                "Card replacement rejected: request includes case(s) not found on the household");
+            return Result.PreconditionFailed(
+                PreconditionFailedReason.Conflict,
+                "Some of the requested cases could not be found. Please refresh the page and try again.");
+        }
+
         var requestedCases = household.SummerEbtCases
             .Where(c => c.SummerEBTCaseID != null && requestedSummerEbtCaseIds.Contains(c.SummerEBTCaseID))
             .ToList();
@@ -204,6 +223,7 @@ public class RequestCardReplacementCommandHandler(
                     "Card replacement plugin threw for household identifier kind {Kind}, {Count} case(s); cooldown NOT recorded, user may retry",
                     identifierKind,
                     command.CaseRefs.Count);
+                await RecordOutcomeAsync(userId.Value, command.CaseRefs, UserActionOutcome.Failed);
                 return Result.DependencyFailed(
                     DependencyFailedReason.ConnectionFailed,
                     "Card replacement service is temporarily unavailable.");
@@ -220,6 +240,7 @@ public class RequestCardReplacementCommandHandler(
                         "Card replacement policy rejection for household identifier kind {Kind}: {ErrorCode}; cooldown NOT recorded",
                         identifierKind,
                         connectorResult.ErrorCode);
+                    await RecordOutcomeAsync(userId.Value, command.CaseRefs, UserActionOutcome.Rejected);
                     return Result.PreconditionFailed(
                         PreconditionFailedReason.Conflict,
                         connectorResult.ErrorMessage);
@@ -229,10 +250,15 @@ public class RequestCardReplacementCommandHandler(
                     "Card replacement backend error for household identifier kind {Kind}: {ErrorCode}; cooldown NOT recorded, user may retry",
                     identifierKind,
                     connectorResult.ErrorCode);
+                await RecordOutcomeAsync(userId.Value, command.CaseRefs, UserActionOutcome.Failed);
                 return Result.DependencyFailed(
                     DependencyFailedReason.ConnectionFailed,
                     connectorResult.ErrorMessage);
             }
+
+            // Record before persisting cooldown: a failed cooldown save leaves its row tracked,
+            // which would make the user action repository refuse to save.
+            await RecordOutcomeAsync(userId.Value, command.CaseRefs, UserActionOutcome.Succeeded);
 
             // Connector reported success — persist replacement requests for cooldown
             // enforcement. If persistence fails after a successful dispatch, the SP
@@ -269,6 +295,29 @@ public class RequestCardReplacementCommandHandler(
                 identifierKind,
                 command.CaseRefs.Count);
             return Result.Success();
+        }
+    }
+
+    // Best-effort: never throws, so a recording failure can't change the result of a dispatched request.
+    // Not cancellable: the state has already acted, so the row is kept even if the client disconnects.
+    private async Task RecordOutcomeAsync(
+        Guid userId,
+        IReadOnlyList<CaseRefDto> caseRefs,
+        UserActionOutcome outcome)
+    {
+        try
+        {
+            await userActionRepository.RecordAsync(
+                userId,
+                UserActionType.RequestCardReplacement,
+                outcome,
+                caseRefs.Select(r => new UserCaseIdentifiers(r.SummerEbtCaseId, r.ApplicationId, r.ApplicationStudentId))
+                    .ToList(),
+                CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to record card replacement outcome {Outcome}", outcome);
         }
     }
 }

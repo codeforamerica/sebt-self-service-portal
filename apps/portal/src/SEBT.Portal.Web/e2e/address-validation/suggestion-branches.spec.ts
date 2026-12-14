@@ -13,8 +13,20 @@ const ENTERED =
 
 const SUGGESTED =
   currentState === 'co'
-    ? { streetAddress1: '200 East Colfax Avenue', streetAddress2: null, city: 'Denver', state: 'CO', postalCode: '80203-1716' }
-    : { streetAddress1: '456 Oak Ave NW', streetAddress2: null, city: 'Washington', state: 'DC', postalCode: '20002-1122' }
+    ? {
+        streetAddress1: '200 East Colfax Avenue',
+        streetAddress2: null,
+        city: 'Denver',
+        state: 'CO',
+        postalCode: '80203-1716'
+      }
+    : {
+        streetAddress1: '456 Oak Ave NW',
+        streetAddress2: null,
+        city: 'Washington',
+        state: 'DC',
+        postalCode: '20002-1122'
+      }
 
 /**
  * Registers a PUT /household/address handler where the first submit returns a
@@ -22,7 +34,14 @@ const SUGGESTED =
  * succeeds. Registered after setupApiRoutes so it wins over the fixture's
  * static address handler. Returns the recorded follow-up request bodies.
  */
-async function mockSuggestionThenValid(page: Page): Promise<Array<Record<string, unknown>>> {
+async function mockSuggestionThenValid(
+  page: Page,
+  firstAnswer: Record<string, unknown> = {
+    status: 'suggestion',
+    reason: 'suggested',
+    suggestedAddress: SUGGESTED
+  }
+): Promise<Array<Record<string, unknown>>> {
   const followUpBodies: Array<Record<string, unknown>> = []
   let puts = 0
   await page.route('**/api/household/address*', (route: Route) => {
@@ -36,7 +55,7 @@ async function mockSuggestionThenValid(page: Page): Promise<Array<Record<string,
       return route.fulfill({
         status: 422,
         contentType: 'application/json',
-        body: JSON.stringify({ status: 'suggestion', reason: 'suggested', suggestedAddress: SUGGESTED })
+        body: JSON.stringify(firstAnswer)
       })
     }
     followUpBodies.push(route.request().postDataJSON() as Record<string, unknown>)
@@ -92,6 +111,29 @@ test.describe('Address suggestion branches', () => {
     expect(followUps).toHaveLength(1)
     expect(followUps[0]).toMatchObject({
       streetAddress1: ENTERED.street,
+      acceptEnteredAddress: true
+    })
+  })
+
+  test('accepting a shortened street resubmits it with acceptEnteredAddress', async ({ page }) => {
+    const followUps = await mockSuggestionThenValid(page, {
+      status: 'suggestion',
+      reason: 'abbreviated',
+      suggestedAddress: SUGGESTED,
+      maxStreetAddressLength: 30
+    })
+
+    await page.goto('/profile/address')
+    await fillAndSubmitAddressForm(page, ENTERED)
+
+    await page.waitForURL('**/profile/address/suggested-address')
+    await expect(page.locator('#address-suggested')).toBeChecked()
+    await page.getByRole('button', { name: 'Continue' }).click()
+
+    await page.waitForURL('**/profile/address/replacement-cards')
+    expect(followUps).toHaveLength(1)
+    expect(followUps[0]).toMatchObject({
+      streetAddress1: SUGGESTED.streetAddress1,
       acceptEnteredAddress: true
     })
   })

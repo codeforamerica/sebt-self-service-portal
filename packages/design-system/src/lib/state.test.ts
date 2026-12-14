@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-import { getPortalMetadataDescription, getSiteDisplayName, getStateConfig } from './state'
+import {
+  getPortalMetadataDescription,
+  getSiteDisplayName,
+  getStateConfig,
+  STATE_CODES,
+  type StateCode
+} from './state'
 
 describe('getStateConfig — supportedLanguages', () => {
   it('omits Amharic from the CO config', () => {
@@ -43,5 +49,89 @@ describe('getPortalMetadataDescription', () => {
 
   it.each(['dc', 'co'] as const)('keeps SEO copy free of application references for %s', (state) => {
     expect(getPortalMetadataDescription(state).toLowerCase()).not.toMatch(/apply|application/)
+  })
+})
+
+describe('getStateConfig — card identification', () => {
+  it('identifies DC cards by child name', () => {
+    expect(getStateConfig('dc').cardIdentifier).toBe('childName')
+  })
+
+  it('identifies CO cards by the last four card digits', () => {
+    expect(getStateConfig('co').cardIdentifier).toBe('cardLastFour')
+  })
+})
+
+describe('getStateConfig — co-loaded benefits', () => {
+  it('enables co-loaded benefit screens for DC', () => {
+    expect(getStateConfig('dc').hasCoLoadedBenefits).toBe(true)
+  })
+
+  it('disables co-loaded benefit screens for CO', () => {
+    expect(getStateConfig('co').hasCoLoadedBenefits).toBe(false)
+  })
+})
+
+describe('getStateConfig — address', () => {
+  it('configures DC address behavior', () => {
+    expect(getStateConfig('dc').address).toEqual({
+      defaultCity: 'Washington',
+      defaultState: 'DC',
+      showStreetAddressHint: true,
+      notFoundAction: 'contactUs',
+      showAbbreviatedNotice: true,
+      autocompletePreferStates: 'DC;VA;MD'
+    })
+  })
+
+  it('configures CO address behavior', () => {
+    expect(getStateConfig('co').address).toEqual({
+      defaultCity: '',
+      defaultState: 'CO',
+      showStreetAddressHint: false,
+      notFoundAction: 'useEnteredAddress',
+      showAbbreviatedNotice: false,
+      autocompletePreferStates: 'CO'
+    })
+  })
+})
+
+describe('STATE_CODES', () => {
+  it('lists every state with a registry entry', () => {
+    expect(STATE_CODES).toEqual(['dc', 'co'])
+    for (const state of STATE_CODES) {
+      expect(getStateConfig(state).name).toBeTruthy()
+    }
+  })
+})
+
+describe('getStateConfig showLoadingInterstitial', () => {
+  it('keeps the blank loading screen for DC', () => {
+    expect(getStateConfig('dc').showLoadingInterstitial).toBe(false)
+  })
+
+  it('shows the loading interstitial for CO', () => {
+    expect(getStateConfig('co').showLoadingInterstitial).toBe(true)
+  })
+})
+
+describe('getStateConfig loginMode', () => {
+  it('uses email one-time-code login for DC', () => {
+    expect(getStateConfig('dc').loginMode).toBe('otp')
+  })
+
+  it('uses OIDC login for CO', () => {
+    expect(getStateConfig('co').loginMode).toBe('oidc')
+  })
+})
+
+describe('getStateConfig unknown codes', () => {
+  it('throws for a code that is not in the registry', () => {
+    expect(() => getStateConfig('xx' as StateCode)).toThrow('Unknown state code: xx')
+  })
+
+  it('throws for inherited object keys instead of returning a prototype member', () => {
+    expect(() => getStateConfig('constructor' as StateCode)).toThrow('Unknown state code: constructor')
+    expect(() => getStateConfig('__proto__' as StateCode)).toThrow('Unknown state code: __proto__')
   })
 })

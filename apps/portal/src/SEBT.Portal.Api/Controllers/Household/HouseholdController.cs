@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
+using Microsoft.FeatureManagement;
 using SEBT.Portal.Api.Models;
 using SEBT.Portal.Api.Models.Household;
+using SEBT.Portal.Core.AppSettings;
 using SEBT.Portal.Core.Services;
 using SEBT.Portal.Kernel;
 using SEBT.Portal.Kernel.AspNetCore;
@@ -25,8 +26,9 @@ public class HouseholdController : ControllerBase
     /// PII data is only included when the user meets the ID proofing requirements configured for the state.
     /// </summary>
     /// <param name="queryHandler">The use case handler for retrieving household data.</param>
-    /// <param name="identifierHasher">Hashes household application IDs before returning them to the client.</param>
-    /// <param name="configuration">Application configuration, used to resolve the hashed app ID field name.</param>
+    /// <param name="identifierHasher">Hashes household application and case IDs before returning them to the client.</param>
+    /// <param name="featureManager">Decides whether the response carries hashed analytics identifiers.</param>
+    /// <param name="recordDisplayedCasesHandler">Records the returned cases against the user; failures don't affect the response.</param>
     /// <param name="includeCardDetails">When false, card-related fields are excluded from the response.</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests.</param>
     /// <returns>An OK result with household data if found, or an empty payload when no household exists; otherwise, Unauthorized or Forbidden.</returns>
@@ -41,7 +43,8 @@ public class HouseholdController : ControllerBase
     public async Task<IActionResult> GetHouseholdData(
         [FromServices] IQueryHandler<GetHouseholdDataQuery, Core.Models.Household.HouseholdData> queryHandler,
         [FromServices] IIdentifierHasher identifierHasher,
-        [FromServices] IConfiguration configuration,
+        [FromServices] IFeatureManager featureManager,
+        [FromServices] ICommandHandler<RecordDisplayedCasesCommand> recordDisplayedCasesHandler,
         [FromQuery] bool includeCardDetails = true,
         CancellationToken cancellationToken = default)
     {
@@ -51,9 +54,19 @@ public class HouseholdController : ControllerBase
             IncludeCardDetails = includeCardDetails
         };
         var result = await queryHandler.Handle(query, cancellationToken);
+        if (result is SuccessResult<Core.Models.Household.HouseholdData> success)
+        {
+            // Best-effort: the handler reports failures as a result, which is deliberately ignored here.
+            await recordDisplayedCasesHandler.Handle(
+                new RecordDisplayedCasesCommand { User = User, Cases = success.Value.SummerEbtCases },
+                cancellationToken);
+        }
+
+        var includeAnalyticsIdentifiers = await featureManager.IsEnabledAsync(FeatureFlags.EnableHouseholdAnalyticsIdentifiers);
 
         return result.ToActionResult(
-            successMap: data => Ok(data.ToResponse(ResolveHashedAppId(data, identifierHasher, configuration))),
+            successMap: data => Ok(data.ToResponse(
+                includeAnalyticsIdentifiers ? HouseholdAnalyticsIdentifiers.Resolve(data, identifierHasher) : null)),
             failureMap: r => r switch
             {
                 UnauthorizedResult<Core.Models.Household.HouseholdData> unauthorized => Unauthorized(new ErrorResponse(unauthorized.Message)),
@@ -69,39 +82,6 @@ public class HouseholdController : ControllerBase
                 PreconditionFailedResult<Core.Models.Household.HouseholdData> { Reason: PreconditionFailedReason.NotFound } => Ok(new HouseholdDataResponse()),
                 _ => StatusCode(StatusCodes.Status500InternalServerError, new ErrorResponse("An unexpected error occurred."))
             });
-    }
-
-    /// <summary>
-    /// Resolves the analytics-side hashed SEBT App ID for the household. CO-only
-    /// today (gated on the active state so DC payloads stay unchanged). Returns
-    /// null when no application carries an ApplicationNumber (e.g. auto-issued
-    /// SummerEbt cases). The frontend treats null as "do not emit".
-    /// State is read from IConfiguration["STATE"], which surfaces the STATE
-    /// env var via the default ASP.NET configuration providers and lets tests
-    /// inject an in-memory value without touching process state.
-    /// </summary>
-    private static string? ResolveHashedAppId(
-        Core.Models.Household.HouseholdData data,
-        IIdentifierHasher identifierHasher,
-        IConfiguration configuration)
-    {
-        var state = configuration["STATE"];
-        if (!string.Equals(state, "co", StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
-
-        // Sort lexicographically so a household with multiple applications
-        // always hashes the same one, regardless of the order the connector
-        // returns rows in. Otherwise hashed_app_id could shift across page
-        // loads and break per-user analytics correlation.
-        var applicationNumber = data.Applications
-            .Select(a => a.ApplicationNumber)
-            .Where(n => !string.IsNullOrWhiteSpace(n))
-            .OrderBy(n => n, StringComparer.Ordinal)
-            .FirstOrDefault();
-
-        return identifierHasher.HashForAnalytics(applicationNumber);
     }
 
     /// <summary>
@@ -178,7 +158,8 @@ public class HouseholdController : ControllerBase
                             State = validationResult.SuggestedAddress.State,
                             PostalCode = validationResult.SuggestedAddress.PostalCode
                         }
-                        : null
+                        : null,
+                    MaxStreetAddressLength = validationResult.MaxStreetAddressLength
                 };
 
                 return UnprocessableEntity(response);

@@ -6,7 +6,7 @@
 // createContext() to be evaluated in the RSC layer (where it doesn't exist).
 
 // UI primitive types (defined in types.ts, not in the component files themselves)
-export type { ButtonProps, ButtonVariant, AlertProps, AlertVariant, InputFieldProps } from './components/ui/types'
+export type { ButtonProps, ButtonVariant, AlertProps, AlertVariant, DetailsProps, DetailsHeadingLevel, InputFieldProps } from './components/ui/types'
 
 // Layout component types
 export type { StateProps, HeaderProps, FooterProps, HelpSectionProps, LanguageSelectorProps } from './components/layout/types'
@@ -18,11 +18,17 @@ export type { I18nProviderProps } from './providers/types'
 export { Button } from './components/ui/Button'
 export { InputField } from './components/ui/InputField'
 export { Alert } from './components/ui/Alert'
+export { Details } from './components/ui/Details'
 export { TextLink } from './components/ui/TextLink'
 // TextLinkProps is defined in TextLink.tsx itself (not in ui/types.ts)
 export type { TextLinkProps } from './components/ui/TextLink'
 export { SummaryBox } from './components/ui/SummaryBox'
 export type { SummaryBoxProps } from './components/ui/SummaryBox'
+export { PageFocusProvider } from './components/ui/PageFocusProvider'
+export { PageHeading } from './components/ui/PageHeading'
+export type { PageHeadingProps } from './components/ui/PageHeading'
+export { RequiredFieldsNote } from './components/ui/RequiredFieldsNote'
+export type { RequiredFieldsNoteProps } from './components/ui/RequiredFieldsNote'
 export { LoadingInterstitial } from './components/ui/LoadingInterstitial'
 export type { LoadingInterstitialProps } from './components/ui/LoadingInterstitial'
 export { Spinner } from './components/ui/Spinner'
@@ -47,8 +53,9 @@ export type { OutageFlagCache } from './lib/outageFlagCache'
 export { SkipNav } from './components/layout/SkipNav'
 
 // State configuration
-export type { StateCode, StateConfig } from './lib/state'
+export type { LoginMode, StateCode, StateConfig } from './lib/state'
 export {
+  STATE_CODES,
   getState,
   getStateConfig,
   getStateName,

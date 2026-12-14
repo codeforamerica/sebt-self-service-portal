@@ -164,7 +164,15 @@ module "app" {
 
   seeding_enabled       = "true"
   seeding_email_pattern = "sebt.dc+{0}@codeforamerica.org"
-  dc_source_db_name     = "DcSource"
+  seeding_scenario_sets = [
+    "core",
+    "card-status",
+    "benefit-window",
+    "mixed-eligibility",
+    "benefit-match-edges",
+    "simple-households",
+  ]
+  dc_source_db_name = "DcSource"
 
   state_api_environment_variables = {
     "IdProofingRequirements__household+view__application"        = "IAL1"
@@ -188,11 +196,13 @@ module "app" {
     # them to the client, so they are set on the container rather than baked into
     # the image (docs/adr/0023-runtime-client-config.md). An empty value leaves
     # that integration off.
-    AMPLITUDE_API_KEY   = var.amplitude_api_key
-    MIXPANEL_TOKEN      = var.mixpanel_token
-    SITEIMPROVE_ID      = var.siteimprove_id
-    SMARTY_EMBEDDED_KEY = var.smarty_embedded_key
-    SOCURE_DI_SDK_KEY   = var.socure_di_sdk_key
+    AMPLITUDE_API_KEY           = var.amplitude_api_key
+    APPLICATION_URL             = var.application_url
+    APPLICATION_URL_PEAK_PARAMS = var.application_url_peak_params
+    MIXPANEL_TOKEN              = var.mixpanel_token
+    SITEIMPROVE_ID              = var.siteimprove_id
+    SMARTY_EMBEDDED_KEY         = var.smarty_embedded_key
+    SOCURE_DI_SDK_KEY           = var.socure_di_sdk_key
   }
   state_web_environment_secrets = {}
 }

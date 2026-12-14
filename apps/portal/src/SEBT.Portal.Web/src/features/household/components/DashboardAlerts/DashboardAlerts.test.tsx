@@ -8,16 +8,22 @@ import {
   getReplacementFlash,
   setReplacementFlash
 } from '@/features/cards/utils/replacementFlash'
+import type { StateCode, StateConfig } from '@sebt/design-system'
 import { i18n } from '@sebt/design-system/client'
 
 import { DashboardAlerts } from './DashboardAlerts'
 
-let mockState = 'dc'
+let mockState: StateCode = 'dc'
+let stateConfigOverride: Partial<StateConfig> = {}
 vi.mock('@sebt/design-system', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@sebt/design-system')>()
   return {
     ...actual,
-    getState: () => mockState
+    getState: () => mockState,
+    getStateConfig: (state: StateCode) => ({
+      ...actual.getStateConfig(state),
+      ...stateConfigOverride
+    })
   }
 })
 
@@ -51,6 +57,11 @@ vi.mock('@/features/household', () => ({
   useHouseholdData: () => mockHouseholdData
 }))
 
+let mockAuthSession: { userId: string } | null = { userId: 'user-a' }
+vi.mock('@/features/auth', () => ({
+  useAuth: () => ({ session: mockAuthSession })
+}))
+
 const mockReplace = vi.fn()
 let mockSearchParams = new URLSearchParams()
 
@@ -68,7 +79,10 @@ describe('DashboardAlerts', () => {
     mockSearchParams = new URLSearchParams()
     mockHouseholdData = { data: null, isLoading: false, isError: false }
     mockState = 'dc'
+    stateConfigOverride = {}
     clearReplacementFlash()
+    sessionStorage.clear()
+    mockAuthSession = { userId: 'user-a' }
   })
 
   afterEach(() => {
@@ -198,6 +212,39 @@ describe('DashboardAlerts', () => {
     )
   })
 
+  describe('cardIdentifier setting', () => {
+    const REPLACED_CARDS = [
+      { childFirstName: 'Jane', childLastName: 'Doe', ebtCardLastFour: '1234' },
+      { childFirstName: 'John', childLastName: 'Doe', ebtCardLastFour: '5678' }
+    ]
+
+    it("headlines with card digits when cardIdentifier is 'cardLastFour', regardless of state", () => {
+      mockState = 'dc'
+      stateConfigOverride = { cardIdentifier: 'cardLastFour' }
+      loadDashboardBundle('co')
+      setReplacementFlash(REPLACED_CARDS)
+      mockSearchParams = new URLSearchParams('flash=card_replaced')
+      const { container } = render(<DashboardAlerts />)
+
+      expect(container.querySelector('.usa-alert__heading')).toHaveTextContent(
+        'A replacement for the cards ending in 1234 and 5678 will be sent to the following address'
+      )
+    })
+
+    it("headlines with child names when cardIdentifier is 'childName', regardless of state", () => {
+      mockState = 'co'
+      stateConfigOverride = { cardIdentifier: 'childName' }
+      loadDashboardBundle('dc')
+      setReplacementFlash(REPLACED_CARDS)
+      mockSearchParams = new URLSearchParams('flash=card_replaced')
+      const { container } = render(<DashboardAlerts />)
+
+      expect(container.querySelector('.usa-alert__heading')).toHaveTextContent(
+        'A replacement for Jane Doe and John Doe cards will be sent to the following address'
+      )
+    })
+  })
+
   it('omits the heading when no replaced-card details were handed off', () => {
     mockSearchParams = new URLSearchParams('flash=card_replaced')
     const { container } = render(<DashboardAlerts />)
@@ -273,6 +320,82 @@ describe('DashboardAlerts', () => {
 
       expect(screen.getByText('Is your address correct?')).toBeInTheDocument()
       expect(screen.queryByText('123 Main St')).not.toBeInTheDocument()
+    })
+
+    it('shows the address above the instructions', () => {
+      mockHouseholdData = {
+        data: { addressOnFile: mockAddress },
+        isLoading: false,
+        isError: false
+      }
+      mockSearchParams = new URLSearchParams('addressVerification=true')
+      render(<DashboardAlerts />)
+
+      const address = screen.getByText('123 Main St')
+      const body = screen.getByText(/please check your preferred mailing address/i)
+      expect(address.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    describe('when a card is undeliverable', () => {
+      beforeEach(() => {
+        mockHouseholdData = {
+          data: {
+            addressOnFile: mockAddress,
+            summerEbtCases: [{ ebtCardStatus: 'Active' }, { ebtCardStatus: 'Undeliverable' }]
+          },
+          isLoading: false,
+          isError: false
+        }
+      })
+
+      it('shows the alert without a URL param and leaves the URL alone', () => {
+        render(<DashboardAlerts />)
+
+        expect(screen.getByText('Is your address correct?')).toBeInTheDocument()
+        expect(screen.getByText('123 Main St')).toBeInTheDocument()
+        expect(mockReplace).not.toHaveBeenCalled()
+      })
+
+      it('keeps the alert dismissed for the rest of the session', () => {
+        const { unmount } = render(<DashboardAlerts />)
+        fireEvent.click(screen.getByText('Yes, this is my address'))
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+        unmount()
+        render(<DashboardAlerts />)
+
+        expect(screen.queryByText('Is your address correct?')).not.toBeInTheDocument()
+      })
+
+      it('shows the alert again for a different user in the same tab', () => {
+        const { unmount } = render(<DashboardAlerts />)
+        fireEvent.click(screen.getByText('Yes, this is my address'))
+        unmount()
+
+        mockAuthSession = { userId: 'user-b' }
+        render(<DashboardAlerts />)
+
+        expect(screen.getByText('Is your address correct?')).toBeInTheDocument()
+      })
+
+      it('shows only the success alert right after the address was updated', () => {
+        mockSearchParams = new URLSearchParams('addressUpdated=true')
+        render(<DashboardAlerts />)
+
+        expect(screen.getByText(enDcDashboard.alertAddressUpdated)).toBeInTheDocument()
+        expect(screen.queryByText('Is your address correct?')).not.toBeInTheDocument()
+      })
+    })
+
+    it('does not show the alert when no card is undeliverable', () => {
+      mockHouseholdData = {
+        data: { addressOnFile: mockAddress, summerEbtCases: [{ ebtCardStatus: 'Active' }] },
+        isLoading: false,
+        isError: false
+      }
+      render(<DashboardAlerts />)
+
+      expect(screen.queryByText('Is your address correct?')).not.toBeInTheDocument()
     })
   })
 })

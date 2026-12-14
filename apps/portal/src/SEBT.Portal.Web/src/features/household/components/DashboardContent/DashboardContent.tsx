@@ -1,12 +1,12 @@
 'use client'
 
 import { ApiError } from '@/api'
-import { CoLoadingScreen } from '@/components/CoLoadingScreen'
+import { LoadingScreen } from '@/components/LoadingScreen'
 import { SignOutLink, useAuth } from '@/features/auth'
 import { useFeatureFlag } from '@/features/feature-flags'
 import { getColoadingStatus } from '@/lib/coloadingStatus'
 import { AnalyticsEvents, useDataLayer } from '@sebt/analytics'
-import { Alert, getState } from '@sebt/design-system'
+import { Alert, PageHeading, getState, getStateConfig } from '@sebt/design-system'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -24,7 +24,7 @@ import { HouseholdSummary } from '../HouseholdSummary'
 import { UserProfileCard } from '../UserProfileCard'
 
 /**
- * Closed taxonomy of dashboard error codes per docs/adr/0015-co-loaded-error-code-taxonomy.md.
+ * Closed taxonomy of dashboard error codes per docs/adr/0029-co-loaded-error-code-taxonomy.md.
  * Adding a new value requires an ADR amendment plus matching updates in the
  * Serilog `OutcomeCode` field on the backend and in the i18n locale keys.
  */
@@ -51,10 +51,11 @@ export function DashboardContent() {
   const { t: tProcessing } = useTranslation('step-upProcessing')
 
   const deferEbtCardLoading = useFeatureFlag('defer_ebt_card_data_loading')
-  const isCO = getState() === 'co'
+  const state = getState()
+  const { showLoadingInterstitial } = getStateConfig(state)
   const { data, isLoading, isError, error, requiresProofing, isLoadingCardDetails } =
     useHouseholdData({
-      deferCardDetailsOnLoad: isCO && deferEbtCardLoading
+      deferCardDetailsOnLoad: deferEbtCardLoading
     })
   const { setPageData, setUserData, trackEvent } = useDataLayer()
   const { session } = useAuth()
@@ -111,14 +112,16 @@ export function DashboardContent() {
   ])
 
   // Visually hidden h1 for accessibility - provides page structure for screen readers
-  const pageHeading = <h1 className="usa-sr-only">{t('pageTitle', 'SUN Bucks Dashboard')}</h1>
+  const pageHeading = (
+    <PageHeading className="usa-sr-only">{t('pageTitle', 'SUN Bucks Dashboard')}</PageHeading>
+  )
 
   if (isLoading || requiresProofing) {
-    if (isCO) {
-      // CoLoadingScreen renders its own h1 ("Please wait..."), so omit pageHeading
+    if (showLoadingInterstitial) {
+      // LoadingScreen renders its own h1 ("Please wait..."), so omit pageHeading
       // here to avoid two h1 elements on the same view.
       return (
-        <CoLoadingScreen
+        <LoadingScreen
           title={tProcessing('title')}
           message={tProcessing('body')}
         />
@@ -168,26 +171,31 @@ export function DashboardContent() {
     )
   }
 
+  // The heading stays the first child of every branch so React keeps it mounted
+  // (and focused) when the skeleton gives way to household data.
   return (
-    <HouseholdCardDetailsLoadingProvider value={isLoadingCardDetails}>
+    <>
       {pageHeading}
-      {/* Copy references enrolled children, so the banner only accompanies cases. */}
-      {data.summerEbtCases.length > 0 && <BenefitExpirationBanner />}
-      <DashboardAlerts />
-      <ActionButtons
-        allowedActions={data.allowedActions}
-        hasCases={data.summerEbtCases.length > 0}
-        hasApplications={data.applications.length > 0}
-      />
-      {data.userProfile ? <UserProfileCard /> : <SignOutLink />}
-      <HouseholdSummary />
-      {data.summerEbtCases.length > 0 && (
-        <>
-          <EnrolledChildren />
-          <EbtEdgeSection />
-        </>
-      )}
-      <ApplicationsSection />
-    </HouseholdCardDetailsLoadingProvider>
+      <HouseholdCardDetailsLoadingProvider value={isLoadingCardDetails}>
+        {/* Copy references enrolled children, so the banner only accompanies cases. */}
+        {data.summerEbtCases.length > 0 && <BenefitExpirationBanner />}
+        <DashboardAlerts />
+        <ActionButtons
+          allowedActions={data.allowedActions}
+          hasCases={data.summerEbtCases.length > 0}
+          hasApplications={data.applications.length > 0}
+          hasBenefitExpiration={data.summerEbtCases.some((c) => c.benefitExpirationStatus)}
+        />
+        {data.userProfile ? <UserProfileCard /> : <SignOutLink />}
+        <HouseholdSummary />
+        {data.summerEbtCases.length > 0 && (
+          <>
+            <EnrolledChildren />
+            <EbtEdgeSection />
+          </>
+        )}
+        <ApplicationsSection />
+      </HouseholdCardDetailsLoadingProvider>
+    </>
   )
 }

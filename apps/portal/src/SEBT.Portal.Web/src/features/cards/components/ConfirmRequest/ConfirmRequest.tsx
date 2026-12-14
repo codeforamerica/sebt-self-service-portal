@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { setReplacementFlash } from '@/features/cards/utils/replacementFlash'
@@ -11,10 +11,11 @@ import { useDataLayer } from '@sebt/analytics'
 import {
   Alert,
   Button,
-  getState,
+  PageHeading,
   ProcessingIndicator,
   RichText,
-  SummaryBox
+  getState,
+  getStateConfig
 } from '@sebt/design-system'
 
 import { useRequestCardReplacement } from '../../api/client'
@@ -48,7 +49,8 @@ export function ConfirmRequest({ cases, address, onBack }: ConfirmRequestProps) 
   const { t: tDashboard } = useTranslation('dashboard')
 
   const router = useRouter()
-  const currentState = getState()
+  const summaryHeadingId = useId()
+  const identifiesCardByLastFour = getStateConfig(getState()).cardIdentifier === 'cardLastFour'
   const mutation = useRequestCardReplacement()
   const { setPageData, trackEvent } = useDataLayer()
   // Store the i18n key (not the resolved string) so the banner re-translates at render
@@ -93,21 +95,22 @@ export function ConfirmRequest({ cases, address, onBack }: ConfirmRequestProps) 
   // differ in copy ("Order card" vs "Order cards", singular vs plural body and
   // address line). The bulk strings are generated into the optionalId
   // namespace, the single-card ones into result; both expose the same key
-  // names. The H1 always comes from result — the bulk title is identical per
-  // state and its generated key is shadowed by the card-selection screen's.
+  // names. The page heading always comes from result.
   const isMultiCardOrder = cases.length > 1
   const tOrder = isMultiCardOrder ? tOptional : t
 
   const singleCase = isMultiCardOrder ? undefined : cases[0]
   const preTitle = singleCase ? fillCardPlaceholders(t('pre-title'), singleCase) : null
 
-  // tOrder('body') is \n-delimited list items — split and filter empties
-  const replacingCards = tOrder('body').split('\n').filter(Boolean)
+  // tOrder('confirmBody') is \n-delimited list items; split and filter empties
+  const replacingCards = tOrder('confirmBody').split('\n').filter(Boolean)
 
   return (
     <div>
       {preTitle && <p className="margin-bottom-0">{preTitle}</p>}
-      <h1 className="font-sans-xl text-primary">{t('title')}</h1>
+      <PageHeading className="font-sans-xl text-primary margin-bottom-4">
+        {t('confirmTitle')}
+      </PageHeading>
 
       <div className="margin-top-05">
         <ul className="usa-list margin-top-2">
@@ -119,36 +122,48 @@ export function ConfirmRequest({ cases, address, onBack }: ConfirmRequestProps) 
         </ul>
       </div>
 
-      <SummaryBox className="margin-top-3">
-        <h2 className="font-sans-md margin-0">{tOrder('summaryTitle')}</h2>
+      <div
+        className="usa-summary-box margin-top-3"
+        role="region"
+        aria-labelledby={summaryHeadingId}
+      >
+        <div className="usa-summary-box__body">
+          <h2
+            className="usa-summary-box__heading"
+            id={summaryHeadingId}
+          >
+            {tOrder('confirmSummaryTitle')}
+          </h2>
+          <div className="usa-summary-box__text">
+            <ul className="usa-list">
+              {cases.map((c) => (
+                <li key={c.summerEBTCaseID}>
+                  {fillCardPlaceholders(tOptional("who'sCard"), c)}
+                  {identifiesCardByLastFour && c.ebtCardLastFour && (
+                    <span className="display-block">
+                      {fillCardPlaceholders(tOptional('cardNumber'), c)}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
 
-        <ul className="usa-list margin-0">
-          {cases.map((c) => (
-            <li key={c.summerEBTCaseID}>
-              {fillCardPlaceholders(tOptional("who'sCard"), c)}
-              {currentState === 'co' && c.ebtCardLastFour && (
-                <span className="display-block">
-                  {fillCardPlaceholders(tOptional('cardNumber'), c)}
-                </span>
+            <p>{tOrder('confirmSummaryAddress')}</p>
+
+            <address>
+              {address.streetAddress1 && (
+                <span className="display-block">{address.streetAddress1}</span>
               )}
-            </li>
-          ))}
-        </ul>
-
-        <p className="margin-0 margin-top-1">{tOrder('summaryAddress')}</p>
-
-        <address className="font-sans-sm">
-          {address.streetAddress1 && (
-            <span className="display-block">{address.streetAddress1}</span>
-          )}
-          {address.streetAddress2 && (
-            <span className="display-block">{address.streetAddress2}</span>
-          )}
-          <span className="display-block">
-            {address.city}, {address.state} {address.postalCode}
-          </span>
-        </address>
-      </SummaryBox>
+              {address.streetAddress2 && (
+                <span className="display-block">{address.streetAddress2}</span>
+              )}
+              <span className="display-block">
+                {address.city}, {address.state} {address.postalCode}
+              </span>
+            </address>
+          </div>
+        </div>
+      </div>
 
       {errorKey && (
         <Alert
@@ -175,7 +190,7 @@ export function ConfirmRequest({ cases, address, onBack }: ConfirmRequestProps) 
           onClick={handleSubmit}
           isLoading={mutation.isPending}
         >
-          {tOrder('action')}
+          {tOrder('confirmAction')}
         </Button>
         <ProcessingIndicator
           isProcessing={mutation.isPending}

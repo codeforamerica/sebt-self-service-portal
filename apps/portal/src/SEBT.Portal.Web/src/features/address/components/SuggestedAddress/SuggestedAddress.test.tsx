@@ -8,6 +8,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { server } from '@/mocks/server'
 import { AnalyticsEvents } from '@sebt/analytics'
+import type { StateCode, StateConfig } from '@sebt/design-system'
+import { i18n } from '@sebt/design-system/client'
 
 import type { AddressUpdateResponse, UpdateAddressRequest } from '../../api/schema'
 import { AddressFlowProvider, useAddressFlow } from '../../context'
@@ -42,12 +44,18 @@ vi.mock('@sebt/analytics', async (importOriginal) => {
   }
 })
 
+type AddressSettings = StateConfig['address']
+let addressOverride: Partial<AddressSettings> = {}
 let mockState = 'dc'
 vi.mock('@sebt/design-system', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@sebt/design-system')>()
   return {
     ...actual,
-    getState: () => mockState
+    getState: () => mockState,
+    getStateConfig: (state: StateCode) => {
+      const config = actual.getStateConfig(state)
+      return { ...config, address: { ...config.address, ...addressOverride } }
+    }
   }
 })
 
@@ -160,6 +168,32 @@ function renderSuggestedAddress(
   }
 }
 
+// A stand-in text keeps assertions independent of the content sheet's wording.
+async function withStreetLengthText(text: string, run: () => Promise<void>) {
+  const original = structuredClone(i18n.getResourceBundle('en', 'confirmInfo')) as Record<
+    string,
+    string
+  >
+  i18n.removeResourceBundle('en', 'confirmInfo')
+  i18n.addResourceBundle(
+    'en',
+    'confirmInfo',
+    { ...original, validationStreetAddress: text },
+    true,
+    true
+  )
+  try {
+    await run()
+  } finally {
+    i18n.removeResourceBundle('en', 'confirmInfo')
+    i18n.addResourceBundle('en', 'confirmInfo', original, true, true)
+  }
+}
+
+function respondToAddressUpdate(body: AddressUpdateResponse, status = 422) {
+  server.use(http.put('/api/household/address', () => HttpResponse.json(body, { status })))
+}
+
 describe('SuggestedAddress', () => {
   beforeEach(() => {
     mockPush.mockClear()
@@ -167,6 +201,7 @@ describe('SuggestedAddress', () => {
     mockSetPageData.mockClear()
     mockTrackEvent.mockClear()
     mockState = 'dc'
+    addressOverride = {}
   })
 
   // --- Rendering (suggested variant) ---
@@ -369,38 +404,187 @@ describe('SuggestedAddress', () => {
     })
   })
 
-  it('continues when API returns suggestion after selecting suggested address', async () => {
-    server.use(
-      http.put('/api/household/address', () =>
-        HttpResponse.json({
-          status: 'suggestion',
-          reason: 'suggested',
-          suggestedAddress: {
-            streetAddress1: '123 MLK JR AVE NW',
-            streetAddress2: null,
-            city: 'WASHINGTON',
-            state: 'DC',
-            postalCode: '20001-0001'
-          }
-        })
-      )
-    )
+  it('stays on the page and shows the new suggestion when a suggested pick is answered with another suggestion', async () => {
+    respondToAddressUpdate({
+      status: 'suggestion',
+      reason: 'suggested',
+      suggestedAddress: {
+        streetAddress1: '123 MLK JR AVE NW',
+        streetAddress2: null,
+        city: 'WASHINGTON',
+        state: 'DC',
+        postalCode: '20001-0001'
+      }
+    })
 
     const { user } = renderSuggestedAddress(mockSuggestionResult, mockEntered, {
       includeInspector: true
     })
 
-    const continueButton = screen.getByRole('button', { name: /continue/i })
-    await user.click(continueButton)
+    await user.click(screen.getByRole('button', { name: /continue/i }))
 
     await waitFor(() => {
-      expect(screen.getByTestId('has-address')).toHaveTextContent('yes')
-      const contextData = JSON.parse(screen.getByTestId('address-json').textContent ?? '{}')
-      expect(contextData.streetAddress1).toBe('123 MLK JR AVE NW')
-      expect(contextData.city).toBe('WASHINGTON')
-      expect(contextData.postalCode).toBe('20001-0001')
+      expect(
+        screen.getByText(/there was an issue updating your mailing address/i)
+      ).toBeInTheDocument()
+    })
+    expect(screen.getByText(/123 MLK JR AVE NW/)).toBeInTheDocument()
+    expect(screen.getByText(/WASHINGTON, DC 20001-0001/)).toBeInTheDocument()
+    expect(screen.getByTestId('has-address')).toHaveTextContent('no')
+    expect(mockPush).not.toHaveBeenCalled()
+  })
+
+  it('sends acceptEnteredAddress when the shorter-street-name suggestion is picked', async () => {
+    let sentBody: UpdateAddressRequest | undefined
+    server.use(
+      http.put('/api/household/address', async ({ request }) => {
+        sentBody = (await request.json()) as UpdateAddressRequest
+        return HttpResponse.json({ status: 'valid' })
+      })
+    )
+
+    const { user } = renderSuggestedAddress(mockValidationResult, mockEntered)
+
+    await user.click(screen.getByRole('button', { name: /continue/i }))
+
+    await waitFor(() => {
       expect(mockPush).toHaveBeenCalledWith('/profile/address/replacement-cards')
     })
+    expect(sentBody).toMatchObject({
+      streetAddress1: '123 MLK Jr Ave NW',
+      acceptEnteredAddress: true
+    })
+  })
+
+  it('does not send acceptEnteredAddress when a normalization suggestion is picked', async () => {
+    let sentBody: UpdateAddressRequest | undefined
+    server.use(
+      http.put('/api/household/address', async ({ request }) => {
+        sentBody = (await request.json()) as UpdateAddressRequest
+        return HttpResponse.json({ status: 'valid' })
+      })
+    )
+
+    const { user } = renderSuggestedAddress(mockSuggestionResult, mockEntered)
+
+    await user.click(screen.getByRole('button', { name: /continue/i }))
+
+    await waitFor(() => {
+      expect(mockPush).toHaveBeenCalledWith('/profile/address/replacement-cards')
+    })
+    expect(sentBody).toMatchObject({ streetAddress1: '123 MLK Jr Ave NW' })
+    expect(sentBody?.acceptEnteredAddress).toBeUndefined()
+  })
+
+  it('stays on the page and shows the limit when the entered address is answered with too_long', async () => {
+    respondToAddressUpdate({
+      status: 'invalid',
+      reason: 'too_long',
+      message: 'Enter a street address shorter than 25 characters.',
+      maxStreetAddressLength: 25
+    })
+
+    await withStreetLengthText('Street limit is {{limit}} characters.', async () => {
+      const { user } = renderSuggestedAddress(mockValidationResult, mockEntered, {
+        includeInspector: true
+      })
+
+      await user.click(screen.getByRole('radio', { name: /address you entered/i }))
+      await user.click(screen.getByRole('button', { name: /continue/i }))
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent('Street limit is 25 characters.')
+      })
+      expect(screen.getByTestId('has-address')).toHaveTextContent('no')
+      expect(mockPush).not.toHaveBeenCalled()
+    })
+  })
+
+  it('shows the limit and keeps the suggestion on screen when the entered address is answered with abbreviated', async () => {
+    respondToAddressUpdate({
+      status: 'suggestion',
+      reason: 'abbreviated',
+      suggestedAddress: { ...mockSuggested, streetAddress1: '123 OTHER SHORT NAME NW' },
+      maxStreetAddressLength: 25
+    })
+
+    await withStreetLengthText('Street limit is {{limit}} characters.', async () => {
+      const { user } = renderSuggestedAddress(mockValidationResult, mockEntered)
+
+      await user.click(screen.getByRole('radio', { name: /address you entered/i }))
+      await user.click(screen.getByRole('button', { name: /continue/i }))
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent('Street limit is 25 characters.')
+      })
+      expect(screen.getByText(/123 MLK Jr Ave NW/)).toBeInTheDocument()
+      expect(screen.queryByText(/123 OTHER SHORT NAME NW/)).not.toBeInTheDocument()
+      expect(mockPush).not.toHaveBeenCalled()
+    })
+  })
+
+  it('removes the street-length error when the user switches to the suggested address', async () => {
+    respondToAddressUpdate({ status: 'invalid', reason: 'too_long', maxStreetAddressLength: 25 })
+
+    const { user } = renderSuggestedAddress(mockValidationResult, mockEntered)
+
+    await user.click(screen.getByRole('radio', { name: /address you entered/i }))
+    await user.click(screen.getByRole('button', { name: /continue/i }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('radio', { name: /suggested address/i }))
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows street-length text that has no placeholder unchanged', async () => {
+    respondToAddressUpdate({ status: 'invalid', reason: 'too_long', maxStreetAddressLength: 25 })
+
+    await withStreetLengthText('That street is too long.', async () => {
+      const { user } = renderSuggestedAddress(mockValidationResult, mockEntered)
+
+      await user.click(screen.getByRole('radio', { name: /address you entered/i }))
+      await user.click(screen.getByRole('button', { name: /continue/i }))
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent('That street is too long.')
+      })
+    })
+  })
+
+  it('shows the general error when a too_long answer carries no limit', async () => {
+    respondToAddressUpdate({ status: 'invalid', reason: 'too_long' })
+
+    await withStreetLengthText('Street limit is {{limit}} characters.', async () => {
+      const { user } = renderSuggestedAddress(mockValidationResult, mockEntered)
+
+      await user.click(screen.getByRole('radio', { name: /address you entered/i }))
+      await user.click(screen.getByRole('button', { name: /continue/i }))
+
+      await waitFor(() => {
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          /there was an issue updating your mailing address/i
+        )
+      })
+      expect(mockPush).not.toHaveBeenCalled()
+    })
+  })
+
+  it('reports TOO_LONG on the submit event when the entered address is too long', async () => {
+    respondToAddressUpdate({ status: 'invalid', reason: 'too_long', maxStreetAddressLength: 30 })
+
+    const { user } = renderSuggestedAddress(mockValidationResult, mockEntered)
+
+    await user.click(screen.getByRole('radio', { name: /address you entered/i }))
+    await user.click(screen.getByRole('button', { name: /continue/i }))
+
+    await waitFor(() => {
+      expect(mockSetPageData).toHaveBeenCalledWith('error_code', 'TOO_LONG')
+    })
+    expect(mockTrackEvent).toHaveBeenCalledWith(AnalyticsEvents.ADDRESS_UPDATE_SUBMIT)
   })
 
   it('shows an error and stays on the page when persisting the suggested address fails', async () => {
@@ -416,7 +600,9 @@ describe('SuggestedAddress', () => {
     await user.click(continueButton)
 
     await waitFor(() => {
-      expect(screen.getByText(/something went wrong/i)).toBeInTheDocument()
+      expect(
+        screen.getByText(/there was an issue updating your mailing address/i)
+      ).toBeInTheDocument()
     })
     expect(mockPush).not.toHaveBeenCalled()
   })
@@ -464,6 +650,35 @@ describe('SuggestedAddress', () => {
     expect(
       screen.queryByText(/we updated the street address to a format we can accept/i)
     ).not.toBeInTheDocument()
+  })
+
+  describe('showAbbreviatedNotice setting', () => {
+    const abbreviatedCopy = /we updated the street address to a format we can accept/i
+
+    it('shows the abbreviated notice when enabled', () => {
+      mockState = 'co'
+      addressOverride = { showAbbreviatedNotice: true }
+      renderSuggestedAddress(mockValidationResult, mockEntered)
+
+      expect(screen.getByText(abbreviatedCopy)).toBeInTheDocument()
+    })
+
+    it('hides the abbreviated notice when disabled', () => {
+      mockState = 'dc'
+      addressOverride = { showAbbreviatedNotice: false }
+      renderSuggestedAddress(mockValidationResult, mockEntered)
+
+      expect(screen.getByText(/we updated the address you entered/i)).toBeInTheDocument()
+      expect(screen.queryByText(abbreviatedCopy)).not.toBeInTheDocument()
+    })
+
+    it('does not show the abbreviated notice for other reasons even when enabled', () => {
+      mockState = 'dc'
+      addressOverride = { showAbbreviatedNotice: true }
+      renderSuggestedAddress(mockSuggestionResult, mockEntered)
+
+      expect(screen.queryByText(abbreviatedCopy)).not.toBeInTheDocument()
+    })
   })
 
   it('renders the radio group legend with required indicator', () => {

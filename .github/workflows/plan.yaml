@@ -40,6 +40,8 @@ jobs:
       # the same variables the image build used to take as --build-arg inputs. A
       # config that does not declare one (dev-co has no Socure DI) ignores it.
       TF_VAR_amplitude_api_key: ${{ vars.AMPLITUDE_API_KEY }}
+      TF_VAR_application_url: ${{ vars.APPLICATION_URL }}
+      TF_VAR_application_url_peak_params: ${{ vars.APPLICATION_URL_PEAK_PARAMS }}
       TF_VAR_mixpanel_token: ${{ vars.MIXPANEL_TOKEN }}
       TF_VAR_siteimprove_id: ${{ vars.SITEIMPROVE_ID }}
       TF_VAR_smarty_embedded_key: ${{ vars.SMARTY_EMBEDDED_KEY }}
@@ -51,14 +53,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Set up Python
-        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
 
@@ -100,4 +102,4 @@ jobs:
         env:
           IMAGE_TAG: ${{ inputs.image_tag }}
         working-directory: tofu/config/${{ inputs.config }}
-        run: tofu plan -concise -no-color -input=false -var="image_tag=${IMAGE_TAG}"
+        run: tofu plan -lock=false -concise -no-color -input=false -var="image_tag=${IMAGE_TAG}"

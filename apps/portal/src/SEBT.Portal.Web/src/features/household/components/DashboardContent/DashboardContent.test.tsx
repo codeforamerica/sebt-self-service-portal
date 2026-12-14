@@ -1,6 +1,8 @@
+import { PageFocusProvider, PageHeading, type StateCode } from '@sebt/design-system'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
+import { useState } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { householdDataQueryKey } from '@/features/household/api/queryKeys'
@@ -60,12 +62,28 @@ vi.mock('@/features/auth', async (importOriginal) => {
   }
 })
 
+const mockFlags = vi.hoisted(() => ({ deferEbtCardDataLoading: false }))
+
 vi.mock('@/features/feature-flags', () => ({
   useFeatureFlag: (flag: string) => {
     if (flag === 'show_contact_preferences') return true
+    if (flag === 'defer_ebt_card_data_loading') return mockFlags.deferEbtCardDataLoading
     return false
   }
 }))
+
+// The dashboard chooses its loading UI by the interstitial setting; the state code is irrelevant.
+let mockShowLoadingInterstitial = false
+vi.mock('@sebt/design-system', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@sebt/design-system')>()
+  return {
+    ...actual,
+    getStateConfig: (state: StateCode) => ({
+      ...actual.getStateConfig(state),
+      showLoadingInterstitial: mockShowLoadingInterstitial
+    })
+  }
+})
 
 function createTestQueryClient() {
   return new QueryClient({
@@ -83,20 +101,61 @@ function renderWithProviders(ui: React.ReactElement) {
   }
 }
 
+/** Mounts a previous screen first so the dashboard counts as a client-side navigation. */
+function NavigateToDashboard() {
+  const [onDashboard, setOnDashboard] = useState(false)
+  return (
+    <PageFocusProvider>
+      {onDashboard ? <DashboardContent /> : <PageHeading id="login-title">Sign in</PageHeading>}
+      <button
+        type="button"
+        onClick={() => setOnDashboard(true)}
+      >
+        go
+      </button>
+    </PageFocusProvider>
+  )
+}
+
 describe('DashboardContent', () => {
   beforeEach(() => {
     mockSetPageData.mockClear()
     mockSetUserData.mockClear()
     mockTrackEvent.mockClear()
     mockAuthSession.isCoLoaded = false
+    mockFlags.deferEbtCardDataLoading = false
+    mockShowLoadingInterstitial = false
   })
 
-  it('shows loading skeleton initially', () => {
+  it('shows the loading skeleton initially when the state keeps the skeleton', () => {
     renderWithProviders(<DashboardContent />)
 
     const loadingStatus = screen.getByRole('status')
-    expect(loadingStatus).toBeInTheDocument()
     expect(loadingStatus).toHaveAttribute('aria-label', 'Loading dashboard')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it('shows the loading interstitial initially when the state enables it', () => {
+    mockShowLoadingInterstitial = true
+    renderWithProviders(<DashboardContent />)
+
+    const status = screen.getByRole('status')
+    expect(status).not.toHaveAttribute('aria-busy')
+    expect(status).not.toHaveAttribute('aria-label', 'Loading dashboard')
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
+  it('keeps focus on the dashboard heading once household data replaces the skeleton', async () => {
+    renderWithProviders(<NavigateToDashboard />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'go' }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+
+    await waitFor(() => {
+      expect(screen.getByText('Sophia Martinez')).toBeInTheDocument()
+    })
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
   })
 
   it('renders household data on success', async () => {
@@ -198,6 +257,41 @@ describe('DashboardContent', () => {
     })
 
     expect(screen.queryByText(/Summer 2026 DC SUN Bucks were issued/)).toBeNull()
+  })
+
+  it("shows each child's expiring or expired benefits from the household response", async () => {
+    const [firstCase, secondCase] = TEST_HOUSEHOLD_DATA.summerEbtCases
+    server.use(
+      http.get('/api/household/data', () => {
+        return HttpResponse.json({
+          ...TEST_HOUSEHOLD_DATA,
+          summerEbtCases: [
+            {
+              ...firstCase,
+              benefitExpirationDate: '2026-10-15T00:00:00Z',
+              benefitExpirationStatus: 'Expiring'
+            },
+            {
+              ...secondCase,
+              benefitExpirationDate: '2026-09-03T00:00:00Z',
+              benefitExpirationStatus: 'Expired'
+            }
+          ]
+        })
+      })
+    )
+
+    renderWithProviders(<DashboardContent />)
+
+    expect(
+      await screen.findByRole('button', { name: /Use your DC SUN Bucks by 10\/15\/2026\./ })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', {
+        name: /DC SUN Bucks expired on 09\/03\/2026\. You can't use them now\./
+      })
+    ).toBeInTheDocument()
+    expect(screen.getByText(/The benefits may have expired for some students/)).toBeInTheDocument()
   })
 
   it('renders UserProfileCard in empty state when userProfile available', async () => {
@@ -440,12 +534,17 @@ describe('DashboardContent', () => {
     })
   })
 
-  describe('hashed_app_id user data', () => {
-    it('sets user.hashed_app_id when the API includes hashedAppId', async () => {
+  describe('hashed identifier user data', () => {
+    it('sets the hashed ids on user data when the API includes them', async () => {
       const expectedDigest = 'ca383d90647e371547d6e66297cda8089b81fc1c5cb30da6cfcbdf744d9e2861'
       server.use(
         http.get('/api/household/data', () => {
-          return HttpResponse.json({ ...TEST_HOUSEHOLD_DATA, hashedAppId: expectedDigest })
+          return HttpResponse.json({
+            ...TEST_HOUSEHOLD_DATA,
+            hashedAppId: expectedDigest,
+            hashedAppIds: 'ca383d90647e3715',
+            hashedCaseIds: '0a1b2c3d4e5f6071,1f2e3d4c5b6a7980'
+          })
         })
       )
 
@@ -457,21 +556,28 @@ describe('DashboardContent', () => {
           'analytics'
         ])
       })
+      expect(mockSetUserData).toHaveBeenCalledWith('hashed_app_ids', 'ca383d90647e3715', [
+        'default',
+        'analytics'
+      ])
+      expect(mockSetUserData).toHaveBeenCalledWith(
+        'hashed_case_ids',
+        '0a1b2c3d4e5f6071,1f2e3d4c5b6a7980',
+        ['default', 'analytics']
+      )
     })
 
-    it('does not set user.hashed_app_id when the API omits it (e.g. non-CO state)', async () => {
-      // TEST_HOUSEHOLD_DATA has no hashedAppId — backend gates by state.
+    it('clears the hashed ids when the API omits them (e.g. non-CO state)', async () => {
+      // TEST_HOUSEHOLD_DATA has no hashed ids — backend gates by state.
       renderWithProviders(<DashboardContent />)
 
       await waitFor(() => {
         expect(mockTrackEvent).toHaveBeenCalledWith('household_result')
       })
 
-      expect(mockSetUserData).not.toHaveBeenCalledWith(
-        'hashed_app_id',
-        expect.anything(),
-        expect.anything()
-      )
+      for (const path of ['hashed_app_id', 'hashed_app_ids', 'hashed_case_ids']) {
+        expect(mockSetUserData).toHaveBeenCalledWith(path, undefined, ['default', 'analytics'])
+      }
     })
   })
 
@@ -742,6 +848,37 @@ describe('DashboardContent', () => {
         'analytics'
       ])
       expect(mockSetPageData).toHaveBeenCalledWith('household_type', 'co_loaded_only')
+    })
+  })
+
+  describe('defer_ebt_card_data_loading flag', () => {
+    function captureIncludeCardDetails(): (string | null)[] {
+      const values: (string | null)[] = []
+      server.use(
+        http.get('/api/household/data', ({ request }) => {
+          values.push(new URL(request.url).searchParams.get('includeCardDetails'))
+          return HttpResponse.json(TEST_HOUSEHOLD_DATA)
+        })
+      )
+      return values
+    }
+
+    it('loads household data without card details first when the flag is on, in any state', async () => {
+      mockFlags.deferEbtCardDataLoading = true
+      const includeCardDetails = captureIncludeCardDetails()
+
+      renderWithProviders(<DashboardContent />)
+
+      await waitFor(() => expect(includeCardDetails[0]).toBe('false'))
+    })
+
+    it('loads household data with card details when the flag is off', async () => {
+      const includeCardDetails = captureIncludeCardDetails()
+
+      renderWithProviders(<DashboardContent />)
+
+      await waitFor(() => expect(includeCardDetails).toHaveLength(1))
+      expect(includeCardDetails[0]).toBeNull()
     })
   })
 })

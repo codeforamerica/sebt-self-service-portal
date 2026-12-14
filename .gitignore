@@ -13,6 +13,10 @@
 
 scripts/scratch/
 
+## aislop per-developer state (score history, agent-hook baseline)
+.aislop/history.jsonl
+.aislop/baseline.json
+
 # Generated TLS certs for local Redis dev (see scripts/dev/gen-redis-certs.sh)
 certs/
 
@@ -33,6 +37,7 @@ certs/
 apps/portal/src/SEBT.Portal.Api/appsettings.Development.json
 apps/portal/src/SEBT.Portal.Api/appsettings.dc.json
 apps/portal/src/SEBT.Portal.Api/appsettings.co.json
+apps/portal/src/SEBT.Portal.Api/cbms.local.yaml
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -516,3 +521,7 @@ packages/design-system/src/lib/generated-locale-resources.ts
 
 # Generated release notes output (scripts/release-notes/generate.ts)
 scripts/release-notes/output/
+
+# Aspire CLI integration cache, written at the repo root by `aspire add`
+/.aspire/
+.aspire/dist

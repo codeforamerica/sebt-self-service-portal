@@ -1,5 +1,9 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using NSubstitute;
+using SEBT.Portal.StatePlugins.CO.Cbms;
 using SEBT.Portal.StatePlugins.CO.CbmsApi.Models;
+using SEBT.Portal.StatesPlugins.Interfaces.Models;
 using SEBT.Portal.StatesPlugins.Interfaces.Models.EnrollmentCheck;
 
 namespace SEBT.Portal.StatePlugins.CO.Tests;
@@ -24,14 +28,14 @@ public class ColoradoEnrollmentCheckServiceTests
     [Fact]
     public async Task CheckEnrollmentAsync_WhenNoApiConfiguration_ThrowsInvalidOperationException()
     {
-        // Explicitly blank out all three CBMS keys so the helper does not fall through to
-        // CI env vars (Cbms__ClientId, Cbms__ClientSecret, Cbms__UseMockResponses) that
-        // would either supply real credentials or enable mock mode — both suppress the
-        // missing-credentials guard we're testing here.
+        // Explicitly blank out credentials and the mock flag so the helper does not fall
+        // through to CI env vars (Cbms__ClientId, Cbms__ClientSecret,
+        // FeatureManagement__use_mock_cbms_responses) that would either supply real
+        // credentials or enable mock mode — both suppress the missing-credentials guard.
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["Cbms:UseMockResponses"] = "false",
+                [CbmsOptionsHelper.UseMockResponsesConfigurationKey] = "false",
                 ["Cbms:ClientId"] = "",
                 ["Cbms:ClientSecret"] = ""
             })
@@ -54,6 +58,45 @@ public class ColoradoEnrollmentCheckServiceTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => service.CheckEnrollmentAsync(request));
+    }
+
+    [Fact]
+    public async Task CheckEnrollmentAsync_WhenMockResponses_LogsWarning()
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ASPNETCORE_ENVIRONMENT"] = "Development",
+                [CbmsOptionsHelper.UseMockResponsesConfigurationKey] = "true",
+            })
+            .Build();
+        var logger = Substitute.For<ILogger>();
+        var loggerFactory = Substitute.For<ILoggerFactory>();
+        loggerFactory.CreateLogger(Arg.Any<string>()).Returns(logger);
+        var service = new ColoradoEnrollmentCheckService(config, loggerFactory);
+        var request = new EnrollmentCheckRequest
+        {
+            Children = new List<ChildCheckRequest>
+            {
+                new ChildCheckRequest
+                {
+                    CheckId = Guid.NewGuid(),
+                    FirstName = "Jane",
+                    LastName = "Doe",
+                    DateOfBirth = new DateOnly(2015, 3, 12),
+                    SchoolName = "Lincoln Elementary"
+                }
+            }
+        };
+
+        await service.CheckEnrollmentAsync(request);
+
+        logger.Received().Log(
+            LogLevel.Warning,
+            Arg.Any<EventId>(),
+            Arg.Is<object>(state => state.ToString()!.Contains("served from mock responses")),
+            Arg.Any<Exception>(),
+            Arg.Any<Func<object, Exception?, string>>());
     }
 
     [Theory]
@@ -100,7 +143,8 @@ public class ColoradoEnrollmentCheckServiceTests
         string? sebtEligSts,
         string? stdFstNm = null,
         string? stdLstNm = null,
-        string? stdDob = null)
+        string? stdDob = null,
+        string? sebtChldId = null)
     {
         var row = new CheckEnrollmentStudentDetail
         {
@@ -108,7 +152,8 @@ public class ColoradoEnrollmentCheckServiceTests
             MtchCnfd = mtchCnfd,
             StdFstNm = stdFstNm,
             StdLstNm = stdLstNm,
-            StdDob = stdDob
+            StdDob = stdDob,
+            SebtChldId = sebtChldId
         };
         if (sebtEligSts is not null)
         {
@@ -147,6 +192,92 @@ public class ColoradoEnrollmentCheckServiceTests
         Assert.Equal(EnrollmentStatus.Match, result.Status);
         Assert.Equal(100, result.MatchConfidence);
         Assert.Equal(child.CheckId, result.CheckId);
+    }
+
+    [Fact]
+    public void CorrelateResults_AboveThreshold_ReturnsSebtChildIdAsSourceChildId()
+    {
+        var child = MakeRequest("Adela", "Ramsden", new DateOnly(2008, 3, 17));
+        var response = new CheckEnrollmentResponse
+        {
+            StdntDtls = [MakeResponseRow("1", 100, "Y", sebtChldId: "1129264")]
+        };
+
+        var results = ColoradoEnrollmentCheckService.CorrelateResults([child], response, IndexMap(child));
+
+        Assert.Equal("1129264", Assert.Single(results).SourceChildId);
+    }
+
+    [Fact]
+    public void CorrelateResults_SourceChildIdMatchesTheHouseholdCaseForTheSameCbmsChild()
+    {
+        // Check-enrollment types sebtChldId as a string and get-account-details as an int; the portal
+        // links the two only if both connector paths render the id identically.
+        const int cbmsChildId = 1129264;
+        var child = MakeRequest("Adela", "Ramsden", new DateOnly(2008, 3, 17));
+        var checkResponse = new CheckEnrollmentResponse
+        {
+            StdntDtls = [MakeResponseRow("1", 100, "Y", sebtChldId: "1129264")]
+        };
+        var accountResponse = new GetAccountDetailsResponse
+        {
+            StdntEnrollDtls =
+            [
+                new GetAccountStudentDetail
+                {
+                    SebtChldId = cbmsChildId,
+                    SebtChldCwin = 100001,
+                    SebtAppId = 1199181,
+                    StdFstNm = "Adela",
+                    StdLstNm = "Ramsden",
+                    StdDob = "2008-03-17",
+                    StdntEligSts = "AP",
+                    EligSrc = "DIRC"
+                }
+            ]
+        };
+
+        var checkResult = ColoradoEnrollmentCheckService.CorrelateResults([child], checkResponse, IndexMap(child));
+        var household = CbmsResponseMapper.MapToHouseholdData(
+            accountResponse,
+            "8185551234",
+            new PiiVisibility(IncludeAddress: false, IncludeEmail: false, IncludePhone: false));
+
+        Assert.Equal(
+            Assert.Single(household.SummerEbtCases).SourceChildId,
+            Assert.Single(checkResult).SourceChildId);
+    }
+
+    [Fact]
+    public void CorrelateResults_AboveThreshold_Ineligible_StillReturnsSourceChildId()
+    {
+        // CBMS identified the child confidently; eligibility doesn't change which child it is.
+        var child = MakeRequest("Adela", "Ramsden", new DateOnly(2008, 3, 17));
+        var response = new CheckEnrollmentResponse
+        {
+            StdntDtls = [MakeResponseRow("1", 100, "N", sebtChldId: "1129264")]
+        };
+
+        var results = ColoradoEnrollmentCheckService.CorrelateResults([child], response, IndexMap(child));
+
+        var result = Assert.Single(results);
+        Assert.Equal(EnrollmentStatus.NonMatch, result.Status);
+        Assert.Equal("1129264", result.SourceChildId);
+    }
+
+    [Fact]
+    public void CorrelateResults_AtOrBelowThreshold_OmitsSourceChildId()
+    {
+        // A low-confidence candidate may be a different child, so it must not be linkable.
+        var child = MakeRequest("Test1", "Persona1", new DateOnly(2010, 1, 1));
+        var response = new CheckEnrollmentResponse
+        {
+            StdntDtls = [MakeResponseRow("1", 90.0, "Y", sebtChldId: "1129264")]
+        };
+
+        var results = ColoradoEnrollmentCheckService.CorrelateResults([child], response, IndexMap(child));
+
+        Assert.Null(Assert.Single(results).SourceChildId);
     }
 
     [Fact]

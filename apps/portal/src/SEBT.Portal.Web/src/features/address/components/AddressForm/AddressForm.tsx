@@ -12,6 +12,7 @@ import {
   ProcessingFieldset,
   ProcessingIndicator,
   getState,
+  getStateConfig,
   getStateLinks
 } from '@sebt/design-system'
 
@@ -43,21 +44,16 @@ type FieldErrorDescriptor = {
   ns: 'validation' | 'confirmInfo'
   key: string
   code?: string
-  // Shown when the key is absent from the active state's bundle (e.g. a row
-  // the content sheet marks !N/A! for one state).
-  defaultValue?: string
+  values?: Record<string, number>
 }
+
+const STREET_LENGTH_ERROR_KEY = 'validationStreetAddress'
 
 interface FieldErrors {
   streetAddress1?: FieldErrorDescriptor
   city?: FieldErrorDescriptor
   state?: FieldErrorDescriptor
   postalCode?: FieldErrorDescriptor
-}
-
-const STATE_DEFAULTS: Record<string, { city: string; state: string }> = {
-  dc: { city: 'Washington', state: 'DC' },
-  co: { city: '', state: 'CO' }
 }
 
 /** Resolves backend/form state to the USPS code used as the select value (labels stay full names). */
@@ -139,15 +135,14 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
   const errorSummaryRef = useRef<HTMLDivElement>(null)
 
   const currentState = getState()
-  // eslint-disable-next-line security/detect-object-injection -- currentState is typed StateCode
-  const defaults = STATE_DEFAULTS[currentState] ?? { city: '', state: '' }
+  const addressSettings = getStateConfig(currentState).address
   const seedAddress = resolveFormSeedAddress(enteredAddress, initialAddress)
 
   const [streetAddress1, setStreetAddress1] = useState(seedAddress?.streetAddress1 ?? '')
   const [streetAddress2, setStreetAddress2] = useState(seedAddress?.streetAddress2 ?? '')
-  const [city, setCity] = useState(seedAddress?.city ?? defaults.city)
+  const [city, setCity] = useState(seedAddress?.city ?? addressSettings.defaultCity)
   const [stateValue, setStateValue] = useState(
-    resolveStateValue(seedAddress?.state, defaults.state)
+    resolveStateValue(seedAddress?.state, addressSettings.defaultState)
   )
   const [postalCode, setPostalCode] = useState(seedAddress?.postalCode ?? '')
 
@@ -156,12 +151,8 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
 
   // Resolve a field-error descriptor at render time: confirmInfo keys via `t`, validation
   // keys via `tValidation`. Call sites guard on the descriptor being present.
-  const resolveFieldError = (d: FieldErrorDescriptor): string => {
-    if (d.ns === 'validation') {
-      return d.defaultValue === undefined ? tValidation(d.key) : tValidation(d.key, d.defaultValue)
-    }
-    return d.defaultValue === undefined ? t(d.key) : t(d.key, d.defaultValue)
-  }
+  const resolveFieldError = (d: FieldErrorDescriptor): string =>
+    d.ns === 'validation' ? tValidation(d.key, d.values ?? {}) : t(d.key, d.values ?? {})
 
   const isSubmitting = updateAddress.isPending
   const hasErrors = Object.keys(fieldErrors).length > 0
@@ -185,19 +176,8 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
     const errors: FieldErrors = {}
     const required: FieldErrorDescriptor = { ns: 'validation', key: 'required', code: 'REQUIRED' }
 
-    if (!streetAddress1.trim()) {
-      errors.streetAddress1 = required
-    } else if (streetAddress1.trim().length > 30) {
-      // TODO: Backend does not yet enforce this limit — add [MaxLength(30)] when confirmed
-      // Both state sheets mark confirmInfo.helperStreetAddress !N/A!, so no
-      // bundle carries it; the defaultValue keeps this error usable.
-      errors.streetAddress1 = {
-        ns: 'confirmInfo',
-        key: 'helperStreetAddress',
-        code: 'TOO_LONG',
-        defaultValue: 'Enter a street address shorter than 30 characters.'
-      }
-    }
+    // No street-length check here: the limit is a per-state API setting.
+    if (!streetAddress1.trim()) errors.streetAddress1 = required
     if (!city.trim()) errors.city = required
     if (!stateValue.trim()) errors.state = required
     if (!postalCode.trim()) {
@@ -207,6 +187,16 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
     }
 
     return errors
+  }
+
+  function handleStreetChange(value: string) {
+    setStreetAddress1(value)
+    setFieldErrors((current) => {
+      if (current.streetAddress1?.key !== STREET_LENGTH_ERROR_KEY) return current
+      const withoutStreetLengthError = { ...current }
+      delete withoutStreetLengthError.streetAddress1
+      return withoutStreetLengthError
+    })
   }
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -251,10 +241,18 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
         return
       }
 
-      // too_long stays on the form: inline field error + portal banner via showStreetLengthAlert.
+      // too_long stays on the form: inline field error + portal banner, both showing the limit.
       if (result.reason === 'too_long') {
+        if (result.maxStreetAddressLength == null) {
+          setSubmitErrorKey('globalInternalError')
+          return
+        }
         setFieldErrors({
-          streetAddress1: { ns: 'confirmInfo', key: 'validationStreetAddress' }
+          streetAddress1: {
+            ns: 'confirmInfo',
+            key: STREET_LENGTH_ERROR_KEY,
+            values: { limit: result.maxStreetAddressLength }
+          }
         })
         return
       }
@@ -272,7 +270,10 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
     }
   }
 
-  const showStreetLengthAlert = hasErrors && streetAddress1.trim().length > 30
+  const streetLengthError =
+    fieldErrors.streetAddress1?.key === STREET_LENGTH_ERROR_KEY
+      ? fieldErrors.streetAddress1
+      : undefined
   // Portal renders this alert above the header via #site-alerts in root layout.
   // If a second feature needs this pattern, refactor to a shared SiteAlertContext.
   const siteAlertsEl =
@@ -280,7 +281,7 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
 
   return (
     <>
-      {showStreetLengthAlert &&
+      {streetLengthError &&
         siteAlertsEl &&
         createPortal(
           <Alert
@@ -288,7 +289,7 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
             className="margin-bottom-0"
             textClassName="text-bold"
           >
-            {t('alertBody')}
+            {t('alertBody', streetLengthError.values ?? {})}
             <br />
             <a
               href={getStateLinks(currentState).help.contactUs}
@@ -342,10 +343,12 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
         >
           <AddressAutocomplete
             label={tCommon('streetAddress')}
-            {...(currentState === 'dc' ? { hint: tCommon('helperStreetAddress') } : {})}
+            {...(addressSettings.showStreetAddressHint
+              ? { hint: tCommon('helperStreetAddress') }
+              : {})}
             name="streetAddress1"
             value={streetAddress1}
-            onChange={(e) => setStreetAddress1(e.target.value)}
+            onChange={(e) => handleStreetChange(e.target.value)}
             onSuggestionSelected={(address: SelectedAddress) => {
               setStreetAddress1(address.streetLine1)
               setStreetAddress2(address.streetLine2)
@@ -389,7 +392,7 @@ export function AddressForm({ initialAddress, redirectPath }: AddressFormProps) 
               htmlFor="address-state"
             >
               {tCommon('stateOrTerritory')}
-              <span className="text-secondary-dark"> *</span>
+              <span className="text-error"> *</span>
             </label>
             {fieldErrors.state && (
               <span

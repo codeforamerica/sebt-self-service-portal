@@ -1,15 +1,16 @@
 'use client'
 
-import { Button, RichText } from '@sebt/design-system'
-import { getState, getStateConfig } from '@sebt/design-system/src/lib/state'
-import Image from 'next/image'
-import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { AdentifiPixels } from '@sebt/analytics'
 import { getCheckerAssetPath } from '@/lib/checkerAssetPath'
 import { getClientConfig } from '@/lib/client-config'
 import { getLandingActions, getLandingConfig } from '@/lib/landingConfig'
+import { AdentifiPixels } from '@sebt/analytics'
+import { Button, Details, RichText } from '@sebt/design-system'
+import { PageHeading } from '@sebt/design-system/src/components/ui/PageHeading'
+import { getState, getStateConfig } from '@sebt/design-system/src/lib/state'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useEnrollment } from '../context/EnrollmentContext'
 
 export function LandingPage() {
@@ -17,7 +18,6 @@ export function LandingPage() {
   const { adentifiPixelLanding } = getClientConfig()
   const router = useRouter()
   const { clearState } = useEnrollment()
-  const [isAccordionExpanded, setIsAccordionExpanded] = useState(false)
 
   // The landing page is a fresh-start screen — clicking the logo from any
   // deep page lands here, and the cached children should not persist.
@@ -45,7 +45,9 @@ export function LandingPage() {
       {reaonsForAutoEnrollment.length > 0 && (
         <ul className="usa-list margin-top-2">
           {reaonsForAutoEnrollment.map((item, index) => (
-            <li key={index}><RichText>{item}</RichText></li>
+            <li key={index}>
+              <RichText>{item}</RichText>
+            </li>
           ))}
         </ul>
       )}
@@ -53,7 +55,9 @@ export function LandingPage() {
       {reasonsToApply.length > 0 && (
         <ul className="usa-list margin-top-2">
           {reasonsToApply.map((item, index) => (
-            <li key={index}><RichText>{item}</RichText></li>
+            <li key={index}>
+              <RichText>{item}</RichText>
+            </li>
           ))}
         </ul>
       )}
@@ -74,9 +78,9 @@ export function LandingPage() {
             priority
           />
         )}
-        <h1 className={`font-family-sans font-sans-xl margin-bottom-4 ${pageTitleText}`}>
+        <PageHeading className={`font-family-sans font-sans-xl margin-bottom-4 ${pageTitleText}`}>
           {t('title')}
-        </h1>
+        </PageHeading>
         <div className="usa-prose">
           <RichText>{t('body')}</RichText>
         </div>
@@ -100,42 +104,25 @@ export function LandingPage() {
           </div>
         ))}
 
-        {adentifiPixelLanding && (
-          <AdentifiPixels pixelId={adentifiPixelLanding} />
-        )}
+        {adentifiPixelLanding && <AdentifiPixels pixelId={adentifiPixelLanding} />}
 
-        {/* FAQ Accordion — follows USWDS accordion pattern */}
         {useAccordion ? (
-          <div className="usa-accordion margin-top-3">
-            <h2 className="usa-accordion__heading">
-              <button
-                type="button"
-                className="usa-accordion__button bg-transparent border-0"
-                aria-expanded={isAccordionExpanded}
-                aria-controls="faq-content"
-                onClick={() => setIsAccordionExpanded((prev) => !prev)}
+          <Details
+            className="margin-top-3"
+            summary={t('accordionTitle')}
+            icon={
+              <svg
+                className="usa-icon margin-right-1"
+                aria-hidden="true"
+                focusable="false"
+                role="img"
               >
-                <span className="display-flex flex-align-center text-primary">
-                  <svg
-                    className="usa-icon margin-right-1"
-                    aria-hidden="true"
-                    focusable="false"
-                    role="img"
-                  >
-                    <use xlinkHref="/img/sprite.svg#info" />
-                  </svg>
-                  {t('accordionTitle')}
-                </span>
-              </button>
-            </h2>
-            <div
-              id="faq-content"
-              className="usa-accordion__content usa-prose"
-              hidden={!isAccordionExpanded}
-            >
-              {eligibilityExplanation}
-            </div>
-          </div>
+                <use xlinkHref="/img/sprite.svg#info" />
+              </svg>
+            }
+          >
+            {eligibilityExplanation}
+          </Details>
         ) : (
           <div className="usa-prose margin-top-3">{eligibilityExplanation}</div>
         )}

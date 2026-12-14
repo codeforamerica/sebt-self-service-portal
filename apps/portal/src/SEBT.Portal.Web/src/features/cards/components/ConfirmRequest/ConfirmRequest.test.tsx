@@ -16,6 +16,7 @@ import { clearReplacementFlash, getReplacementFlash } from '@/features/cards/uti
 import type { Address, SummerEbtCase } from '@/features/household/api/schema'
 import { server } from '@/mocks/server'
 import { AnalyticsEvents } from '@sebt/analytics'
+import type { StateCode, StateConfig } from '@sebt/design-system'
 
 import { ConfirmRequest } from './ConfirmRequest'
 
@@ -48,12 +49,17 @@ vi.mock('next/navigation', () => ({
   })
 }))
 
-let mockState = 'dc'
+let mockState: StateCode = 'dc'
+let stateConfigOverride: Partial<StateConfig> = {}
 vi.mock('@sebt/design-system', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@sebt/design-system')>()
   return {
     ...actual,
-    getState: () => mockState
+    getState: () => mockState,
+    getStateConfig: (state: StateCode) => ({
+      ...actual.getStateConfig(state),
+      ...stateConfigOverride
+    })
   }
 })
 
@@ -147,6 +153,7 @@ describe('ConfirmRequest', () => {
     mockSetPageData.mockClear()
     mockTrackEvent.mockClear()
     mockState = 'dc'
+    stateConfigOverride = {}
     clearReplacementFlash()
     // Restore pristine DC bundles in case a prior test swapped to CO or overrode keys.
     loadStateBundles('dc')
@@ -208,6 +215,22 @@ describe('ConfirmRequest', () => {
     expect(screen.queryByText(/last 4 digits/i)).not.toBeInTheDocument()
   })
 
+  describe('cardIdentifier setting', () => {
+    it("shows the card number in the summary when cardIdentifier is 'cardLastFour', regardless of state", () => {
+      mockState = 'dc'
+      stateConfigOverride = { cardIdentifier: 'cardLastFour' }
+      renderConfirmRequest()
+      expect(screen.getAllByText(/1234 \(last 4 digits\)/)).toHaveLength(2)
+    })
+
+    it("hides the card number in the summary when cardIdentifier is 'childName', regardless of state", () => {
+      mockState = 'co'
+      stateConfigOverride = { cardIdentifier: 'childName' }
+      renderConfirmRequest()
+      expect(screen.queryByText(/last 4 digits/i)).not.toBeInTheDocument()
+    })
+  })
+
   it('renders the child card lines from the optionalId who-is-card key', () => {
     // Sentinel template proves the component reads the translation key (with
     // [M.] stripped, since the case model has no middle name) instead of
@@ -242,6 +265,45 @@ describe('ConfirmRequest', () => {
     const list = screen.getByText(/Sophia Martinez/).closest('ul')
     expect(list).toHaveClass('usa-list')
     expect(list).not.toHaveClass('usa-list--unstyled')
+  })
+
+  it('spaces the page title from the bullets below it', () => {
+    renderConfirmRequest()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('margin-bottom-4')
+  })
+
+  // --- Card order summary box ---
+
+  it('renders the card order summary as a USWDS summary box region named by its heading', () => {
+    renderConfirmRequest()
+    const region = screen.getByRole('region', { name: 'Card order summary' })
+    expect(region).toHaveClass('usa-summary-box')
+  })
+
+  it('renders the summary title as the summary box heading, one level below the page title', () => {
+    renderConfirmRequest()
+    const heading = screen.getByRole('heading', { level: 2, name: 'Card order summary' })
+    expect(heading).toHaveClass('usa-summary-box__heading')
+  })
+
+  it('places the card list, address line, and address inside the summary box text', () => {
+    renderConfirmRequest()
+    const summaryText = screen
+      .getByRole('region', { name: 'Card order summary' })
+      .querySelector('.usa-summary-box__text')
+    expect(summaryText).toContainElement(screen.getByText(/Sophia Martinez/))
+    expect(summaryText).toContainElement(
+      screen.getByText('New cards will be mailed to the following address:')
+    )
+    expect(summaryText).toContainElement(screen.getByText(/123 Main St/))
+  })
+
+  it('keeps each card number in the same list item as its card owner', () => {
+    mockState = 'co'
+    loadStateBundles('co')
+    renderConfirmRequest({ cases: [TEST_CASES[0]!] })
+    const item = screen.getByText(/Sophia Martinez/).closest('li')
+    expect(item).toHaveTextContent(/1234 \(last 4 digits\)/)
   })
 
   // --- Single vs multi card copy ---

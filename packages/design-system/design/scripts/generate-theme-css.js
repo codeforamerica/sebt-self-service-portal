@@ -12,24 +12,28 @@
  * resolve from:
  *   node ../../../../packages/design-system/design/scripts/generate-theme-css.js
  *
+ * Every state with tokens available is compiled, so one build can run as any state.
+ * Tokens for the state being built (STATE) are required; any other state's are optional.
+ *
  * The per-state Sass partials this depends on are produced by
- * generate-sass-tokens.js, which writes whichever state STATE names. This script
- * drives that generator once per state, compiles, then restores the partials for
- * the state named by STATE so a subsequent app build is unaffected.
+ * generate-sass-tokens.js. This script compiles each state from a private copy of
+ * the Sass tree and never writes the shared partials, because the enrollment checker
+ * compiles from them while this runs.
  */
+import './load-env.js'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { LOCAL_FONTS_MAP, assertLocalFontFilesExist, extractFonts } from './generate-fonts.js'
+import { resolveStateTokens } from './state-token-source.js'
+import { STATE_CODES } from '../../src/lib/state.ts'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const designSystemRoot = resolve(scriptDir, '../..')
-
-// Keep in step with generate-all-tokens.js.
-const STATES = ['dc', 'co']
 
 const appRoot = process.cwd()
 const require = createRequire(join(appRoot, '/'))
@@ -44,12 +48,33 @@ function loadSass() {
   }
 }
 
-/** Regenerates the Sass partials for one state, in place. */
-function writePartialsFor(state) {
+/** Generates the Sass partials for one state into outputDir. */
+function writePartialsFor(state, outputDir) {
   execFileSync('node', [join(scriptDir, 'generate-sass-tokens.js')], {
-    env: { ...process.env, STATE: state },
+    env: { ...process.env, STATE: state, SASS_OUTPUT_DIR: outputDir },
     stdio: 'pipe'
   })
+}
+
+/**
+ * Compiles one state's USWDS stylesheet from a temporary copy of sassDir. A copy, not
+ * an extra load path, because Sass resolves `@use` relative to the importing file first.
+ */
+export function compileStateTheme(state, { sass, sassDir, loadPaths }) {
+  const workDir = mkdtempSync(join(tmpdir(), `sebt-theme-${state}-`))
+  try {
+    cpSync(sassDir, workDir, { recursive: true })
+    writePartialsFor(state, workDir)
+    const { css } = sass.compile(join(workDir, 'uswds-bundle.scss'), {
+      loadPaths: [workDir, ...loadPaths],
+      quietDeps: true,
+      style: 'compressed',
+      silenceDeprecations: ['import', 'global-builtin', 'color-functions']
+    })
+    return css
+  } finally {
+    rmSync(workDir, { recursive: true, force: true })
+  }
 }
 
 /**
@@ -65,9 +90,7 @@ function writePartialsFor(state) {
  * contributing little here.
  */
 export function fontCss(state, root = appRoot) {
-  const tokens = JSON.parse(
-    readFileSync(join(designSystemRoot, 'design', 'states', `${state}.json`), 'utf8')
-  )
+  const tokens = JSON.parse(readFileSync(resolveStateTokens(state).path, 'utf8'))
   const { body, heading } = extractFonts(tokens)
   // Same guard generate-fonts.js applies: a token naming a font whose file is
   // missing would otherwise emit a @font-face and a preload pointing at a 404.
@@ -110,8 +133,19 @@ export function fontCss(state, root = appRoot) {
   return { css, preload: [...new Set(preload)] }
 }
 
+/**
+ * Picks the states to compile from those with tokens available.
+ * @param {(state: string) => boolean} hasTokens
+ */
+export function selectThemeStates(buildState, states, hasTokens) {
+  if (!hasTokens(buildState)) {
+    throw new Error(`No design tokens found for ${buildState.toUpperCase()}, the state being built`)
+  }
+  return states.filter(hasTokens)
+}
+
 function main() {
-  const activeState = (process.env.STATE || 'dc').toLowerCase()
+  const buildState = (process.env.STATE || process.env.NEXT_PUBLIC_STATE || 'dc').toLowerCase()
   const sass = loadSass()
 
   const sassDir = join(designSystemRoot, 'design', 'sass')
@@ -125,26 +159,25 @@ function main() {
   mkdirSync(outDir, { recursive: true })
 
   const loadPaths = [
-    sassDir,
     join(appRoot, 'node_modules/@uswds/uswds/packages'),
     join(appRoot, 'node_modules')
   ]
 
+  let states
+  try {
+    states = selectThemeStates(buildState, STATE_CODES, (state) => existsSync(resolveStateTokens(state).path))
+  } catch (error) {
+    console.error(`❌ ${error.message}`)
+    process.exit(1)
+  }
+  for (const state of STATE_CODES.filter((s) => !states.includes(s))) {
+    console.log(`   ${state}: no token file, skipping`)
+  }
+
   const fontManifest = {}
   console.log('🎨 Compiling a USWDS stylesheet per state...')
-  for (const state of STATES) {
-    if (!existsSync(join(designSystemRoot, 'design', 'states', `${state}.json`))) {
-      console.log(`   ${state}: no token file, skipping`)
-      continue
-    }
-
-    writePartialsFor(state)
-    const { css } = sass.compile(bundle, {
-      loadPaths,
-      quietDeps: true,
-      style: 'compressed',
-      silenceDeprecations: ['import', 'global-builtin', 'color-functions']
-    })
+  for (const state of states) {
+    const css = compileStateTheme(state, { sass, sassDir, loadPaths })
 
     const fonts = fontCss(state)
     const outFile = join(outDir, `theme-${state}.css`)
@@ -163,11 +196,7 @@ function main() {
     `${JSON.stringify(fontManifest, null, 2)}\n`,
     'utf8'
   )
-
-  // Leave the partials matching STATE so anything else reading them in this build
-  // (or a developer's next `pnpm dev`) sees the state they asked for.
-  writePartialsFor(activeState)
-  console.log(`✅ Theme stylesheets generated; Sass partials restored to ${activeState.toUpperCase()}.`)
+  console.log('✅ Theme stylesheets generated.')
 }
 
 // Only auto-run when invoked as a script, so tests can import fontCss.

@@ -2,6 +2,7 @@ using System.Reflection;
 using Xunit;
 using SEBT.Portal.StatesPlugins.Interfaces.Data;
 using SEBT.Portal.StatesPlugins.Interfaces.Data.Cases;
+using SEBT.Portal.StatesPlugins.Interfaces.Models.EnrollmentCheck;
 using SEBT.Portal.StatesPlugins.Interfaces.Models.Household;
 
 namespace SEBT.Portal.StatesPlugins.Interfaces.Tests;
@@ -40,7 +41,7 @@ public class ModelContractTests
             "ChildFirstName", "ChildLastName", "EbtCardBalance", "EbtCardIssueDate", "EbtCardLastFour",
             "EbtCardStatus", "EbtCaseNumber", "EligibilityType", "HouseholdType",
             "EligibilitySource", "IsCoLoaded", "IsStreamlineCertified", "IssuanceType",
-            "MailingAddress", "SummerEBTCaseID"
+            "MailingAddress", "SourceApplicationId", "SourceChildId", "SummerEBTCaseID"
         };
         foreach (var name in expected)
             Assert.Contains(name, names);
@@ -97,7 +98,7 @@ public class ModelContractTests
     public void Child_has_expected_properties()
     {
         var names = GetPublicInstancePropertyNames(typeof(Child));
-        var expected = new[] { "FirstName", "LastName", "Status" };
+        var expected = new[] { "FirstName", "LastName", "SourceChildId", "Status" };
         Assert.Equal(expected, names);
     }
 
@@ -122,6 +123,18 @@ public class ModelContractTests
     {
         var names = GetPublicInstancePropertyNames(typeof(CardReplacementResult));
         var expected = new[] { "ErrorCode", "ErrorMessage", "IsPolicyRejection", "IsSuccess" };
+        Assert.Equal(expected, names);
+    }
+
+    [Fact]
+    public void ChildCheckResult_has_expected_properties()
+    {
+        var names = GetPublicInstancePropertyNames(typeof(ChildCheckResult));
+        var expected = new[]
+        {
+            "CheckId", "DateOfBirth", "Details", "EligibilityType", "FirstName", "LastName",
+            "MatchConfidence", "SchoolName", "SourceChildId", "Status", "StatusMessage"
+        };
         Assert.Equal(expected, names);
     }
 }

@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+import { i18n } from '@sebt/design-system/client'
+import { render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import coResult from '@/content/locales/en/co/result.json'
@@ -84,6 +85,17 @@ describe('ErrorResultPage — closed season', () => {
     vi.stubEnv('NEXT_PUBLIC_STATE', 'dc')
     renderErrorPage()
     expect(screen.getByTestId('check-another-child')).toBeInTheDocument()
+  })
+
+  // The prompt sits on the `Closed - Body 4` row.
+  it('words the next check for a season that is over', () => {
+    vi.stubEnv('NEXT_PUBLIC_STATE', 'dc')
+    renderErrorPage()
+    expect(
+      within(screen.getByTestId('check-another-child')).getByText(
+        i18n.t('applyForSebtClosedBody4', { ns: 'result' }).replace(/\*\*/g, '')
+      )
+    ).toBeInTheDocument()
   })
 
   // A flow with a review step collects the whole household before submitting, so

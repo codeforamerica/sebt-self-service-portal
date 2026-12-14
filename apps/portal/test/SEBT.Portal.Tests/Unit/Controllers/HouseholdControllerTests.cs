@@ -1,9 +1,9 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.FeatureManagement;
 using NSubstitute;
 using SEBT.Portal.Infrastructure.Services;
 using SEBT.Portal.Api.Controllers.Household;
@@ -24,12 +24,17 @@ namespace SEBT.Portal.Tests.Unit.Controllers;
 
 public class HouseholdControllerTests
 {
+    private static readonly IIdentifierHasher AnalyticsHasher = new IdentifierHasher(
+        Options.Create(new IdentifierHasherSettings { SecretKey = "TestKeyMustBeAtLeast32CharactersLong!!" }));
+
     private readonly IPiiVisibilityService _piiVisibilityService;
     private readonly IIdProofingService _idProofingService;
     private readonly ISelfServiceEvaluator _selfServiceEvaluator;
     private readonly ICardReplacementRequestRepository _cardReplacementRepo;
     private readonly IIdentifierHasher _identifierHasher;
-    private readonly IConfiguration _configuration;
+    private readonly IFeatureManager _featureManager;
+    private readonly ICommandHandler<RecordDisplayedCasesCommand> _recordDisplayedCasesHandler =
+        Substitute.For<ICommandHandler<RecordDisplayedCasesCommand>>();
     private readonly HouseholdController _controller;
 
     public HouseholdControllerTests()
@@ -40,8 +45,8 @@ public class HouseholdControllerTests
         _selfServiceEvaluator = Substitute.For<ISelfServiceEvaluator>();
         _cardReplacementRepo = Substitute.For<ICardReplacementRequestRepository>();
         _identifierHasher = Substitute.For<IIdentifierHasher>();
-        // Default: no STATE configured. CO-specific tests override per-case.
-        _configuration = new ConfigurationBuilder().Build();
+        // NSubstitute returns false for unconfigured flags; analytics-identifier tests opt in per-case.
+        _featureManager = Substitute.For<IFeatureManager>();
         // Default: no elevated IAL requirement, so existing tests pass without per-test mock setup.
         _idProofingService.Evaluate(
             Arg.Any<ProtectedResource>(), Arg.Any<ProtectedAction>(),
@@ -80,6 +85,7 @@ public class HouseholdControllerTests
             _cardReplacementRepo,
             _identifierHasher,
             new CoLoadedCohortFilterSettings(),
+            new CoLoadedHouseholdLookupSettings(),
             featureManager,
             logger);
     }
@@ -169,7 +175,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -213,7 +219,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -244,7 +250,7 @@ public class HouseholdControllerTests
             .Returns((HouseholdData?)null);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -271,7 +277,7 @@ public class HouseholdControllerTests
         var repositoryMock = Substitute.For<IHouseholdRepository>();
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -306,7 +312,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -338,7 +344,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -379,7 +385,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -421,7 +427,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -445,7 +451,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -468,7 +474,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -498,7 +504,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -604,7 +610,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -657,7 +663,7 @@ public class HouseholdControllerTests
             .Returns(householdData);
 
         // Act
-        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _configuration);
+        var result = await _controller.GetHouseholdData(CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         // Assert
         Assert.NotNull(result);
@@ -686,20 +692,27 @@ public class HouseholdControllerTests
     }
 
     [Fact]
-    public async Task GetHouseholdData_WhenStateIsCo_PopulatesHashedAppIdFromFirstApplicationNumber()
+    public async Task GetHouseholdData_WhenAnalyticsIdentifiersEnabled_PopulatesHashedIdentifiers()
     {
         var email = "user@example.com";
         SetupAuthenticatedUser(email);
         _piiVisibilityService.GetVisibility(Arg.Any<UserIalLevel>())
             .Returns(new PiiVisibility(IncludeAddress: true, IncludeEmail: true, IncludePhone: true));
-        _identifierHasher.HashForAnalytics("APP-123").Returns("digest-123");
 
         var householdData = new HouseholdData
         {
             Email = email,
             Applications = new List<Application>
             {
-                new Application { ApplicationNumber = "APP-123", Children = new List<Child>() }
+                new Application
+                {
+                    ApplicationNumber = "APP-123",
+                    Children = new List<Child> { new Child { SourceChildId = "CHILD-PENDING" } }
+                }
+            },
+            SummerEbtCases = new List<SummerEbtCase>
+            {
+                new SummerEbtCase { SourceApplicationId = "APP-456", SourceChildId = "CHILD-1" }
             }
         };
         var resolverMock = CreateResolverMock(email);
@@ -709,31 +722,29 @@ public class HouseholdControllerTests
             Arg.Any<UserIalLevel>(), Arg.Any<Guid?>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(householdData);
 
-        var coConfig = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["STATE"] = "co" })
-            .Build();
+        _featureManager.IsEnabledAsync(FeatureFlags.EnableHouseholdAnalyticsIdentifiers).Returns(true);
 
         var result = await _controller.GetHouseholdData(
-            CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, coConfig);
+            CreateQueryHandler(resolverMock, repositoryMock), AnalyticsHasher, _featureManager, _recordDisplayedCasesHandler);
 
         var ok = Assert.IsType<OkObjectResult>(result);
         var response = Assert.IsType<HouseholdDataResponse>(ok.Value);
-        Assert.Equal("digest-123", response.HashedAppId);
-        _identifierHasher.Received(1).HashForAnalytics("APP-123");
+        Assert.Equal(AnalyticsHasher.HashForAnalytics("APP-123"), response.HashedAppId);
+        Assert.Equal(2, response.HashedAppIds?.Split(',').Length);
+        Assert.Equal(2, response.HashedCaseIds?.Split(',').Length);
     }
 
     [Fact]
-    public async Task GetHouseholdData_WhenStateIsCoAndMultipleApplications_HashesLexFirstApplicationNumber()
+    public async Task GetHouseholdData_WhenAnalyticsIdentifiersEnabledAndMultipleApplications_HashesLexFirstApplicationNumber()
     {
         // Multi-application households can show up if the connector returns
-        // applications in non-deterministic order. The controller sorts
-        // lexicographically before hashing so hashed_app_id is stable across
-        // page loads even when the connector reshuffles the list.
+        // applications in non-deterministic order. Sorting lexicographically
+        // before hashing keeps hashed_app_id stable across page loads even
+        // when the connector reshuffles the list.
         var email = "user@example.com";
         SetupAuthenticatedUser(email);
         _piiVisibilityService.GetVisibility(Arg.Any<UserIalLevel>())
             .Returns(new PiiVisibility(IncludeAddress: true, IncludeEmail: true, IncludePhone: true));
-        _identifierHasher.HashForAnalytics("APP-001").Returns("digest-001");
 
         var householdData = new HouseholdData
         {
@@ -753,25 +764,53 @@ public class HouseholdControllerTests
             Arg.Any<UserIalLevel>(), Arg.Any<Guid?>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(householdData);
 
-        var coConfig = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["STATE"] = "co" })
-            .Build();
+        _featureManager.IsEnabledAsync(FeatureFlags.EnableHouseholdAnalyticsIdentifiers).Returns(true);
 
         var result = await _controller.GetHouseholdData(
-            CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, coConfig);
+            CreateQueryHandler(resolverMock, repositoryMock), AnalyticsHasher, _featureManager, _recordDisplayedCasesHandler);
 
         var ok = Assert.IsType<OkObjectResult>(result);
         var response = Assert.IsType<HouseholdDataResponse>(ok.Value);
-        Assert.Equal("digest-001", response.HashedAppId);
-        // Only the lex-first ApplicationNumber should be hashed; the others
-        // stay out of the analytics digest entirely.
-        _identifierHasher.Received(1).HashForAnalytics("APP-001");
-        _identifierHasher.DidNotReceive().HashForAnalytics("APP-077");
-        _identifierHasher.DidNotReceive().HashForAnalytics("APP-042");
+        Assert.Equal(AnalyticsHasher.HashForAnalytics("APP-001"), response.HashedAppId);
     }
 
     [Fact]
-    public async Task GetHouseholdData_WhenStateIsNotCo_LeavesHashedAppIdNull()
+    public async Task GetHouseholdData_WhenAnalyticsIdentifiersEnabledAndNoChildApplied_HashesCaseApplicationId()
+    {
+        var email = "user@example.com";
+        SetupAuthenticatedUser(email);
+        _piiVisibilityService.GetVisibility(Arg.Any<UserIalLevel>())
+            .Returns(new PiiVisibility(IncludeAddress: true, IncludeEmail: true, IncludePhone: true));
+
+        var householdData = new HouseholdData
+        {
+            Email = email,
+            SummerEbtCases = new List<SummerEbtCase>
+            {
+                new SummerEbtCase { IsStreamlineCertified = true, SourceApplicationId = "1199181", SourceChildId = "1200736" }
+            }
+        };
+        var resolverMock = CreateResolverMock(email);
+        var repositoryMock = Substitute.For<IHouseholdRepository>();
+        repositoryMock.GetHouseholdByIdentifierAsync(
+            Arg.Any<HouseholdIdentifier>(), Arg.Any<PiiVisibility>(),
+            Arg.Any<UserIalLevel>(), Arg.Any<Guid?>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
+            .Returns(householdData);
+
+        _featureManager.IsEnabledAsync(FeatureFlags.EnableHouseholdAnalyticsIdentifiers).Returns(true);
+
+        var result = await _controller.GetHouseholdData(
+            CreateQueryHandler(resolverMock, repositoryMock), AnalyticsHasher, _featureManager, _recordDisplayedCasesHandler);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var response = Assert.IsType<HouseholdDataResponse>(ok.Value);
+        Assert.Equal(AnalyticsHasher.HashForAnalytics("1199181"), response.HashedAppId);
+        Assert.NotNull(response.HashedAppIds);
+        Assert.NotNull(response.HashedCaseIds);
+    }
+
+    [Fact]
+    public async Task GetHouseholdData_WhenAnalyticsIdentifiersDisabled_LeavesHashedIdentifiersNull()
     {
         var email = "user@example.com";
         SetupAuthenticatedUser(email);
@@ -784,6 +823,10 @@ public class HouseholdControllerTests
             Applications = new List<Application>
             {
                 new Application { ApplicationNumber = "APP-123", Children = new List<Child>() }
+            },
+            SummerEbtCases = new List<SummerEbtCase>
+            {
+                new SummerEbtCase { SourceApplicationId = "APP-123", SourceChildId = "CHILD-1" }
             }
         };
         var resolverMock = CreateResolverMock(email);
@@ -793,16 +836,75 @@ public class HouseholdControllerTests
             Arg.Any<UserIalLevel>(), Arg.Any<Guid?>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(householdData);
 
-        var dcConfig = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["STATE"] = "dc" })
-            .Build();
+        _featureManager.IsEnabledAsync(FeatureFlags.EnableHouseholdAnalyticsIdentifiers).Returns(false);
 
         var result = await _controller.GetHouseholdData(
-            CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, dcConfig);
+            CreateQueryHandler(resolverMock, repositoryMock), _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
 
         var ok = Assert.IsType<OkObjectResult>(result);
         var response = Assert.IsType<HouseholdDataResponse>(ok.Value);
         Assert.Null(response.HashedAppId);
+        Assert.Null(response.HashedAppIds);
+        Assert.Null(response.HashedCaseIds);
         _identifierHasher.DidNotReceive().HashForAnalytics(Arg.Any<string?>());
+    }
+
+    [Fact]
+    public async Task GetHouseholdData_WhenHouseholdReturned_RecordsTheReturnedCases()
+    {
+        SetupAuthenticatedUser("user@example.com", UserIalLevel.IAL1plus);
+        var householdData = new HouseholdData
+        {
+            SummerEbtCases = [new() { SummerEBTCaseID = "SEBT-001" }]
+        };
+
+        var result = await _controller.GetHouseholdData(
+            QueryHandlerReturning(Result<HouseholdData>.Success(householdData)),
+            _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
+
+        Assert.IsType<OkObjectResult>(result);
+        await _recordDisplayedCasesHandler.Received(1).Handle(
+            Arg.Is<RecordDisplayedCasesCommand>(c =>
+                c.User == _controller.User && c.Cases.SequenceEqual(householdData.SummerEbtCases)),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task GetHouseholdData_WhenRecordingCasesFails_StillReturnsHousehold()
+    {
+        SetupAuthenticatedUser("user@example.com", UserIalLevel.IAL1plus);
+        _recordDisplayedCasesHandler.Handle(Arg.Any<RecordDisplayedCasesCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result.DependencyFailed(DependencyFailedReason.ConnectionFailed));
+        var householdData = new HouseholdData
+        {
+            SummerEbtCases = [new() { SummerEBTCaseID = "SEBT-001" }]
+        };
+
+        var result = await _controller.GetHouseholdData(
+            QueryHandlerReturning(Result<HouseholdData>.Success(householdData)),
+            _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
+
+        Assert.IsType<OkObjectResult>(result);
+    }
+
+    [Fact]
+    public async Task GetHouseholdData_WhenAccessIsForbidden_DoesNotRecordCases()
+    {
+        SetupAuthenticatedUser("user@example.com", UserIalLevel.None);
+
+        var result = await _controller.GetHouseholdData(
+            QueryHandlerReturning(Result<HouseholdData>.Forbidden("IAL required")),
+            _identifierHasher, _featureManager, _recordDisplayedCasesHandler);
+
+        Assert.IsType<ObjectResult>(result);
+        await _recordDisplayedCasesHandler.DidNotReceiveWithAnyArgs().Handle(default!, default);
+    }
+
+    private static IQueryHandler<GetHouseholdDataQuery, HouseholdData> QueryHandlerReturning(
+        Result<HouseholdData> result)
+    {
+        var queryHandler = Substitute.For<IQueryHandler<GetHouseholdDataQuery, HouseholdData>>();
+        queryHandler.Handle(Arg.Any<GetHouseholdDataQuery>(), Arg.Any<CancellationToken>()).Returns(result);
+        return queryHandler;
     }
 }

@@ -1,6 +1,10 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using SEBT.Portal.Core.AppSettings;
 using SEBT.Portal.Core.Repositories;
+using SEBT.Portal.Infrastructure.Configuration;
 using SEBT.Portal.StatesPlugins.Interfaces;
 
 namespace SEBT.Portal.Infrastructure.Repositories;
@@ -13,6 +17,8 @@ internal static class Dependencies
         services.AddTransient<IUserRepository, DatabaseUserRepository>();
         services.AddTransient<IDocVerificationChallengeRepository, DatabaseDocVerificationChallengeRepository>();
         services.AddScoped<ICardReplacementRequestRepository, CardReplacementRequestRepository>();
+        services.AddScoped<IUserCaseRepository, DatabaseUserCaseRepository>();
+        services.AddScoped<IUserActionRepository, DatabaseUserActionRepository>();
 
         // For deterministic time in seeding/mock data
         services.AddSingleton(TimeProvider.System);
@@ -20,10 +26,15 @@ internal static class Dependencies
         services.AddTransient<IHouseholdRepository>(sp =>
         {
             var config = sp.GetRequiredService<IConfiguration>();
-            var useMockHouseholdData = config.GetValue<bool>("UseMockHouseholdData", false);
+            var environment = sp.GetRequiredService<IHostEnvironment>();
+            var logger = sp.GetService<ILoggerFactory>()?.CreateLogger(nameof(HouseholdMockGate));
+            var useMockHouseholdData = HouseholdMockGate.IsEnabled(config, environment, logger);
 
             if (useMockHouseholdData)
             {
+                logger?.LogWarning(
+                    "Household request served from mock data. Feature flag {FeatureFlag} is enabled.",
+                    FeatureFlags.UseMockHouseholdData);
                 return sp.GetRequiredService<MockHouseholdRepository>();
             }
 
@@ -34,8 +45,8 @@ internal static class Dependencies
             }
 
             throw new InvalidOperationException(
-                "UseMockHouseholdData is false but no household plugin (ISummerEbtCaseService) is loaded. " +
-                "Either set UseMockHouseholdData to true in configuration or ensure a state plugin is loaded (e.g. PluginAssemblyPaths and the plugin DLL).");
+                "The use_mock_household_data feature flag is off but no household plugin (ISummerEbtCaseService) is loaded. " +
+                "Either enable use_mock_household_data or ensure a state plugin is loaded (e.g. PluginAssemblyPaths and the plugin DLL).");
         });
         services.AddSingleton<MockHouseholdRepository>();
         services.AddTransient<HouseholdRepository>();

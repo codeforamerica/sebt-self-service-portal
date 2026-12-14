@@ -9,7 +9,7 @@ import { useAuth } from '@/features/auth'
 import { useHouseholdData } from '@/features/household'
 import { getColoadingStatus } from '@/lib/coloadingStatus'
 import { useDataLayer } from '@sebt/analytics'
-import { Alert, Button, getState } from '@sebt/design-system'
+import { Alert, Button, PageHeading, getState, getStateConfig } from '@sebt/design-system'
 
 export default function CoLoadedAddressInfoPage() {
   const { t: tDashboard } = useTranslation('dashboard')
@@ -21,20 +21,20 @@ export default function CoLoadedAddressInfoPage() {
   const { data, isLoading, isError } = useHouseholdData()
   const { session } = useAuth()
   const { setPageData } = useDataLayer()
-  const isDC = getState() === 'dc'
+  const { hasCoLoadedBenefits } = getStateConfig(getState())
 
   const isCoLoaded =
     data?.benefitIssuanceType === 'SnapEbtCard' || data?.benefitIssuanceType === 'TanfEbtCard'
 
   useEffect(() => {
-    if (!isDC) {
+    if (!hasCoLoadedBenefits) {
       router.replace('/dashboard')
       return
     }
     if (data && !isCoLoaded) {
       router.replace('/profile')
     }
-  }, [isDC, data, isCoLoaded, router])
+  }, [hasCoLoadedBenefits, data, isCoLoaded, router])
 
   // DC-215: tag this info-screen view with the household bucket so analytics can
   // segment who actually lands here (co_loaded_only vs mixed_eligibility vs non).
@@ -56,7 +56,7 @@ export default function CoLoadedAddressInfoPage() {
     )
   }
 
-  if (!isDC || isLoading || !data || !isCoLoaded) {
+  if (!hasCoLoadedBenefits || isLoading || !data || !isCoLoaded) {
     return (
       <div
         aria-busy="true"
@@ -69,7 +69,9 @@ export default function CoLoadedAddressInfoPage() {
 
   return (
     <div className="grid-container maxw-tablet padding-top-4 padding-bottom-4">
-      <h1 className="font-sans-xl text-ink">{tDashboard('coLoadedAddressUpdateTitle')}</h1>
+      <PageHeading className="font-sans-xl text-ink">
+        {tDashboard('coLoadedAddressUpdateTitle')}
+      </PageHeading>
 
       <p>{tDashboard('coLoadedAddressUpdateBody1')}</p>
 

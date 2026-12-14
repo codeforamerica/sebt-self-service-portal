@@ -8,8 +8,8 @@ public class CoLoadedBenefitIdentifierMatchTests
     [Fact]
     public void Matches_ReturnsTrue_WhenSnapAccountEqualsUserSnapId()
     {
-        var user = new User { SnapId = "SNAP-CO-001" };
-        Assert.True(CoLoadedBenefitIdentifierMatch.Matches(user, null, "snapAccountId", "snap-co-001"));
+        var user = new User { SnapId = "SNAP-LINKED-001" };
+        Assert.True(CoLoadedBenefitIdentifierMatch.Matches(user, null, "snapAccountId", "snap-linked-001"));
     }
 
     [Fact]

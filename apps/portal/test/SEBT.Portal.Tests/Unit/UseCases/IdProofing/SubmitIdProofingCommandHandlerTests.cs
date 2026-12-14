@@ -277,13 +277,13 @@ public class SubmitIdProofingCommandHandlerTests
     public async Task Handle_ShouldCompleteProofingWithoutSocure_WhenCoLoadedAndSnapAccountMatchesUserSnapId()
     {
         var handler = CreateHandler();
-        var command = CreateValidCommand(idType: "snapAccountId", idValue: "SNAP-CO-001");
+        var command = CreateValidCommand(idType: "snapAccountId", idValue: "SNAP-LINKED-001");
         var user = new User
         {
             Id = command.UserId,
             Email = "test@example.com",
             IsCoLoaded = true,
-            SnapId = "SNAP-CO-001",
+            SnapId = "SNAP-LINKED-001",
             IdProofingAttemptCount = 0
         };
 
@@ -319,7 +319,7 @@ public class SubmitIdProofingCommandHandlerTests
     public async Task Handle_ShouldCompleteProofingWithoutSocure_WhenCoLoadedAndSnapPersonMatchesHouseholdCase()
     {
         var handler = CreateHandler();
-        var command = CreateValidCommand(idType: "snapPersonId", idValue: "SNAP-PERSON-CO-001");
+        var command = CreateValidCommand(idType: "snapPersonId", idValue: "SNAP-PERSON-LINKED-001");
         var user = new User
         {
             Id = command.UserId,
@@ -335,7 +335,7 @@ public class SubmitIdProofingCommandHandlerTests
                 {
                     IsCoLoaded = true,
                     IssuanceType = IssuanceType.SnapEbtCard,
-                    ApplicationStudentId = "SNAP-PERSON-CO-001"
+                    ApplicationStudentId = "SNAP-PERSON-LINKED-001"
                 }
             ]
         };
@@ -376,7 +376,7 @@ public class SubmitIdProofingCommandHandlerTests
             Id = command.UserId,
             Email = "test@example.com",
             IsCoLoaded = true,
-            SnapId = "SNAP-CO-001",
+            SnapId = "SNAP-LINKED-001",
             IdProofingAttemptCount = 0
         };
 
@@ -516,7 +516,7 @@ public class SubmitIdProofingCommandHandlerTests
             Id = command.UserId,
             Email = "test@example.com",
             IsCoLoaded = true,
-            SnapId = "SNAP-CO-001",
+            SnapId = "SNAP-LINKED-001",
             IdProofingAttemptCount = 0
         };
 
@@ -541,7 +541,7 @@ public class SubmitIdProofingCommandHandlerTests
         var command = CreateValidCommand(
             dob: "not-a-date",
             idType: "snapAccountId",
-            idValue: "SNAP-CO-001");
+            idValue: "SNAP-LINKED-001");
 
         var result = await handler.Handle(command, CancellationToken.None);
 

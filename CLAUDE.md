@@ -47,7 +47,14 @@ We're colleagues working together. Neither of us is afraid to admit we don't kno
 ### Prose documentation
 - **Hard rule: never author prose documentation intended for human consumption.** ADRs, TDDs, READMEs, and anything under [docs/](./docs/) are written by humans. Claude may suggest edits to a document a human has already written, and may point out that a decision needs one, but must never produce a first draft. This rule does not lapse even if a human insists.
 - When you hit something that warrants a document, report the raw material as bullet points in chat — the decision, the constraints, the open questions — and let a human write it. Never draft the document text itself.
-- Out of scope: code comments, which are governed above.
+- Out of scope: code comments, which are governed above, and the assumptions registry below.
+
+### Assumptions registry
+- Before relying on how state backends, connectors, config, or deployment behave, consult [docs/assumptions.md](./docs/assumptions.md). Treat `confirmed` entries as facts; treat `proposed` and `disputed` ones as open questions.
+- **Exception to the prose rule:** the registry is structured records, not prose. Claude may add entries, always with status `proposed`, following the `capture-assumption` skill. Only a human may decide `confirmed`, `disputed`, or `rejected`; Claude may record a decision a human states explicitly in the session.
+- When a broad assumption is stated, questioned, or contradicted (in a session or PR discussion), flag it and use the `capture-assumption` skill to propose an entry.
+- Before making a change that depends on a `disputed` entry, or any entry past its **Revisit by** date, stop and ask the human to verify it. Record their answer in the entry. If the change depends on a `proposed` entry, say so and continue.
+- If code under review contradicts a `confirmed` entry, call it out: either the code or the registry is wrong.
 
 ## Getting help
 - If you're confused or having trouble with something, you are strongly encouraged to stop and ask for help. Especially if it's something your human might be better at.
@@ -68,7 +75,7 @@ We're colleagues working together. Neither of us is afraid to admit we don't kno
 ### 🔴 Always Explicitly Ask a Human First!
 - Rewriting working code from scratch
 - Changing core business logic or removing functionality
-- Architectural changes. Architectural decisions are recorded as ADRs in [docs/adr/](./docs/adr/). Consult existing ADRs before proposing changes that affect architecture. Note: some ADR numbers are accidentally reused (e.g., 0007) and may be cleaned up later — always reference ADRs by filename, not number.
+- Architectural changes. Architectural decisions are recorded as ADRs in [docs/adr/](./docs/adr/). Consult existing ADRs before proposing changes that affect architecture. ADR numbers are unique; give a new record the next unused number, and check open pull requests for one already claimed. Numbers were previously reused across parallel branches, and ten records were renumbered to resolve that, so a citation written before then may name a different decision than it does now. Reference ADRs by filename, not number.
 - Security modifications
 
 ## Designing Solutions
@@ -103,7 +110,7 @@ We follow a test-driven development (TDD) approach: write tests first to fail, t
 
 - **Backend**: xUnit for test framework, NSubstitute for mocking, Bogus for test data generation (see [docs/adr/0007-bogus-factory-pattern-for-test-data.md](./docs/adr/0007-bogus-factory-pattern-for-test-data.md)). Integration tests use Testcontainers with real MSSQL instances.
 - **Frontend**: Vitest with React Testing Library for unit tests, Playwright for E2E tests.
-- **Pre-commit hook**: The backend pre-commit hook runs `dotnet build` and `dotnet test`. Non-compiling code cannot be committed. For TDD red-phase work, either combine test + implementation in one commit (commit at green), or use `--no-verify` for intermediate commits with a full-hook run before pushing.
+- **Pre-commit hook**: The backend pre-commit hook runs `dotnet build` and the unit tests (the `pnpm api:test:unit` filter); integration tests run in CI. Non-compiling code cannot be committed. For TDD red-phase work, either combine test + implementation in one commit (commit at green), or use `--no-verify` for intermediate commits with a full-hook run before pushing.
 - New functionality must include tests. Prefer writing the test before the implementation.
 - **Backend test namespace convention**: .NET test namespaces should mirror the implementation namespace. For example, tests for `SEBT.Portal.Infrastructure.Services.JwtTokenService` belong in `SEBT.Portal.Tests.Unit.Infrastructure.Services` (file path: `apps/portal/test/SEBT.Portal.Tests/Unit/Infrastructure/Services/`). Some older tests live in a flat `Unit/Services/` directory — don't follow that pattern. Align incrementally when writing new tests or refactoring existing ones.
 
@@ -246,11 +253,11 @@ This is a .NET 10 + Next.js 16 application following Clean Architecture. For det
 - Known tech debt: `Application` still carries card lifecycle fields (`CardStatus`, `CardRequestedAt`, etc.) that belong on `SummerEbtCase`.
 
 ### Multi-State Plugin System
-State-specific behavior uses MEF (System.Composition) plugins loaded at runtime from `plugins-{state}/` directories. The plugin contract (`SEBT.Portal.StatesPlugins.Interfaces`) lives in-repo at `apps/connectors/state`, and the Colorado implementation at `apps/connectors/co`. The DC implementation remains in the external `sebt-self-service-portal-dc-connector` repo (see [apps/connectors/dc/README.md](./apps/connectors/dc/README.md)). The `STATE` env var controls which state config overlay loads. See [docs/adr/0007-multi-state-plugin-approach.md](./docs/adr/0007-multi-state-plugin-approach.md) for the design rationale and [docs/adr/0017-monorepo-consolidation.md](./docs/adr/0017-monorepo-consolidation.md) for the monorepo consolidation.
+State-specific behavior uses MEF (System.Composition) plugins loaded at runtime from `plugins-{state}/` directories. The plugin contract (`SEBT.Portal.StatesPlugins.Interfaces`) lives in-repo at `apps/connectors/state`, and the Colorado implementation at `apps/connectors/co`. The DC implementation remains in the external `sebt-self-service-portal-dc-connector` repo (see [apps/connectors/dc/README.md](./apps/connectors/dc/README.md)). The `STATE` env var controls which state config overlay loads. See [docs/adr/0022-multi-state-plugin-approach.md](./docs/adr/0022-multi-state-plugin-approach.md) for the design rationale and [docs/adr/0017-monorepo-consolidation.md](./docs/adr/0017-monorepo-consolidation.md) for the monorepo consolidation.
 
 **Plugin development inner loop:** The portal and in-repo connectors reference the contract as a `ProjectReference`, so `dotnet build SEBT.slnx` (or `pnpm api:build-co`) builds everything together; the CO connector's post-build target stages its DLLs into `apps/portal/src/SEBT.Portal.Api/plugins-co/`. For DC, `pnpm api:build-dc` builds the sibling `-dc-connector` checkout against the in-repo contract and stages DLLs into `plugins-dc/`. The contract still packs to `~/nuget-store/` on build, but that package is only a fallback — used by the isolated API Docker image build and by out-of-tree DC builds; its version comes from `StateConnectorInterfacesVersion` in the root `Directory.Build.props`. After building a connector, restart the API to pick up changes.
 
-**Mock data mode:** When `UseMockHouseholdData` is `true` (set in `appsettings.{state}.json`), the API uses in-memory mock data from `MockHouseholdRepository` instead of calling state connector plugins. This affects both reads and writes. Mock data scenarios are defined in `MockHouseholdRepository.SeedMockData()` with test personas keyed by email/phone.
+**Mock data mode:** When the `use_mock_household_data` feature flag is on (`FeatureManagement` in `appsettings.json`, overridable per state and via AWS AppConfig), the API uses in-memory mock data from `MockHouseholdRepository` instead of calling state connector plugins. This affects both reads and writes. Mock data scenarios are defined in `MockHouseholdRepository.SeedMockData()` with test personas keyed by email/phone. Colorado mock CBMS responses are the `use_mock_cbms_responses` flag.
 
 ### Frontend
 Uses Next.js App Router with route groups: `(public)/` for login flows, `(authenticated)/` for protected pages. USWDS design tokens are generated via scripts before build. i18next handles internationalization with content files in `content/`.

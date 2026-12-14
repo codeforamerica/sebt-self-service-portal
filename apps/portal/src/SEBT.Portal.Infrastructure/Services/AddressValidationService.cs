@@ -137,11 +137,15 @@ public class AddressValidationService : IAddressValidationService
                     State = address.State,
                     PostalCode = address.PostalCode
                 };
-                return Task.FromResult(AddressValidationResult.Suggestion(suggested, "abbreviated"));
+                return Task.FromResult(
+                    AddressValidationResult.Suggestion(suggested, "abbreviated", _maxStreetAddressLength));
             }
 
             return Task.FromResult(
-                AddressValidationResult.Invalid("Enter a street address shorter than 30 characters.", "too_long"));
+                AddressValidationResult.Invalid(
+                    $"Enter a street address shorter than {_maxStreetAddressLength} characters.",
+                    "too_long",
+                    _maxStreetAddressLength));
         }
 
         return Task.FromResult(AddressValidationResult.Valid());

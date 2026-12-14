@@ -276,6 +276,23 @@ public class FeatureFlagServiceTests
         Assert.False(result[FeatureFlags.CheckerOutagePageEnabled]);
     }
 
+    [Fact]
+    public async Task GetFeatureFlagsAsync_WhenConfigurableStateBackendFlagConfigured_ShouldOmitFromResponse()
+    {
+        _featureManager.GetFeatureNamesAsync()
+            .Returns(new[] { FeatureFlags.UseConfigurableStateBackend, "other_feature" }.ToAsyncEnumerable());
+        _featureManager.IsEnabledAsync(FeatureFlags.UseConfigurableStateBackend).Returns(true);
+        _featureManager.IsEnabledAsync("other_feature").Returns(false);
+
+        var service = CreateService();
+
+        var result = await service.GetFeatureFlagsAsync();
+
+        Assert.False(result.ContainsKey(FeatureFlags.UseConfigurableStateBackend));
+        Assert.True(result.ContainsKey("other_feature"));
+        Assert.False(result["other_feature"]);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -287,6 +304,8 @@ public class FeatureFlagServiceTests
         {
             FeatureFlags.BypassOtp,
             FeatureFlags.TestErrorEndpointsEnabled,
+            FeatureFlags.UseMockHouseholdData,
+            FeatureFlags.UseMockCbmsResponses,
             FeatureFlags.OutagePageEnabled,
             betaBanner
         };
@@ -298,6 +317,8 @@ public class FeatureFlagServiceTests
 
         Assert.False(result.ContainsKey(FeatureFlags.BypassOtp));
         Assert.False(result.ContainsKey(FeatureFlags.TestErrorEndpointsEnabled));
+        Assert.False(result.ContainsKey(FeatureFlags.UseMockHouseholdData));
+        Assert.False(result.ContainsKey(FeatureFlags.UseMockCbmsResponses));
         Assert.True(result.ContainsKey(FeatureFlags.OutagePageEnabled));
         Assert.True(result.ContainsKey(betaBanner));
         Assert.Equal(enabled, result[FeatureFlags.OutagePageEnabled]);
