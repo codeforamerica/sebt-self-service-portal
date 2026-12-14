@@ -48,7 +48,7 @@ module "bastion" {
   instance_profile        = null
 }
 
-# RDS SQL Server instance. Each application deployment creates its own login
+# RDS SQL Server instance. The application's rotation Lambda creates its login
 # and database on it.
 module "database" {
   source = "../sebt_database"

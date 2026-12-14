@@ -79,3 +79,35 @@ variable "smarty_embedded_key" {
   description = "Smarty embeddable key for address type-ahead, served to the web tier at request time. Empty disables autocomplete."
   default     = ""
 }
+
+variable "keycloak_admin_ingress_cidrs" {
+  type        = list(string)
+  description = <<-EOT
+    Optional source CIDRs allowed to reach Keycloak /admin* (console and Admin
+    REST API) without the ALB bypass header. Leave empty to rely on the header
+    secret used by preview deploy scripts. Set via TF_VAR_keycloak_admin_ingress_cidrs
+    when office/VPN break-glass is needed.
+  EOT
+  default     = []
+}
+
+variable "keycloak_image_tag" {
+  type        = string
+  description = "Image tag for the Keycloak service."
+  default     = "latest"
+}
+
+variable "private_subnets" {
+  type        = list(string)
+  description = "List of private subnet CIDR blocks."
+}
+
+variable "public_subnets" {
+  type        = list(string)
+  description = "List of public subnet CIDR blocks."
+}
+
+variable "vpc_cidr" {
+  type        = string
+  description = "IPv4 CIDR block for the VPC."
+}

@@ -1,6 +1,6 @@
 terraform {
   backend "s3" {
-    bucket         = "sebt-portal-co-development-tfstate"
+    bucket         = "sebt-portal-demo-development-tfstate"
     key            = "dev-demo/backend.tfstate"
     dynamodb_table = "development.tfstate"
     region         = "us-east-1"
@@ -15,15 +15,38 @@ terraform {
 provider "doppler" {}
 
 # The unbranded demo: Colorado's conventions (Keycloak OIDC, the CO connector on
-# mock data) under its own state code. It runs in the CO development account on
-# the platform and Keycloak that dev-co-shared owns.
+# mock data) under its own state code, in its own AWS account.
 module "platform" {
-  source = "../../modules/sebt_platform_lookup"
+  source = "../../modules/sebt_platform"
 
-  project = var.project
-  # The demo runs in the CO account, so its platform is named for CO.
-  state       = "co"
-  environment = var.environment
+  project         = var.project
+  state           = var.state
+  environment     = var.environment
+  domain          = var.domain
+  vpc_cidr        = var.vpc_cidr
+  private_subnets = var.private_subnets
+  public_subnets  = var.public_subnets
+}
+
+# The demo's sign-in. The realm import includes the fixture users the sign-in page lists.
+# Push an image before the first apply: ./scripts/preview/build-keycloak.sh
+module "keycloak" {
+  source = "../../modules/sebt_keycloak"
+
+  project             = var.project
+  state               = var.state
+  environment         = var.environment
+  domain              = var.domain
+  hosted_zone_id      = data.aws_route53_zone.main.zone_id
+  vpc_id              = module.platform.vpc_id
+  private_subnets     = module.platform.private_subnets
+  public_subnets      = module.platform.public_subnets
+  logging_key_id      = module.platform.logging_key_arn
+  image_url           = data.aws_ecr_repository.keycloak.repository_url
+  repository_arn      = data.aws_ecr_repository.keycloak.arn
+  image_tag           = var.keycloak_image_tag
+  force_delete        = true
+  skip_final_snapshot = true
 }
 
 # Deploy the application services (API + Web) using the shared wrapper module.
@@ -36,7 +59,7 @@ module "app" {
   hosted_zone_name  = var.domain
   environment       = var.environment
   image_tag         = var.image_tag
-  platform          = module.platform
+  platform          = module.platform.for_application
   project           = var.project
   sender_email      = var.sender_email
   state             = var.state
@@ -45,25 +68,14 @@ module "app" {
   enable_appconfig = false
   log_as_json      = true
 
-  # Load balancer and target group names leave out the state, so the default
-  # would collide with dev-co's in this account.
-  project_short = "sebt-demo"
-
-  db_name      = "SebtPortalDemo"
-  db_app_users = ["demoappuser", "demoappuser_clone"]
-
   force_delete           = true
   image_tags_mutable     = true
   enable_execute_command = true
-  desired_containers     = 1
+  # Mock household data lives in each API task's memory, so a second task would serve different data.
+  desired_containers = 1
 
-  redis_num_cache_clusters         = 1
-  redis_multi_az_enabled           = false
-  redis_automatic_failover_enabled = false
-
-  # Matches the Keycloak fixture users' emails.
   seeding_enabled       = "true"
-  seeding_email_pattern = "sebt.co+{0}@codeforamerica.org"
+  seeding_email_pattern = "sebt.demo+{0}@codeforamerica.org"
   seeding_scenario_sets = ["core", "card-status"]
 
   state_secrets_doppler_config = "dev_demo_state_secrets"
@@ -99,11 +111,11 @@ module "app" {
     "PluginAssemblyPaths__0"                           = "plugins-co"
     "Socure__Enabled"                                  = "false"
     "Smarty__Enabled"                                  = "false"
-    "Oidc__DiscoveryEndpoint"                          = local.keycloak_discovery
-    "Oidc__AuthorizationEndpoint"                      = local.keycloak_authorize
+    "Oidc__DiscoveryEndpoint"                          = module.keycloak.discovery_endpoint
+    "Oidc__AuthorizationEndpoint"                      = module.keycloak.authorization_endpoint
     "Oidc__CallbackRedirectUri"                        = local.oidc_callback
-    "Oidc__StepUp__DiscoveryEndpoint"                  = local.keycloak_discovery
-    "Oidc__StepUp__AuthorizationEndpoint"              = local.keycloak_authorize
+    "Oidc__StepUp__DiscoveryEndpoint"                  = module.keycloak.discovery_endpoint
+    "Oidc__StepUp__AuthorizationEndpoint"              = module.keycloak.authorization_endpoint
     "Oidc__StepUp__CallbackRedirectUri"                = local.oidc_callback
     "StateHouseholdId__PreferredHouseholdIdTypes__0"   = "Phone"
     "IdProofingRequirements__address+write"            = "IAL1plus"
@@ -126,11 +138,11 @@ module "app" {
   }
 
   state_web_environment_variables = {
-    OIDC_DISCOVERY_ENDPOINT = local.keycloak_discovery
+    OIDC_DISCOVERY_ENDPOINT = module.keycloak.discovery_endpoint
     OIDC_REDIRECT_URI       = local.oidc_callback
     OIDC_LANGUAGE_PARAM     = "en"
     # Widens the CSP to the Keycloak origin (src/proxy.ts).
-    OIDC_ISSUER_ORIGIN = var.keycloak_hostname
+    OIDC_ISSUER_ORIGIN = module.keycloak.hostname
     # There is no real application form behind the demo, so apply links lead back to its home page.
     APPLICATION_URL = "https://${var.domain}"
   }

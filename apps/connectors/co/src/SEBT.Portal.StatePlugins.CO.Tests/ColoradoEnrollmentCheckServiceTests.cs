@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using NSubstitute;
 using SEBT.Portal.StatePlugins.CO.Cbms;
 using SEBT.Portal.StatePlugins.CO.CbmsApi.Models;
+using SEBT.Portal.StatesPlugins.Interfaces.Models;
 using SEBT.Portal.StatesPlugins.Interfaces.Models.EnrollmentCheck;
 
 namespace SEBT.Portal.StatePlugins.CO.Tests;
@@ -142,7 +143,8 @@ public class ColoradoEnrollmentCheckServiceTests
         string? sebtEligSts,
         string? stdFstNm = null,
         string? stdLstNm = null,
-        string? stdDob = null)
+        string? stdDob = null,
+        string? sebtChldId = null)
     {
         var row = new CheckEnrollmentStudentDetail
         {
@@ -150,7 +152,8 @@ public class ColoradoEnrollmentCheckServiceTests
             MtchCnfd = mtchCnfd,
             StdFstNm = stdFstNm,
             StdLstNm = stdLstNm,
-            StdDob = stdDob
+            StdDob = stdDob,
+            SebtChldId = sebtChldId
         };
         if (sebtEligSts is not null)
         {
@@ -189,6 +192,92 @@ public class ColoradoEnrollmentCheckServiceTests
         Assert.Equal(EnrollmentStatus.Match, result.Status);
         Assert.Equal(100, result.MatchConfidence);
         Assert.Equal(child.CheckId, result.CheckId);
+    }
+
+    [Fact]
+    public void CorrelateResults_AboveThreshold_ReturnsSebtChildIdAsSourceChildId()
+    {
+        var child = MakeRequest("Adela", "Ramsden", new DateOnly(2008, 3, 17));
+        var response = new CheckEnrollmentResponse
+        {
+            StdntDtls = [MakeResponseRow("1", 100, "Y", sebtChldId: "1129264")]
+        };
+
+        var results = ColoradoEnrollmentCheckService.CorrelateResults([child], response, IndexMap(child));
+
+        Assert.Equal("1129264", Assert.Single(results).SourceChildId);
+    }
+
+    [Fact]
+    public void CorrelateResults_SourceChildIdMatchesTheHouseholdCaseForTheSameCbmsChild()
+    {
+        // Check-enrollment types sebtChldId as a string and get-account-details as an int; the portal
+        // links the two only if both connector paths render the id identically.
+        const int cbmsChildId = 1129264;
+        var child = MakeRequest("Adela", "Ramsden", new DateOnly(2008, 3, 17));
+        var checkResponse = new CheckEnrollmentResponse
+        {
+            StdntDtls = [MakeResponseRow("1", 100, "Y", sebtChldId: "1129264")]
+        };
+        var accountResponse = new GetAccountDetailsResponse
+        {
+            StdntEnrollDtls =
+            [
+                new GetAccountStudentDetail
+                {
+                    SebtChldId = cbmsChildId,
+                    SebtChldCwin = 100001,
+                    SebtAppId = 1199181,
+                    StdFstNm = "Adela",
+                    StdLstNm = "Ramsden",
+                    StdDob = "2008-03-17",
+                    StdntEligSts = "AP",
+                    EligSrc = "DIRC"
+                }
+            ]
+        };
+
+        var checkResult = ColoradoEnrollmentCheckService.CorrelateResults([child], checkResponse, IndexMap(child));
+        var household = CbmsResponseMapper.MapToHouseholdData(
+            accountResponse,
+            "8185551234",
+            new PiiVisibility(IncludeAddress: false, IncludeEmail: false, IncludePhone: false));
+
+        Assert.Equal(
+            Assert.Single(household.SummerEbtCases).SourceChildId,
+            Assert.Single(checkResult).SourceChildId);
+    }
+
+    [Fact]
+    public void CorrelateResults_AboveThreshold_Ineligible_StillReturnsSourceChildId()
+    {
+        // CBMS identified the child confidently; eligibility doesn't change which child it is.
+        var child = MakeRequest("Adela", "Ramsden", new DateOnly(2008, 3, 17));
+        var response = new CheckEnrollmentResponse
+        {
+            StdntDtls = [MakeResponseRow("1", 100, "N", sebtChldId: "1129264")]
+        };
+
+        var results = ColoradoEnrollmentCheckService.CorrelateResults([child], response, IndexMap(child));
+
+        var result = Assert.Single(results);
+        Assert.Equal(EnrollmentStatus.NonMatch, result.Status);
+        Assert.Equal("1129264", result.SourceChildId);
+    }
+
+    [Fact]
+    public void CorrelateResults_AtOrBelowThreshold_OmitsSourceChildId()
+    {
+        // A low-confidence candidate may be a different child, so it must not be linkable.
+        var child = MakeRequest("Test1", "Persona1", new DateOnly(2010, 1, 1));
+        var response = new CheckEnrollmentResponse
+        {
+            StdntDtls = [MakeResponseRow("1", 90.0, "Y", sebtChldId: "1129264")]
+        };
+
+        var results = ColoradoEnrollmentCheckService.CorrelateResults([child], response, IndexMap(child));
+
+        Assert.Null(Assert.Single(results).SourceChildId);
     }
 
     [Fact]

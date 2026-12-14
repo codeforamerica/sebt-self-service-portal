@@ -33,13 +33,13 @@ describe('buildCommentBody', () => {
   it('writes one section per non-empty plan, in order', () => {
     const body = buildCommentBody([
       { label: 'dev-dc', plan: 'dc plan' },
-      { label: 'dev-co-shared', plan: '' },
+      { label: 'dev-demo', plan: '' },
       { label: 'dev-co', plan: 'co plan' },
     ]);
 
     assert.match(body, /## Plan output — dev-dc\n\n```\ndc plan\n```/);
     assert.match(body, /## Plan output — dev-co\n\n```\nco plan\n```/);
-    assert.doesNotMatch(body, /dev-co-shared/);
+    assert.doesNotMatch(body, /dev-demo/);
     assert.ok(body.indexOf('dev-dc') < body.indexOf('dev-co'));
   });
 

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { STATE_CODES } from '../../src/lib/state.ts'
-import { compileStateTheme, fontCss, selectThemeStates } from './generate-theme-css.js'
+import { compileStateTheme, fontCss } from './generate-theme-css.js'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const designSystemRoot = resolve(scriptDir, '../..')
@@ -73,24 +73,6 @@ describe('theme font contract', () => {
 
       expect(fontCss('co', appRoot).css).toContain("--font-primary:'Urbanist'")
     })
-  })
-})
-
-describe('selectThemeStates', () => {
-  const available = (...states) => (state) => states.includes(state)
-
-  it('compiles every state that has tokens', () => {
-    expect(selectThemeStates('dc', ['dc', 'co'], available('dc', 'co'))).toEqual(['dc', 'co'])
-  })
-
-  it('skips another state whose tokens are not available', () => {
-    expect(selectThemeStates('co', ['dc', 'co'], available('co'))).toEqual(['co'])
-  })
-
-  it('fails when the state being built has no tokens', () => {
-    expect(() => selectThemeStates('co', ['dc', 'co'], available('dc'))).toThrow(
-      /No design tokens found for CO, the state being built/
-    )
   })
 })
 

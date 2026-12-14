@@ -367,9 +367,9 @@ S3 - Confirm Delete Address - Title,!N/A!,!N/A!,!N/A!
 S3 - Parent Profile Update - Action Update Address,!N/A!,!N/A!,!N/A!
 S4 - Mailing Address Update - Title Your,Tell us where to safely send your mail,Cuéntanos a qué dirección podemos enviarte tu correo,ደብዳቤዎን ደህንነቱ በተጠበቀ ሁኔታ የት መላክ እንዳለብን ይንገሩን
 S4 - Mailing Address Update - Helper Street Address,!N/A!,!N/A!,ከ30 ቁምፊዎች ያጠረ የመንገድ አድራሻ ያስገቡ።
-S4 - Mailing Address Update - Alert Body,"There was an issue with the address provided. If you can, please, enter a street address shorter than 30 characters.","Hubo un problema con la dirección que ingresaste. Si puedes, escribe una dirección de calle de menos de 30 caracteres.",በተሰጠው አድራሻ ላይ ችግር ነበር። ከቻሉ፣ እባክዎን ከ30 ቁምፊዎች ያጠረ የመንገድ አድራሻ ያስገቡ።
+S4 - Mailing Address Update - Alert Body,"There was an issue with the address provided. If you can, please, enter a street address shorter than {{limit}} characters.","Hubo un problema con la dirección que ingresaste. Si puedes, escribe una dirección de calle de menos de {{limit}} caracteres.",በተሰጠው አድራሻ ላይ ችግር ነበር። ከቻሉ፣ እባክዎን ከ30 ቁምፊዎች ያጠረ የመንገድ አድራሻ ያስገቡ።
 S4 - Mailing Address Update - Alert Action,Contact us if you need more help,Contáctanos si necesitas más ayuda,ተጨማሪ እርዳታ ከፈለጉ እኛን ያግኙን
-S4 - Mailing Address Update - Validation Street Address,Enter a street address shorter than 30 characters.,Escribe una dirección de calle de menos de 30 caracteres.,ከ30 ቁምፊዎች ያጠረ የመንገድ አድራሻ ያስገቡ።
+S4 - Mailing Address Update - Validation Street Address,Enter a street address shorter than {{limit}} characters.,Escribe una dirección de calle de menos de {{limit}} caracteres.,ከ{{limit}} ቁምፊዎች ያጠረ የመንገድ አድራሻ ያስገቡ።
 S4 - Abbreviated Address - Title,!N/A!,!N/A!,!N/A!
 S4 - Abbreviated Address - Body 1,!N/A!,!N/A!,!N/A!
 S4 - Abbreviated Address - Body 2,!N/A!,!N/A!,!N/A!

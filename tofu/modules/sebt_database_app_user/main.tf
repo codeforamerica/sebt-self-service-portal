@@ -1,6 +1,6 @@
 # ─── App user secret ─────────────────────────────────────────────────────────
 #
-# Holds the active DB credentials (either login in var.app_users) that
+# Holds the active DB credentials (either appuser or appuser_clone) that
 # the API should use. The rotation Lambda alternates between the two SQL Server
 # logins each cycle so that the inactive user's password can be changed while
 # the active user's credentials remain valid during the ECS rolling restart.
@@ -23,7 +23,7 @@ resource "aws_secretsmanager_secret_version" "app_user_initial" {
   secret_id = aws_secretsmanager_secret.app_user.id
 
   secret_string = jsonencode({
-    username = var.app_users[0]
+    username = "appuser"
     password = random_password.app_user_initial.result
     host     = var.host
     port     = tostring(var.port)
@@ -213,7 +213,6 @@ resource "aws_lambda_function" "rotation" {
   environment {
     variables = {
       ADMIN_SECRET_ARN    = var.admin_secret_arn
-      APP_USERS           = join(",", var.app_users)
       DB_HOST             = var.host
       DB_PORT             = tostring(var.port)
       DB_NAME             = var.db_name

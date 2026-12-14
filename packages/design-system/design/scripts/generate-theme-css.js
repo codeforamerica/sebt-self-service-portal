@@ -12,8 +12,8 @@
  * resolve from:
  *   node ../../../../packages/design-system/design/scripts/generate-theme-css.js
  *
- * Every state with tokens available is compiled, so one build can run as any state.
- * Tokens for the state being built (STATE) are required; any other state's are optional.
+ * Every state is compiled, so one build can run as any state. A state without its own
+ * token file compiles from the shared default theme (see state-token-source.js).
  *
  * The per-state Sass partials this depends on are produced by
  * generate-sass-tokens.js. This script compiles each state from a private copy of
@@ -133,19 +133,7 @@ export function fontCss(state, root = appRoot) {
   return { css, preload: [...new Set(preload)] }
 }
 
-/**
- * Picks the states to compile from those with tokens available.
- * @param {(state: string) => boolean} hasTokens
- */
-export function selectThemeStates(buildState, states, hasTokens) {
-  if (!hasTokens(buildState)) {
-    throw new Error(`No design tokens found for ${buildState.toUpperCase()}, the state being built`)
-  }
-  return states.filter(hasTokens)
-}
-
 function main() {
-  const buildState = (process.env.STATE || process.env.NEXT_PUBLIC_STATE || 'dc').toLowerCase()
   const sass = loadSass()
 
   const sassDir = join(designSystemRoot, 'design', 'sass')
@@ -163,20 +151,9 @@ function main() {
     join(appRoot, 'node_modules')
   ]
 
-  let states
-  try {
-    states = selectThemeStates(buildState, STATE_CODES, (state) => existsSync(resolveStateTokens(state).path))
-  } catch (error) {
-    console.error(`❌ ${error.message}`)
-    process.exit(1)
-  }
-  for (const state of STATE_CODES.filter((s) => !states.includes(s))) {
-    console.log(`   ${state}: no token file, skipping`)
-  }
-
   const fontManifest = {}
   console.log('🎨 Compiling a USWDS stylesheet per state...')
-  for (const state of states) {
+  for (const state of STATE_CODES) {
     const css = compileStateTheme(state, { sass, sassDir, loadPaths })
 
     const fonts = fontCss(state)
@@ -184,7 +161,8 @@ function main() {
     writeFileSync(outFile, fonts.css + css, 'utf8')
     fontManifest[state] = fonts.preload
     console.log(
-      `   ${state}: ${((fonts.css.length + css.length) / 1024).toFixed(0)} KB, ` +
+      // Names the token source, so a state that fell back to the shared theme shows in the log.
+      `   ${state} (${resolveStateTokens(state).label}): ${((fonts.css.length + css.length) / 1024).toFixed(0)} KB, ` +
         `${fonts.preload.length} font file(s) → public/themes/theme-${state}.css`
     )
   }

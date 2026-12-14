@@ -1,12 +1,8 @@
-# sebt_platform_lookup finds the platform's resources by name, so these names
-# are a contract. Its tests/naming.tftest.hcl asserts the same names for the
-# same inputs.
+# These are the names of the resources dev-co and dev-dc already run, so changing
+# one replaces that resource, the VPC and RDS instance included.
 #
 # Only names reachable from the root module can be asserted: outputs of the
-# upstream modules. The VPC "Name" tag, the subnet "use" tags and the WAF log
-# group name are set inside modules whose resources a test cannot read, so the
-# lookup's tests are the only check on them. The database names are asserted in
-# sebt_database's tests.
+# upstream modules. The database names are asserted in sebt_database's tests.
 
 mock_provider "aws" {
   mock_data "aws_availability_zones" {
