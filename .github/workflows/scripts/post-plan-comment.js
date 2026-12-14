@@ -21,11 +21,8 @@ const MARKDOWN_OVERHEAD_PER_SECTION = 60; // "## Plan output — dev-xx\n\n```\n
 const TRUNCATION_NOTICE = "\n\n... (truncated — see the full output in the workflow run)";
 const PLAN_LINE = "Plan: (?:\\d+ to import, )?\\d+ to add, \\d+ to change, \\d+ to destroy(?:, \\d+ to forget)?\\.";
 
-// In apply order: each account's shared config before the configs that use it.
 const PLANS = [
-  { label: "dev-dc-shared", env: "DC_SHARED_PLAN" },
   { label: "dev-dc", env: "DC_PLAN" },
-  { label: "dev-co-shared", env: "CO_SHARED_PLAN" },
   { label: "dev-co", env: "CO_PLAN" },
   { label: "dev-demo", env: "DEMO_PLAN" },
 ];
@@ -58,7 +55,7 @@ function extractPlanSummary(plan) {
 // uses what it needs; the unused portion goes to the longer plans instead of being
 // wasted on a fixed even split.
 function splitBudget(lengths, budget) {
-  const limits = new Array(lengths.length);
+  const limits = [];
   const shortestFirst = lengths.map((length, index) => ({ length, index })).sort((a, b) => a.length - b.length);
   let remaining = budget;
   shortestFirst.forEach(({ length, index }, position) => {

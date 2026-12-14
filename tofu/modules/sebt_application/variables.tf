@@ -16,18 +16,6 @@ variable "apply_immediately" {
   default     = false
 }
 
-variable "db_app_users" {
-  type        = list(string)
-  description = "Pair of SQL Server logins that alternate as the API's credential. Must differ from every other deployment on the same RDS instance."
-  default     = ["appuser", "appuser_clone"]
-}
-
-variable "db_name" {
-  type        = string
-  description = "Name of the API's database on the RDS instance. Created on first credential rotation if missing."
-  default     = "SebtPortal"
-}
-
 variable "desired_containers" {
   type        = number
   description = "Number of desired containers for each service."
@@ -129,8 +117,8 @@ variable "platform" {
     waf_log_group_arn          = string
   })
   description = <<-EOT
-    The shared platform this deployment runs on: pass the outputs of
-    sebt_platform or sebt_platform_lookup. The module names its ECR
+    The platform this deployment runs on: pass sebt_platform's
+    for_application output. The module names its ECR
     repositories from name_prefix, and creates its own rotating login on
     the database, using the master credentials in database.admin_secret_arn.
     EOT

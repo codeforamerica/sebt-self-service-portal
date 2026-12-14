@@ -1,6 +1,5 @@
-# sebt_platform_lookup finds this module's instance and security group by name.
-# Its tests/naming.tftest.hcl asserts the same names for the same inputs, with
-# the platform's project of "<project>-<state>".
+# These are the names of the RDS instance and security group dev-co and dev-dc
+# already run, with the platform's project of "<project>-<state>". Changing one replaces it.
 
 mock_provider "aws" {
   mock_resource "aws_kms_key" {
