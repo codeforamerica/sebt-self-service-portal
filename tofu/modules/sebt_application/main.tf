@@ -78,7 +78,8 @@ module "api" {
     "EmailOtpSenderServiceSettings__SenderEmail" = module.ses.sender_email
     "Seeding__Enabled"                           = var.seeding_enabled
     "Seeding__EmailPattern"                      = var.seeding_email_pattern
-    "Seeding__State"                             = lower(var.state)
+    }, {
+    for index, set in var.seeding_scenario_sets : "Seeding__ScenarioSets__${index}" => set
     }, var.enable_appconfig ? {
     "AppConfig__Agent__BaseUrl"          = "http://localhost:2772"
     "AppConfig__Agent__ApplicationId"    = module.appconfig[0].application_id

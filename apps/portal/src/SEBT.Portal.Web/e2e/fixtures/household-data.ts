@@ -245,12 +245,12 @@ export function makeCoLoadedOnlyHousehold(overrides: HouseholdDataOptions = {}):
     allowedActions: CO_LOADED_ONLY_ALLOWED_ACTIONS,
     summerEbtCases: [
       makeSummerEbtCase({
-        summerEBTCaseID: 'SNAP-CO-001',
+        summerEBTCaseID: 'SNAP-LINKED-001',
         childFirstName: 'Sophia',
         childLastName: 'Martinez',
         issuanceType: 3,
         eligibilityType: 'SNAP',
-        ebtCaseNumber: 'SNAP-CO-001',
+        ebtCaseNumber: 'SNAP-LINKED-001',
         allowAddressChange: false,
         allowCardReplacement: false
       })

@@ -7,7 +7,9 @@ import Image from 'next/image'
 import { useTranslation } from 'react-i18next'
 
 import { RichText } from '@sebt/design-system'
+import { PageHeading } from '@sebt/design-system/src/components/ui/PageHeading'
 import { getState, getStateConfig } from '@sebt/design-system/src/lib/state'
+import { CLOSED_CHECK_ANOTHER_BODY_KEY } from '../copy/closedSeasonKeys'
 import { CheckAnotherChildCard } from './CheckAnotherChildCard'
 
 interface ErrorResultPageProps {
@@ -44,7 +46,9 @@ export function ErrorResultPage({ portalUrl }: ErrorResultPageProps) {
             aria-hidden="true"
           />
         )}
-        <h1 className={`font-family-sans font-sans-xl ${pageTitleText} margin-top-1`}>{t('errorTitle')}</h1>
+        <PageHeading className={`font-family-sans font-sans-xl ${pageTitleText} margin-top-1`}>
+          {t('errorTitle')}
+        </PageHeading>
         <p>{t('errorBody')}</p>
 
         <section data-testid="next-step-portal">
@@ -94,7 +98,7 @@ export function ErrorResultPage({ portalUrl }: ErrorResultPageProps) {
         {isClosed && allowsSequentialChecks() && (
           <CheckAnotherChildCard
             copy="streamlinedEnrolledCard2"
-            bodyKey="applyForSebtClosedCard2Body"
+            bodyKey={CLOSED_CHECK_ANOTHER_BODY_KEY}
           />
         )}
       </div>

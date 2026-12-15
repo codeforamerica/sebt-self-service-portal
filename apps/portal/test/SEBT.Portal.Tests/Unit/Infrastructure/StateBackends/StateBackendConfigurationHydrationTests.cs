@@ -302,6 +302,7 @@ public class StateBackendConfigurationHydrationTests
 
         // The winning row's eligibility text is per child. The root respMsg is the result-level message.
         Assert.Equal("sebtEligSts", enrollment.Response.StatusMessageField);
+        Assert.Equal("sebtChldId", enrollment.Response.SourceChildIdField);
         Assert.Equal("respMsg", enrollment.Response.MessageField);
         Assert.Equal(EnrollmentMatchStrategy.ConfidenceThreshold, enrollment.Response.Match.Strategy);
         Assert.Equal("mtchCnfd", enrollment.Response.Match.ScoreField);
@@ -347,6 +348,12 @@ public class StateBackendConfigurationHydrationTests
             config.Operations.HouseholdLookup?.Path);
         Assert.Equal("ping", config.Operations.Health?.Path);
         Assert.Equal(CardReplacementCapability.Batch, config.Capabilities.CardReplacement);
+
+        // The state child id is read on both sides so checks can be linked to portal households.
+        var caseFields = config.Operations.HouseholdLookup!.Response!.Fields;
+        Assert.Equal("sebtChldId", caseFields["sourceChildId"].From);
+        Assert.Equal("sebtAppId", caseFields["sourceApplicationId"].From);
+        Assert.Equal("sebtChldId", config.Operations.EnrollmentCheck?.Response?.SourceChildIdField);
     }
 
     // A canonical value that is NOT a real member of the target C# enum must fail loud at LOAD time.

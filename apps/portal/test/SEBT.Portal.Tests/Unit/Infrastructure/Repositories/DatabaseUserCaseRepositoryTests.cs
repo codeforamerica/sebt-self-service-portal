@@ -112,6 +112,57 @@ public class DatabaseUserCaseRepositoryTests : IDisposable
     }
 
     [Fact]
+    public async Task UpsertDisplayedCasesAsync_StoresSourceChildIdAsHashOnly()
+    {
+        await _repository.UpsertDisplayedCasesAsync(
+            TestUserId,
+            [new UserCaseIdentifiers("SEBT-001", null, null, "1129264")]);
+
+        var stored = Assert.Single(_dbContext.UserCases);
+        Assert.Equal(Hasher.Hash("1129264"), stored.SourceChildIdHash);
+    }
+
+    [Fact]
+    public async Task UpsertDisplayedCasesAsync_WhenSourceChildIdAbsent_StoresEmptyHash()
+    {
+        await _repository.UpsertDisplayedCasesAsync(
+            TestUserId,
+            [new UserCaseIdentifiers("SEBT-001", null, null)]);
+
+        Assert.Equal(string.Empty, Assert.Single(_dbContext.UserCases).SourceChildIdHash);
+    }
+
+    [Fact]
+    public async Task UpsertDisplayedCasesAsync_WhenExistingRowLacksSourceChildIdHash_FillsItIn()
+    {
+        await _repository.UpsertDisplayedCasesAsync(
+            TestUserId,
+            [new UserCaseIdentifiers("SEBT-001", null, null)]);
+
+        await _repository.UpsertDisplayedCasesAsync(
+            TestUserId,
+            [new UserCaseIdentifiers("SEBT-001", null, null, "1129264")]);
+
+        var stored = Assert.Single(_dbContext.UserCases.AsNoTracking());
+        Assert.Equal(Hasher.Hash("1129264"), stored.SourceChildIdHash);
+    }
+
+    [Fact]
+    public async Task UpsertDisplayedCasesAsync_WhenSourceChildIdAbsentOnLaterUpsert_KeepsStoredHash()
+    {
+        await _repository.UpsertDisplayedCasesAsync(
+            TestUserId,
+            [new UserCaseIdentifiers("SEBT-001", null, null, "1129264")]);
+
+        await _repository.UpsertDisplayedCasesAsync(
+            TestUserId,
+            [new UserCaseIdentifiers("SEBT-001", null, null)]);
+
+        var stored = Assert.Single(_dbContext.UserCases.AsNoTracking());
+        Assert.Equal(Hasher.Hash("1129264"), stored.SourceChildIdHash);
+    }
+
+    [Fact]
     public async Task UpsertDisplayedCasesAsync_WhenCaseIdMissing_SkipsTheRow()
     {
         await _repository.UpsertDisplayedCasesAsync(

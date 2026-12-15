@@ -182,6 +182,8 @@ module "app" {
   enable_appconfig       = true
   desired_containers     = 2
 
+  seeding_scenario_sets = ["core", "card-status"]
+
   state_api_environment_variables = {
     "Oidc__DiscoveryEndpoint"                          = var.oidc_discovery_endpoint
     "Oidc__AuthorizationEndpoint"                      = var.oidc_authorization_endpoint
