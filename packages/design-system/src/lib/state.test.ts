@@ -98,10 +98,31 @@ describe('getStateConfig — address', () => {
 
 describe('STATE_CODES', () => {
   it('lists every state with a registry entry', () => {
-    expect(STATE_CODES).toEqual(['dc', 'co'])
+    expect(STATE_CODES).toEqual(['dc', 'co', 'nc'])
     for (const state of STATE_CODES) {
       expect(getStateConfig(state).name).toBeTruthy()
     }
+  })
+})
+
+describe('getStateConfig — NC', () => {
+  it('names North Carolina and its SUN Bucks program', () => {
+    const config = getStateConfig('nc')
+    expect(config.name).toBe('North Carolina')
+    expect(config.programName).toBe('SUN Bucks')
+    expect(getSiteDisplayName('nc')).toBe('North Carolina SUN Bucks')
+  })
+
+  it('offers English and Spanish and signs in through OIDC', () => {
+    const config = getStateConfig('nc')
+    expect(config.supportedLanguages).toEqual(['en', 'es'])
+    expect(config.loginMode).toBe('oidc')
+  })
+
+  it('defaults addresses to NC', () => {
+    const { address } = getStateConfig('nc')
+    expect(address.defaultState).toBe('NC')
+    expect(address.autocompletePreferStates).toBe('NC')
   })
 })
 

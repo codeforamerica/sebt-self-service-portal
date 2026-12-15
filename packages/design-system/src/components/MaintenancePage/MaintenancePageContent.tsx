@@ -17,6 +17,7 @@ import { PageHeading } from '../ui/PageHeading'
 const actionLayoutByState: Record<StateCode, 'stacked' | 'row'> = {
   co: 'stacked',
   dc: 'row',
+  nc: 'stacked',
 }
 
 export interface MaintenancePageContentProps {

@@ -14,7 +14,11 @@ describe('getStateLinks', () => {
     expect(getStateLinks('co').help.sebtMainSite).toBe('https://cdhs.colorado.gov/summer-ebt')
   })
 
-  it.each(['dc', 'co'] as const)('provides a non-empty %s contact destination', (state) => {
+  it('provides the NC state site, the NCDHHS SUN Bucks page', () => {
+    expect(getStateLinks('nc').help.sebtMainSite).toBe('https://www.ncdhhs.gov/sunbucks')
+  })
+
+  it.each(['dc', 'co', 'nc'] as const)('provides a non-empty %s contact destination', (state) => {
     expect(getStateLinks(state).help.contactUs).toBeTruthy()
   })
 

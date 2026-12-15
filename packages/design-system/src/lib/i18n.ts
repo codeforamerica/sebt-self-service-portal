@@ -60,7 +60,8 @@ export function initI18n(
 ): void {
   const stateNames: Record<string, string> = {
     dc: 'District of Columbia',
-    co: 'Colorado'
+    co: 'Colorado',
+    nc: 'North Carolina'
   }
 
   // eslint-disable-next-line security/detect-object-injection -- state is validated at build time

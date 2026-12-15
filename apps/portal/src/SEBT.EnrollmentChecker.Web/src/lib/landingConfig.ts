@@ -20,7 +20,8 @@ export interface LandingConfig {
 
 const landingConfigs: Record<StateCode, LandingConfig> = {
   dc: { useAccordion: false },
-  co: { useAccordion: true }
+  co: { useAccordion: true },
+  nc: { useAccordion: true }
 }
 
 /**

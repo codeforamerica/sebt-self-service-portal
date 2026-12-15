@@ -58,7 +58,9 @@ const checkerAssets: Record<StateCode, Partial<Record<CheckerAsset, string>>> = 
     resultsNotEnrolled: 'icon-alert-card.svg',
     resultsNotEnrolledClosed: 'icon-alert-card.svg',
     errorCard: 'icon-alert-card.svg'
-  }
+  },
+  // No artwork until NC's assets exist.
+  nc: {}
 }
 
 /** Configured states, so tests can iterate them at runtime. */
