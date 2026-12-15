@@ -88,6 +88,27 @@ const stateLinks: Record<StateCode, StateLinks> = {
     external: {
       contactUsAssistance: 'https://mycolorado.state.co.us/customer-support'
     }
+  },
+  nc: {
+    footer: {
+      publicNotifications:
+        'https://www.ncdhhs.gov/assistance/notice-informing-individuals-about-nondiscrimination-and-accessibility-requirements',
+      accessibility: 'https://www.nc.gov/accessibility',
+      privacyAndSecurity: 'https://www.nc.gov/privacy',
+      googleTranslateDisclaimer: 'https://www.ncdhhs.gov/ncdhhs-translation-disclaimer',
+      about: 'https://www.ncdhhs.gov/about-dhhs',
+      termsAndConditions: 'https://www.nc.gov/disclaimer-terms-use'
+    },
+    // NCDHHS has no separate SUN Bucks FAQ or contact page; the program page
+    // covers both and lists the call center's number.
+    help: {
+      faqs: 'https://www.ncdhhs.gov/sunbucks',
+      contactUs: 'https://www.ncdhhs.gov/sunbucks',
+      sebtMainSite: 'https://www.ncdhhs.gov/sunbucks'
+    },
+    external: {
+      contactUsAssistance: 'https://www.ncdhhs.gov/sunbucks'
+    }
   }
 }
 

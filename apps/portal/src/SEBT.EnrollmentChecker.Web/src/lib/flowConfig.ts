@@ -38,7 +38,9 @@ export type ResultsLayout = 'household' | 'singleOutcome'
 
 const flowConfigs: Record<StateCode, FlowConfig> = {
   dc: { useReviewStep: false, distinguishNoResults: false, resultsLayout: 'singleOutcome' },
-  co: { useReviewStep: true, distinguishNoResults: true, resultsLayout: 'household' }
+  co: { useReviewStep: true, distinguishNoResults: true, resultsLayout: 'household' },
+  // Colorado's flow until NC decides otherwise.
+  nc: { useReviewStep: true, distinguishNoResults: true, resultsLayout: 'household' }
 }
 
 /** Flow config for the active state. */

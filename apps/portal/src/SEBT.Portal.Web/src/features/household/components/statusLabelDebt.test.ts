@@ -1,4 +1,3 @@
-import { type StateCode } from '@sebt/design-system'
 import { describe, expect, it } from 'vitest'
 
 import { stateResources } from '@/lib/generated-locale-resources'
@@ -19,13 +18,16 @@ import { PROFILE_STATUS_LABEL_KEYS } from './HouseholdSummary/HouseholdSummary'
  * relax the test.
  */
 
-const STATES: readonly StateCode[] = ['dc', 'co']
+/** A state with generated copy. A registered state can have none yet (NC). */
+type StateWithCopy = keyof typeof stateResources
+
+const STATES: readonly StateWithCopy[] = ['dc', 'co']
 
 const STATUS_LABEL_KEYS = [...Object.values(APPLICATION_STATUS_KEYS), ...PROFILE_STATUS_LABEL_KEYS]
 
 const PROVISIONAL_DASHBOARD_KEYS = Object.keys(PROVISIONAL_EN.dashboard)
 
-function authoredEnglishKeys(state: StateCode): string[] {
+function authoredEnglishKeys(state: StateWithCopy): string[] {
   // eslint-disable-next-line security/detect-object-injection -- state comes from the STATES literal
   const bundles = stateResources[state] as Record<string, Record<string, object>> | undefined
   return Object.keys(bundles?.en?.dashboard ?? {})

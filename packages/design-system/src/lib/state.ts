@@ -10,7 +10,7 @@
  * Supported state codes — add new states here. The single list: the apps' env schemas
  * and the design-token scripts import it, and `stateConfigs` must cover every entry.
  */
-export const STATE_CODES = ['dc', 'co'] as const
+export const STATE_CODES = ['dc', 'co', 'nc'] as const
 
 export type StateCode = (typeof STATE_CODES)[number]
 
@@ -135,6 +135,31 @@ const stateConfigs: Record<StateCode, StateConfig> = {
     showLoadingInterstitial: true,
     languageSelectorClass: 'border-primary radius-md text-primary',
     languageSubmenuClass: 'bg-primary-dark',
+    actionButtonBg: 'bg-primary',
+    actionButtonText: 'text-white',
+    pageTitleText: 'text-primary'
+  },
+  // Identity from NC's assets repo; behavior follows Colorado's until NC decides otherwise.
+  nc: {
+    name: 'North Carolina',
+    programName: 'SUN Bucks',
+    siteDisplayName: 'North Carolina SUN Bucks',
+    portalMetadataDescription:
+      'Check and manage SUN Bucks summer food benefits for your children in North Carolina.',
+    sealAlt: 'State of North Carolina',
+    supportedLanguages: ['en', 'es'],
+    loginMode: 'oidc',
+    cardIdentifier: 'cardLastFour',
+    hasCoLoadedBenefits: false,
+    address: {
+      defaultCity: '',
+      defaultState: 'NC',
+      showStreetAddressHint: false,
+      notFoundAction: 'useEnteredAddress',
+      showAbbreviatedNotice: false,
+      autocompletePreferStates: 'NC'
+    },
+    showLoadingInterstitial: true,
     actionButtonBg: 'bg-primary',
     actionButtonText: 'text-white',
     pageTitleText: 'text-primary'
