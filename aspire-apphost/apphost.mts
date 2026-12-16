@@ -32,7 +32,7 @@
 // To add a state, add one provider for each capability. The type of each registry is
 // `Record<SupportedState, ...>`, so the compiler gives the list of what is absent.
 //
-// Usage: pnpm aspire:dc or pnpm aspire:co
+// Usage: pnpm aspire:dc, pnpm aspire:co or pnpm aspire:demo
 
 import { createBuilder } from "./.aspire/modules/aspire.mjs";
 import {

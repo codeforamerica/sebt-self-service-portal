@@ -19,7 +19,7 @@ describe('getCheckerStateConfig', () => {
     const config = getCheckerStateConfig()
     expect(typeof config.flow.useReviewStep).toBe('boolean')
     expect(typeof config.landing.useAccordion).toBe('boolean')
-    expect(config.assets.errorCard).toBeTruthy()
+    expect(config.assets).toBeTypeOf('object')
   })
 
   it('selects the entry for the active state', () => {

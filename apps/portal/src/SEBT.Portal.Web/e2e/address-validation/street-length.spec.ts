@@ -16,7 +16,13 @@ const ENTERED_BY_STATE: Record<
     state: 'DC',
     zip: '20020'
   },
-  co: { street: '1234 East Martin Luther King Jr Blvd', city: 'Denver', state: 'CO', zip: '80205' }
+  co: { street: '1234 East Martin Luther King Jr Blvd', city: 'Denver', state: 'CO', zip: '80205' },
+  demo: {
+    street: '1234 East Martin Luther King Jr Blvd',
+    city: 'Denver',
+    state: 'CO',
+    zip: '80205'
+  }
 }
 const ENTERED = forCurrentState(ENTERED_BY_STATE)
 const LONG_STREET = ENTERED.street
@@ -33,6 +39,13 @@ const SHORTENED_BY_STATE: Record<
     postalCode: '20020'
   },
   co: {
+    streetAddress1: '1234 East MLK JR Blvd',
+    streetAddress2: null,
+    city: 'Denver',
+    state: 'CO',
+    postalCode: '80205'
+  },
+  demo: {
     streetAddress1: '1234 East MLK JR Blvd',
     streetAddress2: null,
     city: 'Denver',

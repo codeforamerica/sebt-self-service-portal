@@ -11,7 +11,8 @@ const ENTERED_BY_STATE: Record<
   { street: string; city: string; state: string; zip: string }
 > = {
   dc: { street: '456 Oak Avenue NW', city: 'Washington', state: 'DC', zip: '20002' },
-  co: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' }
+  co: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' },
+  demo: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' }
 }
 const ENTERED = forCurrentState(ENTERED_BY_STATE)
 
@@ -27,6 +28,13 @@ const SUGGESTED_BY_STATE: Record<
     postalCode: '20002-1122'
   },
   co: {
+    streetAddress1: '200 East Colfax Avenue',
+    streetAddress2: null,
+    city: 'Denver',
+    state: 'CO',
+    postalCode: '80203-1716'
+  },
+  demo: {
     streetAddress1: '200 East Colfax Avenue',
     streetAddress2: null,
     city: 'Denver',

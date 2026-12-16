@@ -23,7 +23,7 @@ export function Footer({ state }: FooterProps) {
 
 function DefaultFooter({ state }: FooterProps) {
   const { t } = useTranslation('common')
-  const config = getStateConfig(state)
+  const { seal } = getStateConfig(state).assets
   const links = getStateLinks(state)
   const footerLinks = getFooterLinks(state)
 
@@ -32,17 +32,19 @@ function DefaultFooter({ state }: FooterProps) {
       className={`usa-footer usa-footer--slim usa-footer--${state}`}
       role="contentinfo"
     >
-      <div className="usa-footer__primary-section padding-top-4">
-        <div className="grid-container display-flex flex-justify-center">
-          <Image
-            src={config.assets.seal.src}
-            alt={config.sealAlt}
-            width={config.assets.seal.width}
-            height={config.assets.seal.height}
-            className="footer-logo"
-          />
+      {seal && (
+        <div className="usa-footer__primary-section padding-top-4">
+          <div className="grid-container display-flex flex-justify-center">
+            <Image
+              src={seal.src}
+              alt={seal.alt}
+              width={seal.width}
+              height={seal.height}
+              className="footer-logo"
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="usa-footer__secondary-section padding-y-2 text-center border-bottom border-ink">
         <div className="grid-container">
@@ -92,7 +94,7 @@ function DefaultFooter({ state }: FooterProps) {
 
 function COFooter({ state }: FooterProps) {
   const { t } = useTranslation('common')
-  const config = getStateConfig(state)
+  const { seal } = getStateConfig(state).assets
   const links = getStateLinks(state)
 
   return (
@@ -142,17 +144,19 @@ function COFooter({ state }: FooterProps) {
         </div>
       </div>
 
-      <div className="usa-footer__secondary-section padding-y-4">
-        <div className="grid-container display-flex flex-justify-center">
-          <Image
-            src={config.assets.seal.src}
-            alt={config.sealAlt}
-            width={config.assets.seal.width}
-            height={config.assets.seal.height}
-            className="footer-logo"
-          />
+      {seal && (
+        <div className="usa-footer__secondary-section padding-y-4">
+          <div className="grid-container display-flex flex-justify-center">
+            <Image
+              src={seal.src}
+              alt={seal.alt}
+              width={seal.width}
+              height={seal.height}
+              className="footer-logo"
+            />
+          </div>
         </div>
-      </div>
+      )}
     </footer>
   )
 }

@@ -92,7 +92,7 @@ jobs:
     timeout-minutes: 15
     strategy:
       matrix:
-        state: [dc, co]
+        state: [dc, co, demo]
       fail-fast: false
 
     steps:

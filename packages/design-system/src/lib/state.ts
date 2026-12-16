@@ -10,7 +10,7 @@
  * Supported state codes — add new states here. The single list: the apps' env schemas
  * and the design-token scripts import it, and `stateOverrides` must cover every entry.
  */
-export const STATE_CODES = ['dc', 'co'] as const
+export const STATE_CODES = ['dc', 'co', 'demo'] as const
 
 export type StateCode = (typeof STATE_CODES)[number]
 
@@ -56,11 +56,16 @@ interface ImageAsset {
   height: number
 }
 
+interface SealAsset extends ImageAsset {
+  /** Alt text naming the government the seal represents */
+  alt: string
+}
+
 interface StateAssets {
   /** Header logo; dimensions match the SVG viewBox so it renders at its natural aspect ratio */
   logo: ImageAsset
-  /** Footer seal */
-  seal: ImageAsset
+  /** Footer seal; a state whose design has none leaves it out */
+  seal?: SealAsset
   icons: {
     /** Language selector glyph */
     translate: string
@@ -115,8 +120,6 @@ export interface StateConfig {
   siteDisplayName: string
   /** Meta description for page titles, Open Graph, and link previews */
   portalMetadataDescription: string
-  /** Alt text for the state seal image in the footer */
-  sealAlt: string
   /** Languages offered in this state's UI (drives the LanguageSelector and `?lang=` validation) */
   supportedLanguages: readonly SupportedLanguage[]
   /** Sign-in mechanism; also selects the OIDC step-up gate */
@@ -186,7 +189,6 @@ const stateOverrides: Record<StateCode, StateOverride> = {
     siteDisplayName: 'District of Columbia SUN Bucks',
     portalMetadataDescription:
       'Manage your DC SUN Bucks (Summer EBT) benefits online. Check enrollment, benefit expiration, and EBT card status for your students.',
-    sealAlt: 'Government of the District of Columbia - Muriel Bowser, Mayor',
     supportedLanguages: ['en', 'es', 'am'],
     loginMode: 'otp',
     cardIdentifier: 'childName',
@@ -230,7 +232,8 @@ const stateOverrides: Record<StateCode, StateOverride> = {
       seal: {
         src: getStateAssetPath('dc', 'seal.svg'),
         width: 121,
-        height: 51
+        height: 51,
+        alt: 'Government of the District of Columbia - Muriel Bowser, Mayor'
       }
     }
   },
@@ -239,7 +242,6 @@ const stateOverrides: Record<StateCode, StateOverride> = {
     programName: 'Summer EBT',
     siteDisplayName: 'Colorado Summer EBT',
     portalMetadataDescription: 'Manage your CO Summer EBT benefits online.',
-    sealAlt: 'Colorado Official State Web Portal',
     supportedLanguages: ['en', 'es'],
     loginMode: 'oidc',
     cardIdentifier: 'cardLastFour',
@@ -290,10 +292,59 @@ const stateOverrides: Record<StateCode, StateOverride> = {
       seal: {
         src: getStateAssetPath('co', 'seal.svg'),
         width: 136,
-        height: 28
+        height: 28,
+        alt: 'Colorado Official State Web Portal'
       },
       icons: {
         translate: getStateAssetPath('co', 'icons/translate_Rounded.svg')
+      }
+    }
+  },
+  // The unbranded demo: the CMS's state-agnostic placeholders and program name, Colorado's behavior.
+  demo: {
+    name: '[State]',
+    programName: 'Summer EBT (SUN Bucks)',
+    siteDisplayName: '[State] Summer EBT (SUN Bucks)',
+    portalMetadataDescription: 'Manage your Summer EBT (SUN Bucks) benefits online.',
+    supportedLanguages: ['en', 'es'],
+    loginMode: 'oidc',
+    cardIdentifier: 'cardLastFour',
+    hasCoLoadedBenefits: false,
+    address: {
+      defaultCity: '',
+      defaultState: '',
+      showStreetAddressHint: false,
+      notFoundAction: 'useEnteredAddress',
+      showAbbreviatedNotice: false,
+      autocompletePreferStates: ''
+    },
+    showLoadingInterstitial: true,
+    actionButtonBg: 'bg-primary',
+    actionButtonText: 'text-white',
+    pageTitleText: 'text-primary',
+    links: {
+      footer: {
+        publicNotifications: '#',
+        accessibility: '#',
+        privacyAndSecurity: '#',
+        googleTranslateDisclaimer: '#',
+        about: '#',
+        termsAndConditions: '#'
+      },
+      help: {
+        faqs: '#',
+        contactUs: '#',
+        sebtMainSite: '#'
+      },
+      external: {
+        contactUsAssistance: '#'
+      }
+    },
+    assets: {
+      logo: {
+        src: getStateAssetPath('demo', 'logo.svg'),
+        width: 287,
+        height: 33
       }
     }
   }

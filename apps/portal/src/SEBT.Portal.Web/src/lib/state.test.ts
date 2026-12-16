@@ -84,13 +84,15 @@ describe('state', () => {
     it('returns DC config', () => {
       const config = getStateConfig('dc')
       expect(config.name).toBe('District of Columbia')
-      expect(config.sealAlt).toBe('Government of the District of Columbia - Muriel Bowser, Mayor')
+      expect(config.assets.seal?.alt).toBe(
+        'Government of the District of Columbia - Muriel Bowser, Mayor'
+      )
     })
 
     it('returns CO config', () => {
       const config = getStateConfig('co')
       expect(config.name).toBe('Colorado')
-      expect(config.sealAlt).toBe('Colorado Official State Web Portal')
+      expect(config.assets.seal?.alt).toBe('Colorado Official State Web Portal')
       expect(config.languageSelectorClass).toBe('border-primary radius-md text-primary')
       expect(config.languageSubmenuClass).toBe('bg-primary-dark')
     })
@@ -112,7 +114,8 @@ describe('state', () => {
       expect(getStateConfig('co').assets.seal).toEqual({
         src: '/images/states/co/seal.svg',
         width: 136,
-        height: 28
+        height: 28,
+        alt: 'Colorado Official State Web Portal'
       })
     })
 
