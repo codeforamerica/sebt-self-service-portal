@@ -4,9 +4,9 @@
     "net10.0": {
       "libphonenumber-csharp": {
         "type": "Direct",
-        "requested": "[9.0.44, )",
-        "resolved": "9.0.44",
-        "contentHash": "6qVWMfflr7qVRMydlxaJuTXzjPWtKBYQo/FOhIIbeKz7HZ0h12YBuBE1S2vdFq8WTOj2H8s1m7VSPjnqhQuRbw=="
+        "requested": "[9.0.45, )",
+        "resolved": "9.0.45",
+        "contentHash": "yN1v+qXJ414oJYnMgJZ3xrzPzj6FQ0Vbi8FxMZOrHhO8NJzH6nCc23miBkHN4QrX+ND6yADGkpLDWrLSmGZySg=="
       },
       "Microsoft.Extensions.Caching.Hybrid": {
         "type": "Direct",
