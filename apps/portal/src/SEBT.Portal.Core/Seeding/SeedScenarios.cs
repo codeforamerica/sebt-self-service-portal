@@ -33,6 +33,14 @@ public static class SeedScenarios
     public static readonly SeedScenario CardDeactivated = new("co-deactivatedbystate", UserIalLevel.IAL1plus, SeedScenarioSets.CardStatus);
     /// <summary>Email local-part stays <c>co-active</c> so existing QA logins keep working.</summary>
     public static readonly SeedScenario CardActive = new("co-active", UserIalLevel.IAL1plus, SeedScenarioSets.CardStatus);
+    /// <summary>Damaged card. Local-part <c>co-damaged</c> matches its Keycloak fixture user.</summary>
+    public static readonly SeedScenario CardDamaged = new("co-damaged", UserIalLevel.IAL1plus, SeedScenarioSets.CardStatus);
+    /// <summary>Stolen card. Local-part <c>co-stolen</c> matches its Keycloak fixture user.</summary>
+    public static readonly SeedScenario CardStolen = new("co-stolen", UserIalLevel.IAL1plus, SeedScenarioSets.CardStatus);
+    /// <summary>Lost card. Local-part <c>co-lost</c> matches its Keycloak fixture user.</summary>
+    public static readonly SeedScenario CardLost = new("co-lost", UserIalLevel.IAL1plus, SeedScenarioSets.CardStatus);
+    /// <summary>Processed card. Local-part <c>co-processed</c> matches its Keycloak fixture user.</summary>
+    public static readonly SeedScenario CardProcessed = new("co-processed", UserIalLevel.IAL1plus, SeedScenarioSets.CardStatus);
     /// <summary>Uniformly-cased names (e.g. "DELLA") beside a mixed-case one ("MacDonald"), to check frontend display casing both ways.</summary>
     public static readonly SeedScenario NameCasing = new("name-casing", UserIalLevel.IAL1plus, SeedScenarioSets.Core);
 
@@ -76,6 +84,7 @@ public static class SeedScenarios
         NonCoLoaded, IdProofInProgress, NotStarted, Pending, Minimal, Denied,
         Review, Cancelled, Unknown, SummerActive, SummerLost,
         MixedEligibility, CardUndeliverable, CardFrozen, CardNotActivated, CardDeactivated, CardActive,
+        CardDamaged, CardStolen, CardLost, CardProcessed,
         NameCasing,
         Simple1, Simple2, Simple3, Simple4, Simple5, Simple6, Simple7
     ];
