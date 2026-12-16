@@ -52,7 +52,7 @@ describe('review Page — double-submit guard', () => {
 
   it('fires checkEnrollment only once when Submit is double-clicked in the same tick', async () => {
     render(<PageWithChild />)
-    const submit = await screen.findByRole('button', { name: /submit/i })
+    const submit = await screen.findByRole('button', { name: /check enrollment/i })
 
     // Two synchronous clicks before React can re-render reproduce the race: both
     // handlers run against the same render, so a state-only guard lets both through.
@@ -82,7 +82,7 @@ describe('review Page — submit error copy', () => {
   // render path from the active language, so it always reflects the current selection.
   async function renderAndSubmit(language?: 'es') {
     render(<PageWithChild />)
-    const button = await screen.findByRole('button', { name: /submit/i })
+    const button = await screen.findByRole('button', { name: /check enrollment/i })
     if (language) {
       await act(async () => {
         await i18n.changeLanguage(language)
@@ -107,7 +107,7 @@ describe('review Page — submit error copy', () => {
     // No application steps or links on the error page (applications closed, DC-701).
     expect(screen.queryByTestId('apply-2027-link')).toBeNull()
     // The review form is replaced by the error page.
-    expect(screen.queryByRole('button', { name: /submit/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /check enrollment/i })).toBeNull()
   })
 
   it('shows the Spanish error copy when the language is Spanish', async () => {
