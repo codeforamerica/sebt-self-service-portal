@@ -11,7 +11,7 @@
 #   - ACM certificates (API ALB + CloudFront) must cover pr-*.{DOMAIN} and api-pr-*.{DOMAIN}
 #     via certificate_sans / cloudfront_extra_aliases (DOMAIN is often a subdomain, e.g. dev.co.*)
 #   - CloudFront distribution must include *.{DOMAIN} as an alternate domain name
-#   - Shared preview Keycloak at https://auth.{DOMAIN} (tofu module preview_keycloak); build/push
+#   - Shared preview Keycloak at https://auth.{DOMAIN} (dev-co's module.keycloak); build/push
 #     image via ./scripts/preview/build-keycloak.sh before first apply. Deploy registers each
 #     pr-N host on the Keycloak clients via sebt-preview-deploy (client_credentials).
 #     For an existing live realm, run ./scripts/preview/bootstrap-keycloak-deploy-client.sh
