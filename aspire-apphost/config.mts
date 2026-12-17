@@ -5,16 +5,30 @@
 // configuration, and it does not read the environment.
 //
 // The launch command selects the state, and the run time does not. The commands are
-// `pnpm aspire:dc` and `pnpm aspire:co`. STATE decides which resources exist, and Aspire
+// `pnpm aspire:dc`, `pnpm aspire:co` and `pnpm aspire:demo`. STATE decides which resources exist, and Aspire
 // composes the resource graph one time at start. Thus a new state needs a new start of
 // the AppHost.
 
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
-export type SupportedState = "dc" | "co";
+export type SupportedState = "dc" | "co" | "demo";
 
-export const supportedStates: readonly SupportedState[] = ["dc", "co"];
+export const supportedStates: readonly SupportedState[] = ["dc", "co", "demo"];
+
+/** The state whose connector each state runs. The demo has none of its own; it runs CO's on mock data. */
+export const connectorStateFor: Record<SupportedState, "dc" | "co"> = {
+  dc: "dc",
+  co: "co",
+  demo: "co",
+};
+
+/** The portal's database for each state. The demo wipes every user on start, so it keeps to its own. */
+export const portalDatabaseFor: Record<SupportedState, string> = {
+  dc: "SebtPortal",
+  co: "SebtPortal",
+  demo: "SebtPortalDemo",
+};
 
 /** The repository root, from the aspire-apphost directory. */
 export const repoRoot = resolve(import.meta.dirname, "..");

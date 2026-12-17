@@ -5,7 +5,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { compileStateTheme, fontCss, selectThemeStates } from './generate-theme-css.js'
+import { STATE_CODES } from '../../src/lib/state.ts'
+import { compileStateTheme, fontCss } from './generate-theme-css.js'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const designSystemRoot = resolve(scriptDir, '../..')
@@ -31,7 +32,7 @@ describe('theme font contract', () => {
   // woff2 files are vendored in the portal rather than the design system.
   const appRoot = resolve(designSystemRoot, '../../apps/portal/src/SEBT.Portal.Web')
 
-  for (const state of ['dc', 'co']) {
+  for (const state of STATE_CODES) {
     it(`${state}: emits every font variable the SCSS references`, () => {
       const { css } = fontCss(state, appRoot)
 
@@ -72,24 +73,6 @@ describe('theme font contract', () => {
 
       expect(fontCss('co', appRoot).css).toContain("--font-primary:'Urbanist'")
     })
-  })
-})
-
-describe('selectThemeStates', () => {
-  const available = (...states) => (state) => states.includes(state)
-
-  it('compiles every state that has tokens', () => {
-    expect(selectThemeStates('dc', ['dc', 'co'], available('dc', 'co'))).toEqual(['dc', 'co'])
-  })
-
-  it('skips another state whose tokens are not available', () => {
-    expect(selectThemeStates('co', ['dc', 'co'], available('co'))).toEqual(['co'])
-  })
-
-  it('fails when the state being built has no tokens', () => {
-    expect(() => selectThemeStates('co', ['dc', 'co'], available('dc'))).toThrow(
-      /No design tokens found for CO, the state being built/
-    )
   })
 })
 
@@ -145,5 +128,17 @@ describe('compileStateTheme', () => {
     expect(compiled.loadPaths).toEqual([compiled.workDir, '/deps'])
     expect(existsSync(compiled.workDir)).toBe(false)
     expect(readPartials(sharedSassDir)).toEqual(before)
+  })
+})
+
+describe('a state with no token file', () => {
+  const appRoot = resolve(designSystemRoot, '../../apps/portal/src/SEBT.Portal.Web')
+
+  it('gets the shared theme fonts as self-hosted faces', () => {
+    const { css, preload } = fontCss('no-such-state', appRoot)
+
+    expect(css).toContain("--font-primary:'Source Sans Pro'")
+    expect(css).toContain("--font-heading:'Merriweather'")
+    expect(preload.length).toBeGreaterThan(0)
   })
 })

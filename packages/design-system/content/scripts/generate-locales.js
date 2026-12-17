@@ -10,10 +10,14 @@
  *   node packages/design-system/content/scripts/generate-locales.js --watch   # Watch mode (future)
  *   node packages/design-system/content/scripts/generate-locales.js --validate  # Check content only: writes nothing, exits 1 on a content error
  *
- * CSV Files (one export per state, from that state's "Ready to publish" tab):
- *   content/states/dc.csv  # DC-specific content
- *   content/states/co.csv  # CO-specific content
- *   content/states/ny.csv  # NY-specific content (future)
+ * CSV Files:
+ *   content/shared.csv     # Optional state-agnostic base, the SOURCE tab (see merge-content.js)
+ *   content/states/dc.csv  # DC-specific content, from the DC "Ready to publish" tab
+ *   content/states/co.csv  # CO-specific content, from the CO "Ready to publish" tab
+ *
+ * States come from STATE_CODES (src/lib/state.ts). A state's CSV is optional when
+ * shared.csv exists; a state row replaces the shared row for the same key entirely.
+ * --states dc,co overrides the list (test fixtures).
  *
  * CSV Format (columns are found by header text; any other column is ignored):
  *   Variable Name/Key,🟢 CO English Current,🟢 CO Español Current
@@ -22,8 +26,10 @@
  *   Required: the key column, "... English Current"
  *   The key column is "Variable Name/Key", or the first column when its header is blank.
  *   Optional: "... Español Current", "... Amharic Current"
+ *   shared.csv may use plain "... English" columns instead, as the SOURCE tab does.
  *   A row whose English cell is "!N/A!" is left out, the same as a row deleted
- *   from the sheet. "!N/A!" in another language leaves the key out of that language.
+ *   from the sheet, except that a state's marked row still hides the shared row for its key.
+ *   "!N/A!" in another language leaves the key out of that language.
  *
  * Content Key Format (supports two formats):
  *   3-part: "{Section} - {Page} - {Key}"
@@ -43,7 +49,7 @@
  *   ...
  *
  * Features:
- * - Multi-state CSVs: Each state has its own CSV file (content/states/{state}.csv)
+ * - Multi-state CSVs: Each state may have its own CSV file (content/states/{state}.csv) over a shared base
  * - Smart caching: Only regenerates if any CSV changed (SHA-256 hash)
  *  -- to regenerate without caching, comment out any use of saveHash below
  * - Namespace splitting: Organizes by page/component for lazy loading
@@ -67,6 +73,12 @@ import {
 import * as path from 'path';
 import { dirname, join, relative } from 'path';
 import { fileURLToPath } from 'url';
+import {
+  contentHeaderProblems,
+  loadStateRows,
+  locateContent,
+  resolveStates,
+} from './merge-content.js';
 import { validateStateContent } from './validate-content.js';
 
 // Parse CLI arguments
@@ -76,6 +88,7 @@ function getCliArg(name) {
   return idx !== -1 ? cliArgs[idx + 1] : null
 }
 const csvDirOverride = getCliArg('--csv-dir')
+const statesOverride = getCliArg('--states')  // comma-separated state codes; defaults to STATE_CODES
 const outDirOverride = getCliArg('--out-dir')
 const tsOutOverride  = getCliArg('--ts-out')
 const appFilter      = getCliArg('--app')   // 'portal' | 'enrollment' | null (all)
@@ -185,10 +198,17 @@ const CONFIG = {
     'abbreviated address': 'abbreviated',
     'callback': 'callback',
     'bulk order new cards': 'replacementCards',
-    // Each confirm page shares a namespace with pages that also have a title,
-    // body, and action. Without the prefix, row order decides which page wins.
-    'bulk order new cards confirm': 'confirm',
+    // Each page below shares a namespace and key names with another page whose copy differs.
+    'request replacement card fis': 'fis',
+    'processing': 'processing',
+    'placeholder': 'placeholder',
+    'options': 'options',
+    'otp enter email': 'otp',
+    'replacement card address': 'replacementAddress',
+    'bulk order new cards who': 'cardSelection',
+    // Both confirmation pages take one prefix, so ConfirmRequest reads the same key names in either namespace.
     'confirm request replacement card': 'confirm',
+    'bulk order new cards confirm': 'confirm',
   },
 };
 
@@ -196,66 +216,6 @@ const CONFIG = {
 // enrollment checker, package default) caches independently — a shared hash
 // file would let the first app's regeneration silently skip the second's.
 CONFIG.hashFile = join(CONFIG.outputDir, '.copy-hash');
-
-/**
- * Parse CSV content into rows
- * Handles quoted fields with commas and newlines
- */
-function parseCSV(content) {
-  const rows = [];
-  let currentRow = [];
-  let currentField = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < content.length; i++) {
-    const char = content[i];
-    const nextChar = content[i + 1];
-
-    if (inQuotes) {
-      if (char === '"' && nextChar === '"') {
-        // Escaped quote
-        currentField += '"';
-        i++;
-      } else if (char === '"') {
-        // End of quoted field
-        inQuotes = false;
-      } else {
-        currentField += char;
-      }
-    } else {
-      if (char === '"') {
-        // Start of quoted field
-        inQuotes = true;
-      } else if (char === ',') {
-        // Field separator
-        currentRow.push(currentField.trim());
-        currentField = '';
-      } else if (char === '\n' || (char === '\r' && nextChar === '\n')) {
-        // Row separator
-        currentRow.push(currentField.trim());
-        if (currentRow.some((f) => f)) {
-          // Skip empty rows
-          rows.push(currentRow);
-        }
-        currentRow = [];
-        currentField = '';
-        if (char === '\r') i++; // Skip \n in \r\n
-      } else if (char !== '\r') {
-        currentField += char;
-      }
-    }
-  }
-
-  // Handle last field/row
-  if (currentField || currentRow.length > 0) {
-    currentRow.push(currentField.trim());
-    if (currentRow.some((f) => f)) {
-      rows.push(currentRow);
-    }
-  }
-
-  return rows;
-}
 
 /**
  * Convert space-separated key to camelCase
@@ -333,70 +293,33 @@ function parseContentKey(contentKey) {
   };
 }
 
-/**
- * Find the columns the generator reads, by header text. An index is -1 when
- * the header row has no such column.
- */
-function findColumns(headerRow) {
-  const indexOfHeader = (...fragments) =>
-    headerRow.findIndex((header) => fragments.some((fragment) => header.toLowerCase().includes(fragment)));
-
-  const labelledKeyIdx = indexOfHeader('content', 'variable name');
-
-  return {
-    // A "Ready to publish" export leaves the key column's header blank; there it is the first column.
-    contentIdx: labelledKeyIdx === -1 && headerRow[0] === '' ? 0 : labelledKeyIdx,
-    // "current" keeps a working export's "⚪ SOURCE English" column from being read as the copy.
-    englishIdx: indexOfHeader('english current'),
-    spanishIdx: indexOfHeader('español current'),
-    amharicIdx: indexOfHeader('amharic current'),
-  };
-}
-
-/** Explains which required column a state CSV's header row lacks, or null when it has both. */
-function headerProblem({ state, csvPath }) {
-  const [headerRow = []] = parseCSV(readFileSync(csvPath, 'utf8'));
-  const { contentIdx, englishIdx } = findColumns(headerRow);
-  const missing = [
-    contentIdx === -1 && '"Variable Name/Key"',
-    englishIdx === -1 && '"English Current"',
-  ].filter(Boolean);
-
-  if (missing.length === 0) return null;
-
-  return (
-    `${state}.csv has no ${missing.join(' or ')} column. ` +
-    'Required: "Variable Name/Key" (or a first column with a blank header) and "... English Current". ' +
-    'Optional: "... Español Current" and "... Amharic Current". ' +
-    `Found: ${headerRow.join(' | ') || '(no header row)'}`
-  );
+// Rows whose keys parse to the same locale key are the same content, however the CSV spells them.
+function localeKey(row) {
+  const parsed = row.key.includes(' - ') ? parseContentKey(row.key) : null;
+  return parsed ? `${parsed.namespace}.${parsed.key}` : row.key;
 }
 
 /**
- * Build locale data structure from CSV rows for a single state
- * Returns: { en: { common: { key: value }, landing: { key: value } }, es: { ... } }
+ * Build locale data structure from normalized content rows ({ key, en, es, am }) for a single state
+ * Returns: { data: { en: { common: { key: value } }, es: { ... } }, collisions: [finding] }
+ * A collision is two rows giving one key different copy; only one could ever render.
  */
 function buildStateLocaleData(rows) {
-  const [headerRow, ...dataRows] = rows;
-  const { contentIdx, englishIdx, spanishIdx, amharicIdx } = findColumns(headerRow);
-
   // Initialize data structure for this state
   const data = {};
   for (const locale of Object.keys(CONFIG.locales)) {
     data[locale] = {};
   }
+  const collisions = [];
+  const rowThatSet = new Map();
 
-  // Process each row
-  for (const row of dataRows) {
-    const contentKey = row[contentIdx];
-    const englishValue = row[englishIdx] || '';
-    const spanishValue = spanishIdx !== -1 ? row[spanishIdx] || '' : '';
-    const amharicValue = amharicIdx !== -1 ? row[amharicIdx] || '' : '';
+  const sourceLocales = ['en', 'es', 'am'];
 
-    // Skip empty rows or rows without content keys
-    if (!contentKey || !contentKey.trim() || englishValue === ignoredStringIndicator) continue;
+  for (const row of rows) {
+    // Skip rows the state marked as not applicable
+    if (row.en === ignoredStringIndicator) continue;
 
-    const parsed = parseContentKey(contentKey);
+    const parsed = parseContentKey(row.key);
     if (!parsed) continue;
 
     // Section-level filter: skip rows from sections not in the allowed list
@@ -404,74 +327,62 @@ function buildStateLocaleData(rows) {
 
     const { namespace, key } = parsed;
 
-    // English — don't overwrite a non-empty value with an empty one
-    // (handles key collisions where multiple CSV rows map to the same namespace+key)
-    if (!data.en[namespace]) {
-      data.en[namespace] = {};
-    }
-    if (englishValue || !data.en[namespace][key]) {
-      data.en[namespace][key] = englishValue;
-    }
+    for (const locale of sourceLocales) {
+      // eslint-disable-next-line security/detect-object-injection -- locale comes from a fixed list
+      const value = row[locale];
+      // A language is only emitted when the source CSV has a column for it. A marked cell is
+      // skipped, so the key stays out of that language and falls back to English at runtime.
+      if (value === undefined || value === ignoredStringIndicator) continue;
 
-    // Spanish has the same collision protection. A marked cell is skipped, so
-    // the key stays out of this language and falls back to English at runtime.
-    if (spanishIdx !== -1 && spanishValue !== ignoredStringIndicator) {
-      if (!data.es[namespace]) {
-        data.es[namespace] = {};
+      // Don't overwrite a non-empty value with an empty one
+      // (handles key collisions where multiple CSV rows map to the same namespace+key)
+      // eslint-disable-next-line security/detect-object-injection -- locale comes from a fixed list
+      const namespaces = data[locale];
+      if (!namespaces[namespace]) {
+        namespaces[namespace] = {};
       }
-      if (spanishValue || !data.es[namespace][key]) {
-        data.es[namespace][key] = spanishValue;
+      const slot = `${locale}:${namespace}.${key}`;
+      const existing = namespaces[namespace][key];
+      if (value && existing && value !== existing) {
+        collisions.push({
+          rule: 'key-collision',
+          locale,
+          key: `${namespace}.${key}`,
+          detail: `"${rowThatSet.get(slot)}" and "${row.key}" give it different copy; add a pageKeyPrefix`,
+          value,
+        });
       }
-    }
-
-    // Amharic has the same collision protection and marker handling
-    if (amharicIdx !== -1 && amharicValue !== ignoredStringIndicator) {
-      if (!data.am[namespace]) {
-        data.am[namespace] = {};
-      }
-      if (amharicValue || !data.am[namespace][key]) {
-        data.am[namespace][key] = amharicValue;
+      if (value || !existing) {
+        namespaces[namespace][key] = value;
+        rowThatSet.set(slot, row.key);
       }
     }
   }
 
-  return data;
+  return { data, collisions };
 }
 
 /**
- * Discover state CSV files in the states directory
- * Returns array of { state: string, csvPath: string }
+ * Calculate combined SHA-256 hash of shared.csv, all state CSV files and the scripts
  */
-function discoverStateCsvFiles() {
-  if (!existsSync(CONFIG.statesDir)) {
-    return [];
-  }
-
-  const files = readdirSync(CONFIG.statesDir);
-  return files
-    .filter((f) => f.endsWith('.csv'))
-    .map((f) => ({
-      state: f.replace('.csv', '').toLowerCase(),
-      csvPath: join(CONFIG.statesDir, f),
-    }));
-}
-
-/**
- * Calculate combined SHA-256 hash of all state CSV files and this script
- */
-function calculateCombinedHash(stateFiles) {
+function calculateCombinedHash(content) {
   const hash = createHash('sha256');
 
   // Include the script itself so logic changes invalidate the cache
   hash.update(readFileSync(fileURLToPath(import.meta.url), 'utf8'));
+  hash.update(readFileSync(join(__dirname, 'merge-content.js'), 'utf8'));
 
   // Include output-shaping CLI args so e.g. a --sections change regenerates
   hash.update(JSON.stringify({ app: appFilter, sections: allowedSections }));
 
-  for (const { state, csvPath } of stateFiles) {
-    if (existsSync(csvPath)) {
-      const content = readFileSync(csvPath, 'utf8');
-      hash.update(`${state}:${content}`);
+  if (content.sharedPath) {
+    hash.update(`shared:${readFileSync(content.sharedPath, 'utf8')}`);
+  }
+
+  for (const { state, csvPath } of content.states) {
+    hash.update(`state:${state}`);
+    if (csvPath) {
+      hash.update(`${state}:${readFileSync(csvPath, 'utf8')}`);
     }
   }
 
@@ -497,13 +408,11 @@ function localeFilesExist(states) {
 /**
  * Check if regeneration is needed based on hash
  */
-function needsRegeneration(stateFiles) {
-  if (stateFiles.length === 0) return false;
-
-  const currentHash = calculateCombinedHash(stateFiles);
+function needsRegeneration(content) {
+  const currentHash = calculateCombinedHash(content);
   if (!existsSync(CONFIG.hashFile)) return true;
 
-  const states = stateFiles.map((f) => f.state);
+  const states = content.states.map((f) => f.state);
   if (!localeFilesExist(states)) return true;
 
   const storedHash = readFileSync(CONFIG.hashFile, 'utf8').trim();
@@ -513,8 +422,8 @@ function needsRegeneration(stateFiles) {
 /**
  * Save current hash for cache invalidation
  */
-function saveHash(stateFiles) {
-  const hash = calculateCombinedHash(stateFiles);
+function saveHash(content) {
+  const hash = calculateCombinedHash(content);
   mkdirSync(CONFIG.outputDir, { recursive: true });
   writeFileSync(CONFIG.hashFile, hash, 'utf8');
 }
@@ -646,15 +555,18 @@ function filterStateDataForApp(stateData, app) {
 }
 
 /**
- * Read one state's CSV into this app's locale data and check its content.
+ * Read one state's merged content (shared base plus its own CSV) into this app's
+ * locale data and check it.
  * Returns: { entryCount, stateData, errors }
  */
-function readStateContent({ state, csvPath }) {
-  const rows = parseCSV(readFileSync(csvPath, 'utf8'));
-  const stateData = filterStateDataForApp(buildStateLocaleData(rows), appFilter);
-  const { errors } = validateStateContent(stateData, state);
+function readStateContent(stateFile, sharedPath) {
+  const rows = loadStateRows(stateFile, sharedPath, localeKey);
+  const { data, collisions } = buildStateLocaleData(rows);
+  const stateData = filterStateDataForApp(data, appFilter);
+  const { errors } = validateStateContent(stateData, stateFile.state);
+  const collisionErrors = collisions.map((collision) => ({ ...collision, state: stateFile.state }));
 
-  return { entryCount: rows.length - 1, stateData, errors };
+  return { entryCount: rows.length, stateData, errors: [...collisionErrors, ...errors] };
 }
 
 /**
@@ -687,13 +599,13 @@ function reportFindings(errors, warnings) {
  * translation is reported as a warning; a content error fails the run.
  * Returns the process exit code.
  */
-function validateContentOnly(stateFiles) {
+function validateContentOnly(content) {
   console.log('🔎 Validating locale content (no files written)...');
 
   const allErrors = [];
   const allWarnings = [];
-  for (const stateFile of stateFiles) {
-    const { stateData, errors } = readStateContent(stateFile);
+  for (const stateFile of content.states) {
+    const { stateData, errors } = readStateContent(stateFile, content.sharedPath);
     allErrors.push(...errors);
     allWarnings.push(...validateStateCompleteness(stateData, stateFile.state));
   }
@@ -703,7 +615,7 @@ function validateContentOnly(stateFiles) {
   if (allErrors.length > 0) {
     return 1;
   }
-  console.log(`✅ Content checks passed for ${stateFiles.map((f) => f.state).join(', ')}\n`);
+  console.log(`✅ Content checks passed for ${content.states.map((f) => f.state).join(', ')}\n`);
   return 0;
 }
 
@@ -830,44 +742,40 @@ function generateResourceFile() {
  * Main entry point
  */
 function main() {
-  // Discover state CSV files
-  const stateFiles = discoverStateCsvFiles();
+  let content;
+  try {
+    content = locateContent(CONFIG.statesDir, resolveStates(statesOverride));
+  } catch (error) {
+    console.error(`❌ ${error.message}`);
+    process.exit(1);
+  }
+  const stateFiles = content.states;
 
   // Checked first, so a CSV the generator cannot read fails before any output is deleted.
-  const headerProblems = stateFiles.map(headerProblem).filter(Boolean);
+  const headerProblems = contentHeaderProblems(content);
   if (headerProblems.length > 0) {
     headerProblems.forEach((problem) => console.error(`❌ ${problem}`));
     process.exit(1);
   }
 
   if (validateOnly) {
-    if (stateFiles.length === 0) {
-      console.error('❌ No state CSV files found to validate');
-      process.exit(1);
-    }
-    process.exit(validateContentOnly(stateFiles));
+    process.exit(validateContentOnly(content));
     return;
   }
 
   console.log('🌐 Generating i18n locale files...');
 
-  if (stateFiles.length === 0) {
-    console.log('⚠️  No state CSV files found in content/states/');
-    console.log('   Expected: content/states/dc.csv, content/states/co.csv, etc.');
-    console.log('   Download from Google Sheets (each tab as separate CSV).');
-    // Still generate resource file from any existing JSON files
-    generateResourceFile();
-    process.exit(0);
+  if (content.sharedPath) {
+    console.log(`📁 Shared content: ${rel(content.sharedPath)}`);
   }
-
-  console.log(`📁 Found ${stateFiles.length} state CSV file(s):`);
+  console.log(`📁 Found ${stateFiles.length} state(s):`);
   for (const { state, csvPath } of stateFiles) {
-    console.log(`   - ${state}: ${rel(csvPath)}`);
+    console.log(`   - ${state}: ${csvPath ? rel(csvPath) : 'shared content only'}`);
   }
   console.log();
 
-  // Check if CSV regeneration needed
-  if (needsRegeneration(stateFiles)) {
+  // Check if regeneration needed
+  if (needsRegeneration(content)) {
     try {
       // Clean output directory
       cleanOutputDir();
@@ -876,14 +784,17 @@ function main() {
       const allErrors = [];
       const allWarnings = [];
 
-      // Process each state CSV
-      for (const { state, csvPath } of stateFiles) {
+      // Process each state
+      for (const stateFile of stateFiles) {
+        const { state, csvPath } = stateFile;
         console.log(`📖 Processing ${state.toUpperCase()}:`);
-        console.log(`   Reading: ${rel(csvPath)}`);
+        if (csvPath) {
+          console.log(`   Reading: ${rel(csvPath)}`);
+        }
 
         // Build locale data for this state, keeping only this app's namespaces,
         // and check its content
-        const { entryCount, stateData, errors } = readStateContent({ state, csvPath });
+        const { entryCount, stateData, errors } = readStateContent(stateFile, content.sharedPath);
         console.log(`   Found ${entryCount} content entries`);
         allErrors.push(...errors);
         allWarnings.push(...validateStateCompleteness(stateData, state));
@@ -898,7 +809,7 @@ function main() {
       reportFindings(allErrors, allWarnings);
 
       // Save hash for caching
-      saveHash(stateFiles);
+      saveHash(content);
 
       // Summary
       console.log(`✅ Generated ${totalFileCount} total locale files:`);
@@ -928,7 +839,10 @@ function main() {
     console.log();
 
     // Nothing is rewritten, but a content defect is still in the CSV: keep reporting it.
-    reportFindings(stateFiles.flatMap((stateFile) => readStateContent(stateFile).errors), []);
+    reportFindings(
+      stateFiles.flatMap((stateFile) => readStateContent(stateFile, content.sharedPath).errors),
+      []
+    );
   }
 
   // Always generate the TypeScript resource file from whatever JSON files exist on disk
