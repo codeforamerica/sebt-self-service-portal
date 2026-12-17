@@ -151,6 +151,9 @@ function main() {
     join(appRoot, 'node_modules')
   ]
 
+  // A missing token file should fail before any state spends seconds compiling.
+  STATE_CODES.forEach((state) => resolveStateTokens(state))
+
   const fontManifest = {}
   console.log('🎨 Compiling a USWDS stylesheet per state...')
   for (const state of STATE_CODES) {
