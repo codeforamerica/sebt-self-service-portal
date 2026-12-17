@@ -1184,4 +1184,27 @@ pre.mermaid > svg[aria-roledescription="architecture"] {
   min-width: 34rem;
 }
 
+/* ---------------------------------------------------------------------------
+   REST reference (RapiDoc)
+
+   RapiDoc ships sized for a full page: 100vh with its own scrollbar. Inside an
+   article that produces a nested scroll region and clips everything past the
+   fold, so the host is switched to flow with the document. The rules its shadow
+   root also needs are injected by `rest/rapidoc-host.js`, because a stylesheet
+   cannot reach into shadow DOM.
+
+   `!important` is required, not defensive: RapiDoc writes `height: 100vh` as an
+   inline style onto its own parent element, and an inline declaration outranks
+   a normal one. Without it the wrapper stays one viewport tall while the
+   component grows past it, and the footer and prev/next links render on top of
+   the reference.
+   --------------------------------------------------------------------------- */
+
+.rest-reference,
+rapi-doc {
+  display: block;
+  height: auto !important;
+  width: 100%;
+}
+
 

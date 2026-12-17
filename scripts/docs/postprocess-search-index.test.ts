@@ -133,6 +133,14 @@ test('an operation with no summary still gets an entry, so the path is findable'
   assert.equal(entries['rest/index.html#get-/api/features'].summary, '');
 });
 
+test('a title prefix tells operations from a second API apart in results', () => {
+  const spec = { paths: { '/api/cases': { patch: { summary: 'Update Case Details' } } } };
+
+  const entries = endpointEntries(spec, 'rest/cms-api.html', 'CMS API: ');
+
+  assert.equal(entries['rest/cms-api.html#patch-/api/cases'].title, 'CMS API: PATCH /api/cases');
+});
+
 test('a document with no paths yields no entries rather than throwing', () => {
   assert.deepEqual(endpointEntries({}, 'rest/index.html'), {});
 });
