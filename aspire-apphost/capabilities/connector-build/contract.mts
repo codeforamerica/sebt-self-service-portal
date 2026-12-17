@@ -20,11 +20,13 @@ import { connectorStateFor } from "../../config.mjs";
 import type { AppHostConfig, SupportedState } from "../../config.mjs";
 import { coInRepoBuild } from "./co.mjs";
 import { dcOutOfTreeBuild } from "./dc.mjs";
-import type { Preflight, Requirements } from "../requirements.mjs";
+import type { Preflight, Requirements, WaitTarget } from "../requirements.mjs";
 
 export interface ConnectorBuildContext {
   builder: DistributedApplicationBuilder;
   config: AppHostConfig;
+  /** What the build waits for. Every build compiles the contract project, so no two overlap. */
+  startAfter: readonly WaitTarget[];
 }
 
 export interface ConnectorBuildCapability {

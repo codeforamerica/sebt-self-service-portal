@@ -8,6 +8,8 @@ const withBundleAnalyzer = bundleAnalyzer({
 })
 
 const nextConfig: NextConfig = {
+  // Under aspire:all one dev server per state runs from this folder, so each needs its own build folder.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   // NOTE: @sebt/design-system is NOT in transpilePackages. Turbopack handles
   // TypeScript natively. Using transpilePackages caused the entire barrel to
   // be processed in the RSC layer, pulling in react-i18next's module-level
