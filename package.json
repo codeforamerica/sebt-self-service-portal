@@ -60,6 +60,7 @@
     "aspire:dc": "pnpm --dir aspire-apphost run aspire:dc",
     "aspire:co": "pnpm --dir aspire-apphost run aspire:co",
     "aspire:demo": "pnpm --dir aspire-apphost run aspire:demo",
+    "aspire:all": "pnpm --dir aspire-apphost run aspire:all",
     "aspire:stop": "pnpm --dir aspire-apphost run aspire:stop",
     "aspire:stop:all": "pnpm --dir aspire-apphost run aspire:stop:all",
     "aspire:status": "pnpm --dir aspire-apphost run aspire:status",

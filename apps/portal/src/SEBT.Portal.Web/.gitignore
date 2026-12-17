@@ -16,6 +16,7 @@ dist-ssr
 .next/
 .next-dc/
 .next-co/
+.next-dev-*/
 out/
 
 # Test Coverage Reports
