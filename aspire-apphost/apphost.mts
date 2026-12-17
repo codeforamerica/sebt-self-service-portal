@@ -1,6 +1,6 @@
 // Aspire AppHost for the SEBT Self-Service Portal.
 //
-// This AppHost composes the resource graph for one state, or for every state side by
+// This AppHost composes the resource graph for one state, or for DC and CO side by
 // side. DC and CO need different dependencies. DC needs a DcSource database. CO needs
 // Redis and an OIDC provider. Thus the AppHost builds the graph for the states that
 // STATE names. It does not model each state and start a subset.
@@ -32,7 +32,7 @@
 // To add a state, add one provider for each capability. The type of each registry is
 // `Record<SupportedState, ...>`, so the compiler gives the list of what is absent.
 //
-// Usage: pnpm aspire:dc, pnpm aspire:co, or pnpm aspire:all
+// Usage: pnpm aspire:dc, pnpm aspire:co, pnpm aspire:demo, or pnpm aspire:all
 
 import { createBuilder } from "./.aspire/modules/aspire.mjs";
 import {

@@ -5,9 +5,9 @@
 // configuration, and it does not read the environment.
 //
 // The launch command selects the states, and the run time does not. The commands are
-// `pnpm aspire:dc`, `pnpm aspire:co`, and `pnpm aspire:all`. STATE decides which
-// resources exist, and Aspire composes the resource graph one time at start. Thus a new
-// state needs a new start of the AppHost.
+// `pnpm aspire:dc`, `pnpm aspire:co`, `pnpm aspire:demo`, and `pnpm aspire:all`. STATE
+// decides which resources exist, and Aspire composes the resource graph one time at
+// start. Thus a new state needs a new start of the AppHost.
 
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -15,9 +15,26 @@ import { resolve } from "node:path";
 import { scopeFor } from "./scope.mjs";
 import type { StateScope } from "./scope.mjs";
 
-export type SupportedState = "dc" | "co";
+export type SupportedState = "dc" | "co" | "demo";
 
-export const supportedStates: readonly SupportedState[] = ["dc", "co"];
+export const supportedStates: readonly SupportedState[] = ["dc", "co", "demo"];
+
+// The demo reuses CO's Redis, Keycloak and plugin build, whose names would collide in one graph.
+const statesInAll: readonly SupportedState[] = ["dc", "co"];
+
+/** The state whose connector each state runs. The demo has none of its own; it runs CO's on mock data. */
+export const connectorStateFor: Record<SupportedState, "dc" | "co"> = {
+  dc: "dc",
+  co: "co",
+  demo: "co",
+};
+
+/** The portal's database for each state. The demo wipes every user on start, so it keeps to its own. */
+export const portalDatabaseFor: Record<SupportedState, string> = {
+  dc: "SebtPortal",
+  co: "SebtPortal",
+  demo: "SebtPortalDemo",
+};
 
 /** The repository root, from the aspire-apphost directory. */
 export const repoRoot = resolve(import.meta.dirname, "..");
@@ -72,14 +89,14 @@ export function parseUseDoppler(raw: string | undefined): boolean {
   );
 }
 
-/** Unset means dc. `all` means every supported state, in the order of supportedStates. */
+/** Unset means dc. `all` means DC and CO, side by side. */
 export function parseStates(raw: string | undefined): readonly SupportedState[] {
   // The default is dc. This agrees with `${STATE:-dc}` in compose.yaml and with
   // `pnpm dev`.
   const requested = (raw ?? "dc").trim().toLowerCase();
 
   if (requested === "all") {
-    return supportedStates;
+    return statesInAll;
   }
   if (!supportedStates.includes(requested as SupportedState)) {
     throw new Error(
@@ -111,7 +128,7 @@ export function loadConfigs(): AppHostConfig[] {
 
   return states.map((state) => ({
     state,
-    scope: scopeFor(state, states),
+    scope: scopeFor(state, states, portalDatabaseFor[state]),
     sqlPassword: process.env.MSSQL_SA_PASSWORD ?? "YourStrong@Passw0rd",
     redisPassword: process.env.REDIS_PASSWORD ?? "LocalDevRedis1!",
     dcConnectorPath: resolveDcConnectorPath(state),

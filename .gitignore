@@ -37,6 +37,7 @@ certs/
 apps/portal/src/SEBT.Portal.Api/appsettings.Development.json
 apps/portal/src/SEBT.Portal.Api/appsettings.dc.json
 apps/portal/src/SEBT.Portal.Api/appsettings.co.json
+apps/portal/src/SEBT.Portal.Api/appsettings.demo.json
 apps/portal/src/SEBT.Portal.Api/cbms.local.yaml
 
 # User-specific files (MonoDevelop/Xamarin Studio)
@@ -505,6 +506,7 @@ packages/design-system/design/fonts.ts
 packages/design-system/design/sass/_uswds-theme-*.scss
 !packages/design-system/design/sass/_uswds-theme-custom-styles.scss
 packages/design-system/design/sass/_uswds-settings.scss
+packages/design-system/design/sass/_uswds-state.scss
 
 # JetBrains IDE configuration
 .idea/

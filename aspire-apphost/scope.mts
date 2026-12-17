@@ -11,11 +11,15 @@ export interface StateScope {
   resourceName(base: string): string;
 }
 
-export function scopeFor(state: string, statesInGraph: readonly string[]): StateScope {
+export function scopeFor(
+  state: string,
+  statesInGraph: readonly string[],
+  soloPortalDatabaseName: string,
+): StateScope {
   const sharesGraph = statesInGraph.length > 1;
   return {
     sharesGraph,
-    portalDatabaseName: sharesGraph ? `SebtPortal_${state}` : "SebtPortal",
+    portalDatabaseName: sharesGraph ? `SebtPortal_${state}` : soloPortalDatabaseName,
     portalHost: sharesGraph ? `${state}.localhost` : "localhost",
     nextDistDir: sharesGraph ? `.next-dev-${state}` : undefined,
     apiLogPath: sharesGraph ? `logs/sebt-portal-${state}-.log` : undefined,

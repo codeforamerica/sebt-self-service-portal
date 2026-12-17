@@ -1,5 +1,5 @@
-// The portal database of each state. Each state uses its own, and no state changes it.
-// A capability that needs its own database makes one, and
+// The portal database of each state, named by portalDatabaseFor in ../config.mts and
+// ../scope.mts. A capability that needs its own database makes one, and
 // ../capabilities/household-source/dc.mts is the example.
 
 import type {
