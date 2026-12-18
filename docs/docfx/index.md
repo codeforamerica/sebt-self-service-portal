@@ -9,3 +9,4 @@ keywords: summer EBT SUN Bucks portal self-hosted multi-state connector plugin d
 - [Architecture Decisions](adr/index.md)
 - [.NET API Reference](api/index.md)
 - [REST API Reference](rest/index.md)
+- [State CMS API Requirements](rest/cms-api.md)

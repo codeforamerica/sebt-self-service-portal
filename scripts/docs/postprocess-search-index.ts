@@ -107,8 +107,11 @@ const NON_OPERATION_KEYS = new Set(['summary', 'description', 'servers', 'parame
  * `{method}-{path}`. Those ids live inside the component's shadow DOM, where
  * native fragment navigation cannot reach them, but RapiDoc reads the hash
  * itself on load and scrolls to the operation and expands it.
+ *
+ * `titlePrefix` names the API when more than one is indexed, since two specs can
+ * share a method and path.
  */
-export function endpointEntries(spec: OpenApiSpec, pageHref: string): Record<string, SearchEntry> {
+export function endpointEntries(spec: OpenApiSpec, pageHref: string, titlePrefix = ''): Record<string, SearchEntry> {
   const entries: Record<string, SearchEntry> = {};
 
   for (const [path, pathItem] of Object.entries(spec.paths ?? {})) {
@@ -121,7 +124,7 @@ export function endpointEntries(spec: OpenApiSpec, pageHref: string): Record<str
       const href = `${pageHref}#${key.toLowerCase()}-${path}`;
       entries[href] = {
         href,
-        title: `${key.toUpperCase()} ${path}`,
+        title: `${titlePrefix}${key.toUpperCase()} ${path}`,
         summary: [operation.summary, operation.description, ...(operation.tags ?? [])]
           .filter(Boolean)
           .join(' ')
@@ -176,6 +179,12 @@ export function applyKeywords(index: Record<string, SearchEntry>, href: string, 
   return true;
 }
 
+/** Each RapiDoc page, and the spec it renders, relative to `_site/`. */
+const REST_REFERENCES = [
+  { spec: 'rest/portal.openapi.json', page: 'rest/index.html', titlePrefix: '' },
+  { spec: 'rest/cms-api.openapi.yaml', page: 'rest/cms-api.html', titlePrefix: 'CMS API: ' },
+];
+
 function main(): void {
   const repoRoot = resolve(fileURLToPath(import.meta.url), '../../..');
   const siteDir = join(repoRoot, 'docs/docfx/_site');
@@ -211,14 +220,18 @@ function main(): void {
     }
   }
 
-  // The REST page renders client-side, so its endpoints reach the index only from the spec.
-  // Absent when someone renders the site without running `pnpm docs:spec` first.
-  const specPath = join(siteDir, 'rest/portal.openapi.json');
+  // The REST pages render client-side, so their endpoints reach the index only from the spec.
+  // The portal spec is absent when someone renders the site without running `pnpm docs:spec` first.
   let endpoints = 0;
-  if (existsSync(specPath)) {
-    const entries = endpointEntries(JSON.parse(readFileSync(specPath, 'utf8')), 'rest/index.html');
+  for (const reference of REST_REFERENCES) {
+    const specPath = join(siteDir, reference.spec);
+    if (!existsSync(specPath)) {
+      continue;
+    }
+    // YAML is a superset of JSON, so one parser reads both spec formats.
+    const entries = endpointEntries(parse(readFileSync(specPath, 'utf8')), reference.page, reference.titlePrefix);
     Object.assign(index, entries);
-    endpoints = Object.keys(entries).length;
+    endpoints += Object.keys(entries).length;
   }
 
   writeFileSync(indexPath, JSON.stringify(index));
