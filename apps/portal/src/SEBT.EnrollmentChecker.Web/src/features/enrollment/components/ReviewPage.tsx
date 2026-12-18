@@ -23,6 +23,7 @@ export function ReviewPage({ onSubmit }: ReviewPageProps) {
   const { t } = useTranslation('confirmInfo')
   const { pageTitleText } = getStateConfig(getState())
   const { t: tCommon } = useTranslation('common')
+  const { t: tLanding } = useTranslation('landing')
   const router = useRouter()
   const { state, setEditingChildId, removeChild } = useEnrollment()
   const reviewCard = getCheckerAssetPath('reviewCard')
@@ -60,6 +61,26 @@ export function ReviewPage({ onSubmit }: ReviewPageProps) {
           ))}
         </div>
 
+        <div className="margin-top-3">
+          <button
+            type="button"
+            className="usa-link usa-button--unstyled display-flex flex-align-center"
+            onClick={() => {
+              setEditingChildId(null)
+              router.push('/check')
+            }}
+          >
+            <svg
+              className="usa-icon margin-right-1"
+              aria-hidden="true"
+              focusable="false"
+              role="img"
+            >
+              <use xlinkHref="/img/sprite.svg#add_circle" />
+            </svg>
+            {t('actionAdd')}
+          </button>
+        </div>
         <div className="display-flex flex-row flex-align-center margin-top-4">
           <Button
             variant="outline"
@@ -72,20 +93,8 @@ export function ReviewPage({ onSubmit }: ReviewPageProps) {
             onClick={onSubmit}
             disabled={state.children.length === 0}
           >
-            {tCommon('submit')}
+            {tLanding('closedAction')}
           </Button>
-        </div>
-        <div className="margin-top-2">
-          <button
-            type="button"
-            className="usa-link usa-button--unstyled"
-            onClick={() => {
-              setEditingChildId(null)
-              router.push('/check')
-            }}
-          >
-            {t('actionAdd')}
-          </button>
         </div>
       </div>
     </div>

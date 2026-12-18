@@ -92,6 +92,6 @@ export async function completeCheckFlow(
   await fillChildForm(page, child)
   await page.getByRole('button', { name: /continue/i }).click()
   await page.waitForURL('**/review')
-  await page.getByRole('button', { name: /submit/i }).click()
+  await page.getByRole('button', { name: /check enrollment/i }).click()
   await page.waitForURL('**/results')
 }
