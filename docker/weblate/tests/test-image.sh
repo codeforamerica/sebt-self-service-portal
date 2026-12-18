@@ -35,6 +35,17 @@ logs_contain() {
   grep -q "$1" <<<"$logs"
 }
 
+# $1 is the text to wait for and $2 the seconds to allow. Returns 1 when the text never shows up.
+wait_for_log() {
+  local deadline=$((SECONDS + $2))
+  until logs_contain "$1"; do
+    if [ "$SECONDS" -ge "$deadline" ]; then
+      return 1
+    fi
+    sleep 1
+  done
+}
+
 run_python_suite() {
   # Weblate's settings read /app/data/secret at import. Its start script writes that file and never runs here.
   docker run --rm --user 1000 --entrypoint /bin/sh -v "$TESTS_DIR:/app/cfa/tests:ro" -w /app/cfa "$IMAGE" -c \
@@ -48,13 +59,9 @@ start_container_with_valkey() {
     -v "$TESTS_DIR/supervisord-only-start:/app/bin/start:ro" \
     -e VALKEY_WATCH_SECONDS=1 -e VALKEY_WATCH_MISSES=2 \
     "$@" "$IMAGE")"
-  local deadline=$((SECONDS + 30))
-  until logs_contain "valkey_ready"; do
-    if [ "$SECONDS" -ge "$deadline" ]; then
-      fail "Valkey was not ready within 30s"
-    fi
-    sleep 1
-  done
+  if ! wait_for_log "valkey_ready" 30; then
+    fail "Valkey was not ready within 30s"
+  fi
 }
 
 # $1 names what happens to Valkey; $2 is the command, run inside the container, that makes it happen.
@@ -152,8 +159,9 @@ expect_stdout_opens_by_path_after_root_drop() {
   if ! logs_contain "root_dropped"; then
     fail "container did not start as root, so the switch was never exercised"
   fi
-  if ! logs_contain "stdout_opened_by_path"; then
-    fail "a process started after the switch could not open /dev/fd/1"
+  # The line is written after valkey_ready, by the process that replaces the start script.
+  if ! wait_for_log "stdout_opened_by_path" 10; then
+    fail "no process started after the switch wrote to /dev/fd/1 within 10s"
   fi
   log "PASS stdout opens by path after the switch from root"
   remove_container
