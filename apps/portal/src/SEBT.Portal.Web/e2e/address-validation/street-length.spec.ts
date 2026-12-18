@@ -4,34 +4,56 @@ import { fillAndSubmitAddressForm } from '../fixtures/address-form'
 import { setupApiRoutes } from '../fixtures/api-routes'
 import { injectAuth } from '../fixtures/auth'
 import { makeHouseholdData } from '../fixtures/household-data'
-import { currentState } from '../fixtures/state'
+import { forCurrentState, type StateCode } from '../fixtures/state'
 
-const LONG_STREET =
-  currentState === 'co'
-    ? '1234 East Martin Luther King Jr Blvd'
-    : '1234 Martin Luther King Jr Avenue SE'
+const ENTERED_BY_STATE: Record<
+  StateCode,
+  { street: string; city: string; state: string; zip: string }
+> = {
+  dc: {
+    street: '1234 Martin Luther King Jr Avenue SE',
+    city: 'Washington',
+    state: 'DC',
+    zip: '20020'
+  },
+  co: { street: '1234 East Martin Luther King Jr Blvd', city: 'Denver', state: 'CO', zip: '80205' },
+  demo: {
+    street: '1234 East Martin Luther King Jr Blvd',
+    city: 'Denver',
+    state: 'CO',
+    zip: '80205'
+  }
+}
+const ENTERED = forCurrentState(ENTERED_BY_STATE)
+const LONG_STREET = ENTERED.street
 
-const ENTERED =
-  currentState === 'co'
-    ? { street: LONG_STREET, city: 'Denver', state: 'CO', zip: '80205' }
-    : { street: LONG_STREET, city: 'Washington', state: 'DC', zip: '20020' }
-
-const SHORTENED =
-  currentState === 'co'
-    ? {
-        streetAddress1: '1234 East MLK JR Blvd',
-        streetAddress2: null,
-        city: 'Denver',
-        state: 'CO',
-        postalCode: '80205'
-      }
-    : {
-        streetAddress1: '1234 MLK JR Avenue SE',
-        streetAddress2: null,
-        city: 'Washington',
-        state: 'DC',
-        postalCode: '20020'
-      }
+const SHORTENED_BY_STATE: Record<
+  StateCode,
+  { streetAddress1: string; streetAddress2: null; city: string; state: string; postalCode: string }
+> = {
+  dc: {
+    streetAddress1: '1234 MLK JR Avenue SE',
+    streetAddress2: null,
+    city: 'Washington',
+    state: 'DC',
+    postalCode: '20020'
+  },
+  co: {
+    streetAddress1: '1234 East MLK JR Blvd',
+    streetAddress2: null,
+    city: 'Denver',
+    state: 'CO',
+    postalCode: '80205'
+  },
+  demo: {
+    streetAddress1: '1234 East MLK JR Blvd',
+    streetAddress2: null,
+    city: 'Denver',
+    state: 'CO',
+    postalCode: '80205'
+  }
+}
+const SHORTENED = forCurrentState(SHORTENED_BY_STATE)
 
 const TOO_LONG = { status: 'invalid', reason: 'too_long', maxStreetAddressLength: 30 }
 const ABBREVIATED = {

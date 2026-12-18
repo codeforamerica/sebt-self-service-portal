@@ -416,6 +416,90 @@
       ]
     },
     {
+      "username": "co-damaged",
+      "enabled": true,
+      "email": "sebt.co+co-damaged@codeforamerica.org",
+      "emailVerified": true,
+      "firstName": "Ana",
+      "lastName": "VegaMOCK",
+      "attributes": {
+        "phone": ["3035551010"],
+        "phoneNumber": ["3035551010"],
+        "socureIdVerificationLevel": ["1.5"],
+        "socureIdVerificationDate": ["2026-01-15T00:00:00.000Z"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "co-stolen",
+      "enabled": true,
+      "email": "sebt.co+co-stolen@codeforamerica.org",
+      "emailVerified": true,
+      "firstName": "Rafael",
+      "lastName": "CruzMOCK",
+      "attributes": {
+        "phone": ["3035551011"],
+        "phoneNumber": ["3035551011"],
+        "socureIdVerificationLevel": ["1.5"],
+        "socureIdVerificationDate": ["2026-01-15T00:00:00.000Z"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "co-lost",
+      "enabled": true,
+      "email": "sebt.co+co-lost@codeforamerica.org",
+      "emailVerified": true,
+      "firstName": "Elena",
+      "lastName": "NavarroMOCK",
+      "attributes": {
+        "phone": ["3035551012"],
+        "phoneNumber": ["3035551012"],
+        "socureIdVerificationLevel": ["1.5"],
+        "socureIdVerificationDate": ["2026-01-15T00:00:00.000Z"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "co-processed",
+      "enabled": true,
+      "email": "sebt.co+co-processed@codeforamerica.org",
+      "emailVerified": true,
+      "firstName": "Carmen",
+      "lastName": "SalazarMOCK",
+      "attributes": {
+        "phone": ["3035551013"],
+        "phoneNumber": ["3035551013"],
+        "socureIdVerificationLevel": ["1.5"],
+        "socureIdVerificationDate": ["2026-01-15T00:00:00.000Z"]
+      },
+      "credentials": [
+        {
+          "type": "password",
+          "value": "password",
+          "temporary": false
+        }
+      ]
+    },
+    {
       "username": "name-casing",
       "enabled": true,
       "email": "sebt.co+name-casing@codeforamerica.org",
