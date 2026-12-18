@@ -1,6 +1,5 @@
 function normalizePath(path: string): string {
-  const withLeadingSlash = `/${path.trim().replace(/^\/+/, '')}`
-  return withLeadingSlash.replace(/\/+$/, '') || '/'
+  return `/${path.trim().split('/').filter(Boolean).join('/')}`
 }
 
 /**

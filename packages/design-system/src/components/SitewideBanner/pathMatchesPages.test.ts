@@ -25,6 +25,10 @@ describe('pathMatchesPages', () => {
     expect(pathMatchesPages('/login/', ['/login'])).toBe(true)
   })
 
+  it('collapses repeated slashes, even long runs', () => {
+    expect(pathMatchesPages(`/login${'/'.repeat(100_000)}help`, ['/login/help'])).toBe(true)
+  })
+
   it('matches "/" only against "/"', () => {
     expect(pathMatchesPages('/', ['/'])).toBe(true)
     expect(pathMatchesPages('/login', ['/'])).toBe(false)
