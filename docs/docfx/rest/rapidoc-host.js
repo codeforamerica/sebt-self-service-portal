@@ -1,19 +1,13 @@
 (function () {
-  // docfx's search appends `?q=<query>` to the result href, and does it after the fragment
-  // rather than before, so arriving from a search for "mailing address" gives a hash of
-  // `put-/api/household/address?q=mailing address`. RapiDoc matches its section ids exactly,
-  // so the query string has to come off before it reads the hash. This runs ahead of RapiDoc
-  // because a classic script executes during parsing and the RapiDoc module is deferred.
+  // docfx search appends `?q=` after the fragment, but RapiDoc matches section ids exactly.
+  // Strip it here: this classic script runs before the deferred RapiDoc module reads the hash.
   if (window.location.hash.indexOf('?') !== -1) {
     var cleanHash = window.location.hash.replace(/\?.*$/, '');
     window.history.replaceState(null, '', window.location.pathname + window.location.search + cleanHash);
   }
 
-  // RapiDoc themes through attributes rather than CSS variables, so it cannot inherit the
-  // site's palette the way the rest of the template does. The values are read back out of
-  // the stylesheet rather than repeated here: main.css maps each of these to a USWDS token
-  // for both themes, so the reference gets the contrast-tested, brand-matching colors the
-  // rest of the site uses, and a retheme of main.css carries over with no edit here.
+  // RapiDoc themes via attributes, not CSS variables, so copy the USWDS-mapped colors out of
+  // main.css at runtime; a retheme there then carries over with no edit here.
   var COLOR_ATTRS = {
     'bg-color': '--bs-body-bg',
     'text-color': '--bs-body-color',
@@ -21,23 +15,16 @@
     'nav-bg-color': '--bs-tertiary-bg',
   };
 
-  // These elements live inside RapiDoc's shadow root, which no external stylesheet can
-  // select, so the rules have to be injected once the component upgrades.
+  // Injected into RapiDoc's shadow root, which no external stylesheet can reach.
   var SHADOW_STYLES = [
-    // Without these the article clips at one viewport and expanding an operation scrolls
-    // inside the component instead of growing the page.
+    // Grow with the page instead of clipping at one viewport and scrolling internally.
     '.body { height: auto !important; overflow: visible !important; }',
     '.main-content { height: auto !important; overflow: visible !important; }',
-    // The endpoint row is a flex line of method, path, and summary. RapiDoc lets the path
-    // shrink (`flex: 0 1 auto`) and breaks it mid-word, so a long summary squeezes
-    // `/api/household/address` down to a few characters per line. Pinning the path to its
-    // content width and breaking it normally gives the summary the leftover space instead.
+    // RapiDoc lets the path shrink and break mid-word, so a long summary squeezes it to a
+    // few characters per line; pin it to its content width instead.
     '.endpoint-head .path { flex: 0 0 auto !important; word-break: normal !important; }',
-    // The summary is the only prose on a collapsed row, and RapiDoc renders it a step below
-    // its own regular size, which lands it well under the site's body text. Several of these
-    // summaries run to a paragraph, so they are read rather than glanced at. `word-break` is
-    // the same override the path needs: RapiDoc sets `break-all` on the row, which hyphenless
-    // splits every line of prose mid-word.
+    // Summaries can run to a paragraph: lift them to body-text size and undo RapiDoc's
+    // row-wide `break-all`, which splits prose mid-word.
     '.endpoint-head .descr { flex: 1 1 auto !important;' +
       ' font-size: var(--font-size-regular) !important; line-height: 1.5 !important;' +
       ' word-break: normal !important; overflow-wrap: break-word !important; }',
@@ -46,9 +33,7 @@
   function applyTheme(el) {
     var styles = getComputedStyle(document.documentElement);
 
-    // Which mode is read from the background rather than from `data-bs-theme`, because that
-    // attribute also carries "auto". Deciding from the colour actually in force keeps
-    // RapiDoc's own derived shades on the same side as the page behind them.
+    // Decide the mode from the background in force, since `data-bs-theme` can be "auto".
     el.setAttribute('theme', isDark(styles.getPropertyValue(COLOR_ATTRS['bg-color'])) ? 'dark' : 'light');
 
     Object.keys(COLOR_ATTRS).forEach(function (attr) {
@@ -59,13 +44,8 @@
     });
   }
 
-  /**
-   * Whether a colour is dark, by relative luminance.
-   *
-   * Both notations have to be handled. A custom property keeps whatever form the stylesheet
-   * wrote, so `--bs-body-bg` arrives as `#111819`, while anything read off a rendered element
-   * arrives as `rgb(...)`.
-   */
+  // Whether a colour is dark, by relative luminance. Accepts hex (as custom properties keep
+  // it) or `rgb(...)` (as computed styles report it).
   function isDark(color) {
     var rgb = toRgb(color);
     if (!rgb) {
@@ -118,10 +98,8 @@
     applyTheme(el);
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-bs-theme'] });
 
-  // The shadow root only exists once the custom element upgrades, which happens when the
-  // module script finishes loading. Waiting on the definition rather than polling keeps this
-  // correct regardless of how long that 800KB bundle takes to parse. `spec-loaded` fires
-  // after RapiDoc renders, and re-running then covers any rebuild of its shadow tree.
+  // The shadow root exists only once the ~800KB module upgrades the element, so wait on its
+  // definition; `spec-loaded` re-applies after any rebuild of the shadow tree.
   customElements.whenDefined('rapi-doc').then(function () {
     injectFlowStyles(el);
     applyTheme(el);
