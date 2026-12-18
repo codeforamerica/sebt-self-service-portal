@@ -53,7 +53,7 @@ module "app" {
 
   apply_immediately = true
   domain            = var.domain
-  hosted_zone_name  = "nc.sebt-portal.codeforamerica.app"
+  hosted_zone_name  = data.aws_route53_zone.main.name
   environment       = var.environment
   image_tag         = var.image_tag
   platform          = module.platform.for_application
@@ -129,7 +129,7 @@ module "app" {
   }
 
   state_web_environment_variables = {
-    ENROLLMENT_CHECKER_ORIGIN = "https://dev.nc.sebt-enrollment.codeforamerica.app"
+    ENROLLMENT_CHECKER_ORIGIN = "https://${local.enrollment_checker_domain}"
     OIDC_DISCOVERY_ENDPOINT   = module.keycloak.discovery_endpoint
     OIDC_REDIRECT_URI         = local.oidc_callback
     OIDC_LANGUAGE_PARAM       = "en"
@@ -151,7 +151,7 @@ module "enrollment_checker" {
   project                    = var.project
   state                      = var.state
   environment                = var.environment
-  domain                     = "dev.nc.sebt-enrollment.codeforamerica.app"
+  domain                     = local.enrollment_checker_domain
   hosted_zone_id             = data.aws_route53_zone.enrollment_checker.zone_id
   logging_bucket_domain_name = module.platform.logging_bucket_domain_name
   logging_bucket_name        = module.platform.logging_bucket
