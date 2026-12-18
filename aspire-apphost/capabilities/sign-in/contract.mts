@@ -67,6 +67,7 @@ export interface SignInProvider {
 const providers: Record<SupportedState, SignInProvider> = {
   dc: dcEmailOtp,
   co: coKeycloakOidc,
+  demo: coKeycloakOidc,
 };
 
 export function signInProviderFor(state: SupportedState): SignInProvider {

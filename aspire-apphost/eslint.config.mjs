@@ -9,6 +9,7 @@ export default defineConfig(
       'apphost.mts',
       'compose.mts',
       'config.mts',
+      'scope.mts',
       'capabilities/**/*.mts',
       'shared/**/*.mts',
     ],

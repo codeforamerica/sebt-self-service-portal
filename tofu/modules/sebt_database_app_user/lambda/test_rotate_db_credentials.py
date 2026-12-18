@@ -2,7 +2,7 @@
 
 Run with:
     pip install pytest pymssql==2.3.13
-    pytest tofu/modules/sebt_database/lambda/test_rotate_db_credentials.py -v
+    pytest tofu/modules/sebt_database_app_user/lambda/test_rotate_db_credentials.py -v
 """
 import json
 import os
@@ -180,6 +180,32 @@ def test_set_secret_provisions_db_user_in_additional_databases(mock_pymssql):
 
     called_dbs = [kwargs["database"] for _, kwargs in mock_pymssql.connect.call_args_list]
     assert called_dbs == ["master", "SebtPortal", "DcSource"]
+
+
+@patch.dict(os.environ, {"ADMIN_SECRET_ARN": "admin-arn", "DB_HOST": "db", "DB_PORT": "1433",
+                         "DB_NAME": "SebtPortal", "ADDITIONAL_DB_NAMES": "DcSource",
+                         "ECS_CLUSTER": "cluster", "ECS_SERVICE": "svc"})
+@patch("rotate_db_credentials.pymssql")
+def test_set_secret_creates_only_the_primary_database_before_the_login(mock_pymssql):
+    mock_conn = MagicMock()
+    mock_pymssql.connect.return_value = mock_conn
+    cursor = mock_conn.cursor.return_value
+
+    client = MagicMock()
+    client.get_secret_value.side_effect = [
+        {"SecretString": json.dumps({"username": "appuser_clone", "password": "NewPw1!",
+                                     "host": "db", "port": "1433", "dbname": "SebtPortal"})},
+        {"SecretString": json.dumps({"username": "admin", "password": "AdminPw1!"})},
+    ]
+
+    rot.set_secret(client, "secret-arn", "new-token")
+
+    statements = [args[0] for args, _ in cursor.execute.call_args_list]
+    create_db = [s for s in statements if "CREATE DATABASE" in s]
+    assert create_db == ["IF DB_ID(N'SebtPortal') IS NULL CREATE DATABASE [SebtPortal]"]
+    assert statements.index(create_db[0]) < next(i for i, s in enumerate(statements) if "CREATE LOGIN" in s)
+    # CREATE DATABASE is not allowed inside a transaction.
+    assert mock_conn.autocommit.call_args_list[:2] == [((True,),), ((False,),)]
 
 
 # ---------------------------------------------------------------------------

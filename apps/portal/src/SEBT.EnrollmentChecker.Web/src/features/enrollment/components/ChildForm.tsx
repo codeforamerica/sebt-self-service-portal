@@ -17,18 +17,18 @@ interface ChildFormProps {
 }
 
 const MONTH_KEYS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december'
+  'optionsJanuary',
+  'optionsFebruary',
+  'optionsMarch',
+  'optionsApril',
+  'optionsMay',
+  'optionsJune',
+  'optionsJuly',
+  'optionsAugust',
+  'optionsSeptember',
+  'optionsOctober',
+  'optionsNovember',
+  'optionsDecember'
 ] as const
 
 export function ChildForm({
