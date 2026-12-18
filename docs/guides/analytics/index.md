@@ -55,7 +55,7 @@ Add the exact pathname to the app’s `analytics-routes.ts` with a `name`, `flow
 1. Add a `snake_case` event name to `packages/analytics/src/events.ts`. Document when it fires and which properties it carries. Add a matching row to the **Events** tab in the SEBT Data Layer Dictionary. For each new field, add a row to the **Page Data** or **User Data** tab, depending on its path.
 2. In the client component, get `trackEvent` from `useDataLayer()`. Call it at the point where the outcome is known. The OTP verification form, for example, sets `otp_status` before emitting `AnalyticsEvents.OTP_RESULT` on the success and error paths.
 3. Set the fields listed in the dictionary before calling `trackEvent()`. For `page.x`, call `setPageData('x', value)`. For `user.x`, call `setUserData('x', value, ['default', 'analytics'])` to include it in analytics. Use the second argument to `trackEvent()` only for fields with no data-layer path.
-4. Test the event name and properties on the relevant paths. Use synthetic data and keep personally identifiable information out of analytics, including names, dates of birth, street addresses, and raw case or household IDs. [Event definitions](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/packages/analytics/src/events.ts) · [OTP verification example](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Web/src/features/auth/components/verify/VerifyOtpForm.tsx#L79)
+4. Test the event name and properties on the relevant paths. Use synthetic data and keep personally identifiable information out of analytics, including names, dates of birth, street addresses, and raw case or household IDs. [Event definitions](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/packages/analytics/src/events.ts) · [OTP verification example](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Web/src/features/auth/components/verify/VerifyOtpForm.tsx#L83-L101)
 
 For user context that should accompany later events, use `setUserData()` with the `analytics` scope, such as the Portal’s `ANALYTICS_SCOPE` helper. Set the field wherever the session or household data becomes available so it’s restored after a reload. Use the existing hashed identifier contract for household identifiers. [Portal analytics helpers](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Web/src/lib/analytics-helpers.ts) · [Hashed identifier contract](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/analytics/hashed-sebt-app-id.md)
 
@@ -70,7 +70,7 @@ Reproduce the action with test data and inspect `window.digitalData?.event` in t
 | A user field is missing | Check that the session or household data had loaded before the event fired and that the field has the `analytics` scope. |
 | The event is in the local log but missing from the destination | Check the effective key and the vendor project it points to. Look in the browser’s Network and Console tabs for script or request failures, including Portal CSP blocks. If it’s a page view, check how the destination displays page views. A bridge can replay the latest page view when it attaches, so very early custom events and page views can behave differently. |
 
-[Route timing example](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Web/src/hooks/useFlowStartAnalytics.ts) · [Page-view subscription](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/packages/analytics/src/data-layer.ts#L368)
+[Route timing example](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Web/src/hooks/useFlowStartAnalytics.ts) · [Page-view subscription](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/packages/analytics/src/data-layer.ts#L370)
 
 ## Where to go for generated API details
 
@@ -79,6 +79,6 @@ Reproduce the action with test data and inspect `window.digitalData?.event` in t
 
 ## Related documentation
 
-- [ADR 0025 - Vendor-agnostic data layer](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/adr/0025-vendor-agnostic-data-layer.md) explains the design and the role of vendor bridges.
-- [ADR 0023 - Runtime client configuration](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/adr/0023-runtime-client-config.md) explains why the Portal serves browser configuration at request time.
-- [ADR 0029 - Co-loaded error code taxonomy](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/adr/0029-co-loaded-error-code-taxonomy.md) defines the shared `error_code` values.
+- [Vendor-agnostic data layer](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/adr/0025-vendor-agnostic-data-layer.md) explains the design and the role of vendor bridges.
+- [Runtime client configuration](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/adr/0023-runtime-client-config.md) explains why the Portal serves browser configuration at request time.
+- [Co-loaded error code taxonomy](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/adr/0029-co-loaded-error-code-taxonomy.md) defines the shared `error_code` values.
