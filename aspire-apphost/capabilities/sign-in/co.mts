@@ -59,7 +59,7 @@ const themesDirectory = resolve(repoRoot, "docker/keycloak/themes");
  */
 const portalOriginVariable = "SEBT_PORTAL_ORIGIN";
 
-async function provision({ builder }: SignInContext): Promise<SignInCapability> {
+async function provision({ builder, config }: SignInContext): Promise<SignInCapability> {
   // These credentials are for a local machine only, and that is intentional. The realm
   // has fixture users with one password. The guide documents these admin credentials.
   // This module gives the password, and it does not let Aspire make one. Thus the admin
@@ -134,18 +134,31 @@ async function provision({ builder }: SignInContext): Promise<SignInCapability> 
     // `http://aspire.dev.internal:<port>`. The realm would then register a redirect URI
     // that the browser never sends, and Keycloak answers "Invalid parameter:
     // redirect_uri". The browser reads this value, and Keycloak does not. Thus the host
-    // stays localhost, and the port still comes from the endpoint that Aspire allocated.
+    // is the portal's browser hostname, and the port comes from the endpoint of Aspire.
+    const portalPort = await portalEndpoint.property(EndpointProperty.Port);
+    const { sharesGraph, portalHost } = config.scope;
     await keycloak.withEnvironment(
       portalOriginVariable,
-      refExpr`http://localhost:${await portalEndpoint.property(EndpointProperty.Port)}`,
+      refExpr`http://${portalHost}:${portalPort}`,
     );
+
+    const callbackUri = sharesGraph
+      ? refExpr`http://${portalHost}:${portalPort}/callback`
+      : refExpr`${portalEndpoint}/callback`;
 
     return {
       settings: [
         {
           key: "Oidc__CallbackRedirectUri",
-          value: refExpr`${portalEndpoint}/callback`,
+          value: callbackUri,
           why: "Where the API sends the browser after the IdP round trip, on a port that Aspire allocates.",
+        },
+        // The API falls back to the callback above only when this key is null, so a value
+        // in a developer's appsettings file would otherwise win.
+        {
+          key: "Oidc__StepUp__RedirectUri",
+          value: callbackUri,
+          why: "Step-up returns to the same callback, whatever a local appsettings file says.",
         },
       ],
       // src/proxy.ts reads OIDC_ISSUER_ORIGIN and puts it in the connect-src and the

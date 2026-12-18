@@ -22,6 +22,8 @@ public class OidcControllerTests
 {
     private const string CoStateKey = "co";
     private const string TestSessionId = "test-session-id";
+    private const string LoginCallbackUri = "http://co.localhost:5000/callback";
+    private const string StepUpOnlyCallbackUri = "http://localhost:3000/callback";
     private readonly IOptionsSnapshot<OidcSettings> _oidcSettings;
     private readonly IOptionsSnapshot<OidcStepUpSettings> _oidcStepUpSettings;
     private readonly IPreAuthSessionStore _sessionStore;
@@ -132,6 +134,35 @@ public class OidcControllerTests
         Assert.Null(valueType.GetProperty("codeVerifier")?.GetValue(okResult.Value));
         Assert.Null(valueType.GetProperty("code_verifier")?.GetValue(okResult.Value));
     }
+
+    [Fact]
+    public async Task GetConfig_WhenStepUpRedirectUriNotSet_UsesCallbackRedirectUri()
+    {
+        _oidcStepUpSettings.Value.ClientId = "step-up-client-id";
+        _oidcStepUpSettings.Value.RedirectUri = null;
+        _oidcSettings.Value.CallbackRedirectUri = LoginCallbackUri;
+
+        var result = await _controller.GetConfig(CoStateKey, stepUp: true);
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        Assert.Equal(LoginCallbackUri, RedirectUriOf(okResult));
+    }
+
+    [Fact]
+    public async Task GetConfig_WhenStepUpRedirectUriSet_UsesItOverCallbackRedirectUri()
+    {
+        _oidcStepUpSettings.Value.ClientId = "step-up-client-id";
+        _oidcStepUpSettings.Value.RedirectUri = StepUpOnlyCallbackUri;
+        _oidcSettings.Value.CallbackRedirectUri = LoginCallbackUri;
+
+        var result = await _controller.GetConfig(CoStateKey, stepUp: true);
+
+        var okResult = Assert.IsType<OkObjectResult>(result);
+        Assert.Equal(StepUpOnlyCallbackUri, RedirectUriOf(okResult));
+    }
+
+    private static object? RedirectUriOf(OkObjectResult okResult) =>
+        okResult.Value?.GetType().GetProperty("redirectUri")?.GetValue(okResult.Value);
 
     /// <summary>
     /// requests for unknown state codes never reach the config lookup.
@@ -475,6 +506,44 @@ public class OidcControllerTests
             Arg.Any<string>(),
             Arg.Any<bool>(),
             Arg.Is<string?>(s => s == null),
+            Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Authorize_WhenStepUpRedirectUriNotSet_UsesCallbackRedirectUri()
+    {
+        _oidcStepUpSettings.Value.ClientId = "step-up-client-id";
+        _oidcStepUpSettings.Value.RedirectUri = null;
+        _oidcSettings.Value.CallbackRedirectUri = LoginCallbackUri;
+        var exchangeService = MockExchangeServiceWithDiscovery("https://auth.example.com/authorize");
+
+        await _controller.Authorize(CoStateKey, stepUp: true, exchangeService: exchangeService);
+
+        await AssertSessionCreatedWithRedirectUri(LoginCallbackUri);
+    }
+
+    [Fact]
+    public async Task Authorize_WhenStepUpRedirectUriSet_UsesItOverCallbackRedirectUri()
+    {
+        _oidcStepUpSettings.Value.ClientId = "step-up-client-id";
+        _oidcStepUpSettings.Value.RedirectUri = StepUpOnlyCallbackUri;
+        _oidcSettings.Value.CallbackRedirectUri = LoginCallbackUri;
+        var exchangeService = MockExchangeServiceWithDiscovery("https://auth.example.com/authorize");
+
+        await _controller.Authorize(CoStateKey, stepUp: true, exchangeService: exchangeService);
+
+        await AssertSessionCreatedWithRedirectUri(StepUpOnlyCallbackUri);
+    }
+
+    private async Task AssertSessionCreatedWithRedirectUri(string expectedRedirectUri)
+    {
+        await _sessionStore.Received(1).CreateAsync(
+            Arg.Any<string>(),
+            Arg.Any<string>(),
+            Arg.Any<string>(),
+            expectedRedirectUri,
+            Arg.Any<bool>(),
+            Arg.Any<string?>(),
             Arg.Any<CancellationToken>());
     }
 
