@@ -35,11 +35,11 @@ todas las personas de su hogar, sumadas, ganan menos del 185% de las pautas fede
 S1 - Landing Page - Body 6,"Tap ""Do I need to apply?"" to see if you should apply for your student.",Toca “¿Necesito aplicar?” para ver si deberías aplicar para tu estudiante.,"ለተማሪዎ ማመልከት እንዳለብዎት ለማየት ""ማመልከት አለብኝ?"" የሚለውን ይጫኑ።"
 S1 - Landing Page - Closed - Title,Enrollment for 2026 is now closed,La inscripción de 2026 ya cerró.,የ2026 ምዝገባ አሁን ተዘግቷል
 S1 - Landing Page - Closed - Subtitle,We can tell you if your student received DC SUN Bucks for Summer 2026.,Podemos decirte si tu estudiante recibió DC SUN Bucks durante el verano de 2026.,ተማሪዎ ለ2026 የበጋ ወቅት DC SUN Bucks’ን ተቀብለው ከሆነ ልንነግርዎት እንችላለን።
-S1 - Landing Page - Closed - Body,"Enrolled students received **one $120 payment** or summer groceries. Most eligible families got their payment automatically, and some needed to submit an application.
+S1 - Landing Page - Closed - Body,"Enrolled students received **one $120 payment** for summer groceries. Most eligible families got their payment automatically, and some needed to submit an application.
 
 **Benefits expire 122 days (4 months) after they are issued**.  If your student received benefits, make sure to use them before they expire.
 
-Tap ""Check enrollment"" and enter your student’s information to see if they were enrolled.","Los estudiantes inscritos recibieron **un pago único de $120** o comprar alimentos para el verano. La mayoría de las familias que califican recibieron su pago automáticamente y algunas tuvieron que aplicar.
+Tap ""Check enrollment"" and enter your student’s information to see if they were enrolled.","Los estudiantes inscritos recibieron **un pago único de $120** para comprar alimentos para el verano. La mayoría de las familias que califican recibieron su pago automáticamente y algunas tuvieron que aplicar.
 
 **Los beneficios vencen 122 días (4 meses) después de la fecha de emisión.** Si tu estudiante recibió beneficios, asegúrate de usarlos antes de que venzan.
 
@@ -769,7 +769,10 @@ GLOBAL - Link Google Translate,Google Translate Disclaimer,Aviso legal del Tradu
 GLOBAL - Link About,About DC.GOV,Acerca de DC.GOV,ስለ DC.GOV
 GLOBAL - Link Terms,Terms and Conditions,Términos y condiciones,ውሎች እና ደንቦች
 GLOBAL - Copyrite,© 2026 District of Columbia,© 2026 Distrito de Columbia,© 2026 የኮሎምቢያ ዲስትሪክት
-GLOBAL - Alert Sitewide,Benefits will be issued in June. Check back in this portal for details regarding your enrolled students and their EBT cards.,Los beneficios serán emitidos a finales de junio. Vuelve a revisar el portal en esas fechas para ver los detalles sobre tus niños inscritos y sus tarjetas de EBT.,ጥቅማጥቅሞች በሰኔ ውስጥ ይሰጣሉ። የተመዘገቡ ተማሪዎችዎን እና የኢቢቲ ካርዶቻቸውን በተመለከተ ዝርዝሮችን ለማግኘት በዚህ ፖርታል ውስጥ ተመልሰው ይመልከቱ።
+GLOBAL - Alert Checker,!N/A!,!N/A!,!N/A!
+GLOBAL - Alert Portal,Benefits will be issued in June. Check back in this portal for details regarding your enrolled students and their EBT cards.,Los beneficios serán emitidos a finales de junio. Vuelve a revisar el portal en esas fechas para ver los detalles sobre tus niños inscritos y sus tarjetas de EBT.,ጥቅማጥቅሞች በሰኔ ውስጥ ይሰጣሉ። የተመዘገቡ ተማሪዎችዎን እና የኢቢቲ ካርዶቻቸውን በተመለከተ ዝርዝሮችን ለማግኘት በዚህ ፖርታል ውስጥ ተመልሰው ይመልከቱ።
+GLOBAL - Alert Label,Site alert,Alerta del sitio,የጣቢያ ማንቂያ
+GLOBAL - Alert Close,Close,Cerrar,ገጠመ
 GLOBAL - Alert Beta,This site is currently in beta. Some features may be incomplete or missing.,Este sitio está actualmente en versión beta. Es posible que algunas funciones estén incompletas o no disponibles.,ይህ ጣቢያ በአሁኑ ጊዜ በቅድመ-ይሁንታ ላይ ነው። አንዳንድ ባህሪያት ያልተሟሉ ወይም የጎደሉ ሊሆኑ ይችላሉ።
 GLOBAL - Alert Issue Pending,Benefits will be issued in June. Check back in this portal for details regarding your enrolled students and their EBT cards.,Los beneficios serán emitidos a finales de junio. Vuelve a revisar el portal en esas fechas para ver los detalles sobre tus niños inscritos y sus tarjetas de EBT.,ጥቅማጥቅሞች በሰኔ ውስጥ ይሰጣሉ. የተመዘገቡ ተማሪዎችዎን እና የኢቢቲ ካርዶቻቸውን በተመለከተ ዝርዝሮችን ለማግኘት በዚህ ፖርታል ውስጥ ተመልሰው ይመልከቱ።
 GLOBAL - Remove,!N/A!,!N/A!,

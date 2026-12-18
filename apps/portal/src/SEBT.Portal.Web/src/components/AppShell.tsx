@@ -1,7 +1,7 @@
 'use client'
 
-import { BetaBanner } from '@/components/BetaBanner'
 import { OUTAGE_PATH, OutageGuard } from '@/components/OutageGuard'
+import { SitewideBanner } from '@/components/SitewideBanner'
 import { PageFocusProvider, type StateCode } from '@sebt/design-system'
 import { Footer, Header, HelpSection } from '@sebt/design-system/client'
 import { usePathname } from 'next/navigation'
@@ -14,7 +14,7 @@ interface AppShellProps {
 
 /**
  * Renders the standard portal chrome (header, help, footer) on every route,
- * including the outage page. The beta banner is withheld on the outage route
+ * including the outage page. The sitewide banner is withheld on the outage route
  * to keep the maintenance presentation minimal.
  */
 export function AppShell({ children, state }: AppShellProps) {
@@ -23,7 +23,7 @@ export function AppShell({ children, state }: AppShellProps) {
 
   return (
     <div className="display-flex flex-column minh-viewport">
-      {!isOutagePage && <BetaBanner />}
+      {!isOutagePage && <SitewideBanner />}
       <Header state={state} />
       <main
         id="main-content"
