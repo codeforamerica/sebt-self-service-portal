@@ -28,6 +28,9 @@ overrides:
   shell-quote: '>=1.11.0' # CVE-2026-102422 / GHSA-pqg4-j6r4-53mv — quote() command injection via a line terminator after a `{ comment }` token; floor also covers GHSA-395f-4hp3-45gv (O(n^2) parse) and CVE-2026-9277; Dependabot alerts #150 #174 #274
   # GHSA-mrhx-c7xc-m3w5 — Puppeteer below 25.13 pulls chromium-bidi 17, which pins the vulnerable zod 3; pa11y-ci 5 still allows ^25.9.0; Dependabot alert #316
   'pa11y-ci>puppeteer': '^25.13.0'
+  # GHSA-773w-m6cf-ww8g: CPU DoS in the W3C baggage parser (malformed entries skip its size limits). The
+  # 2.12.1 SDK family pins core 2.12.1, so the floor lifts it to the patch; the upper bound keeps it off 3.x.
+  '@opentelemetry/core': '>=2.12.2 <3.0.0'
 
 # [SECURITY] Enforce minimum package age. Consult Security Team before updating.
 minimumReleaseAge: 10080 # 7 days (minutes)
@@ -35,6 +38,24 @@ minimumReleaseAge: 10080 # 7 days (minutes)
 # [SECURITY] Version-pinned exemptions to the cooldown above. Each entry must
 # reference a specific package@version, so the exemption ages out automatically
 # on the next version bump. Justify each addition with a CVE or ticket link.
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  # Next.js 16.5.2 is the only fix for CVE-2026-154798, -154799, -154800, -154801, -154807,
+  # -154808, -154809 and -154810 (8 advisories, 5 high); the Next family moves in lockstep.
+  - next@16.5.2
+  - '@next/env@16.5.2'
+  - '@next/swc-darwin-arm64@16.5.2'
+  - '@next/swc-darwin-x64@16.5.2'
+  - '@next/swc-linux-arm64-gnu@16.5.2'
+  - '@next/swc-linux-arm64-musl@16.5.2'
+  - '@next/swc-linux-x64-gnu@16.5.2'
+  - '@next/swc-linux-x64-musl@16.5.2'
+  - '@next/swc-win32-arm64-msvc@16.5.2'
+  - '@next/swc-win32-x64-msvc@16.5.2'
+  - '@next/third-parties@16.5.2'
+  - '@next/bundle-analyzer@16.5.2'
+  - eslint-config-next@16.5.2
+  - '@next/eslint-plugin-next@16.5.2'
+  # GHSA-773w-m6cf-ww8g, the W3C baggage parser DoS (see the override above).
+  - '@opentelemetry/core@2.12.2'
 
 
