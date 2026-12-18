@@ -16,14 +16,17 @@
 // both halves of the answer. Read ./requirements.mts.
 
 import type { DistributedApplicationBuilder } from "../../.aspire/modules/aspire.mjs";
+import { connectorStateFor } from "../../config.mjs";
 import type { AppHostConfig, SupportedState } from "../../config.mjs";
 import { coInRepoBuild } from "./co.mjs";
 import { dcOutOfTreeBuild } from "./dc.mjs";
-import type { Preflight, Requirements } from "../requirements.mjs";
+import type { Preflight, Requirements, WaitTarget } from "../requirements.mjs";
 
 export interface ConnectorBuildContext {
   builder: DistributedApplicationBuilder;
   config: AppHostConfig;
+  /** What the build waits for. Every build compiles the contract project, so no two overlap. */
+  startAfter: readonly WaitTarget[];
 }
 
 export interface ConnectorBuildCapability {
@@ -46,6 +49,7 @@ export interface ConnectorBuildProvider {
 const providers: Record<SupportedState, ConnectorBuildProvider> = {
   dc: dcOutOfTreeBuild,
   co: coInRepoBuild,
+  demo: coInRepoBuild,
 };
 
 export function connectorBuildProviderFor(
@@ -63,7 +67,7 @@ export function connectorBuildProviderFor(
  * and for this reason the name ends with `__0`.
  */
 export function pluginDirectory(config: AppHostConfig): string {
-  return `plugins-${config.state}`;
+  return `plugins-${connectorStateFor[config.state]}`;
 }
 
 /** The key that tells the API where to find the plugins. */

@@ -95,15 +95,17 @@ public static class HouseholdFactory
     /// <param name="childLastName">The child's last name.</param>
     /// <param name="eligibilityType">How the child became eligible (e.g., SNAP, TANF, NSLP, Medicaid, CategoricalEligibility, Application).</param>
     /// <param name="customize">Optional action to override defaults.</param>
+    /// <param name="benefitStart">When benefits become available; a fixed date by default, so test data is deterministic.</param>
     /// <returns>A new SummerEbtCase instance.</returns>
     public static SummerEbtCase CreateSummerEbtCase(
         string childFirstName,
         string childLastName,
         string eligibilityType,
-        Action<SummerEbtCase>? customize = null)
+        Action<SummerEbtCase>? customize = null,
+        DateTime? benefitStart = null)
     {
         var faker = new Faker();
-        var benefitStart = new DateTime(2026, 5, 4);
+        var availableDate = benefitStart ?? new DateTime(2026, 5, 4);
 
         var summerEbtCase = new SummerEbtCase
         {
@@ -117,8 +119,8 @@ public static class HouseholdFactory
             ApplicationStatus = ApplicationStatus.Approved,
             IssuanceType = IssuanceType.SummerEbt,
             EbtCardStatus = CardStatus.Active,
-            BenefitAvailableDate = benefitStart,
-            BenefitExpirationDate = benefitStart.AddDays(122)
+            BenefitAvailableDate = availableDate,
+            BenefitExpirationDate = availableDate.AddDays(122)
         };
 
         customize?.Invoke(summerEbtCase);

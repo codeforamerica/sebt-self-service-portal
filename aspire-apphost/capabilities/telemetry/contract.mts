@@ -50,6 +50,7 @@ export interface TelemetryProvider {
 const providers: Record<SupportedState, TelemetryProvider> = {
   dc: aspireDashboard,
   co: aspireDashboard,
+  demo: aspireDashboard,
 };
 
 export function telemetryProviderFor(state: SupportedState): TelemetryProvider {

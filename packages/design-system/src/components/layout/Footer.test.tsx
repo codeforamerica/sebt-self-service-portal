@@ -61,3 +61,19 @@ describe('Footer (CO)', () => {
     expect(screen.queryByRole('link', { name: 'linkContactUs' })).toBeNull()
   })
 })
+
+describe('Footer seal', () => {
+  it('shows the state seal with its alt text', () => {
+    render(<Footer state="dc" />)
+    expect(
+      screen.getByRole('img', {
+        name: 'Government of the District of Columbia - Muriel Bowser, Mayor'
+      })
+    ).toBeInTheDocument()
+  })
+
+  it('renders no seal for a state whose design has none', () => {
+    render(<Footer state="demo" />)
+    expect(screen.queryByRole('img')).toBeNull()
+  })
+})

@@ -41,6 +41,7 @@ export interface CacheProvider {
 const providers: Record<SupportedState, CacheProvider> = {
   dc: dcNoCache,
   co: coRedis,
+  demo: coRedis,
 };
 
 export function cacheProviderFor(state: SupportedState): CacheProvider {
