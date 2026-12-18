@@ -9,7 +9,11 @@ packages:
 # [SECURITY] Force-upgrade vulnerable transitive dependencies. Lives here (not in
 # package.json's `pnpm.overrides`) because pnpm 11 no longer honors that location.
 overrides:
-  ws: '>=8.21.0' # CVE-2026-48779 — memory-exhaustion DoS from tiny fragments/chunks (also covers prior uninitialized-memory CVE)
+  ws: '>=8.23.0' # GHSA-37g9-w4hg-h9qr — memory-exhaustion DoS via unbounded automatic pong responses; floor also covers CVE-2026-48779 (tiny fragments/chunks) and the prior uninitialized-memory CVE; Dependabot alert #347
+  follow-redirects: '>=1.16.2' # GHSA-mrwp-f3q8-3g9p — cross-realm sensitiveHeaders arrays are dropped, so custom credential headers survive cross-origin redirects; Dependabot alert #331
+  # GHSA-ghv9-86vm-4v8m, -w3gc-668g-rf8f, -3xgq-45jj-v275, -m6qr-m48x-3xhh — Windows command and argument injection;
+  # 7.1.1 is the latest fix on the 7.x line, and the upper bound keeps it off the 8.x major. Dependabot alerts #345 #349 #350
+  cross-spawn: '>=7.1.1 <8.0.0'
   # One floor covers all four postcss advisories: the sourceMappingURL file-read family
   # (GHSA-6g55-p6wh-862q, -r28c-9q8g-f849, -fxqj-rqcc-2cmp) and the earlier `</style>` XSS.
   postcss: '>=8.5.23'
