@@ -267,7 +267,7 @@ describe('generateStateContent', () => {
   it('drops a byte order mark from an inlined external file', () => {
     const dir = mkdtempSync(join(tmpdir(), 'sass-tokens-test-'))
     try {
-      writeFileSync(join(dir, '_co.scss'), '﻿.external {}\n')
+      writeFileSync(join(dir, '_co.scss'), '\uFEFF.external {}\n')
 
       const content = generateStateContent('co', {
         path: join(dir, '_co.scss'),
@@ -275,7 +275,7 @@ describe('generateStateContent', () => {
         external: true
       })
 
-      expect(content).not.toContain('﻿')
+      expect(content).not.toContain('\uFEFF')
       expect(content).toContain('.external {}\n')
     } finally {
       rmSync(dir, { recursive: true, force: true })

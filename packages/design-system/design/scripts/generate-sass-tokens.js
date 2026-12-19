@@ -429,9 +429,9 @@ export function generateStateContent(state, styles) {
     return `// DO NOT EDIT DIRECTLY - ${state.toUpperCase()} has no state-specific styles\n`
   }
   const header = `// DO NOT EDIT DIRECTLY - Regenerated during build\n// Source: ${styles.label}\n`
-  // A byte order mark is only valid at the start of a file, and the header now precedes it.
+  // A byte order mark is only valid at the start of a file, and the header precedes the contents.
   return styles.external
-    ? header + readFileSync(styles.path, 'utf8').replace(/^﻿/, '')
+    ? header + readFileSync(styles.path, 'utf8').replace(/^\uFEFF/, '')
     : `${header}@forward "states/${state}";\n`
 }
 
