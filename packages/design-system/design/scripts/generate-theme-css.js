@@ -29,7 +29,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { LOCAL_FONTS_MAP, assertLocalFontFilesExist, extractFonts } from './generate-fonts.js'
-import { resolveStateTokens } from './state-token-source.js'
+import { resolveStateStyles, resolveStateTokens } from './state-token-source.js'
 import { STATE_CODES } from '../../src/lib/state.ts'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
@@ -151,8 +151,13 @@ function main() {
     join(appRoot, 'node_modules')
   ]
 
-  // A missing token file should fail before any state spends seconds compiling.
-  STATE_CODES.forEach((state) => resolveStateTokens(state))
+  // A missing token or styles file should fail before any state spends seconds compiling.
+  const sources = Object.fromEntries(
+    STATE_CODES.map((state) => [
+      state,
+      { tokens: resolveStateTokens(state), styles: resolveStateStyles(state) }
+    ])
+  )
 
   const fontManifest = {}
   console.log('🎨 Compiling a USWDS stylesheet per state...')
@@ -163,9 +168,10 @@ function main() {
     const outFile = join(outDir, `theme-${state}.css`)
     writeFileSync(outFile, fonts.css + css, 'utf8')
     fontManifest[state] = fonts.preload
+    const { tokens, styles } = sources[state]
     console.log(
-      // Names the token source, so a state that fell back to the shared theme shows in the log.
-      `   ${state} (${resolveStateTokens(state).label}): ${((fonts.css.length + css.length) / 1024).toFixed(0)} KB, ` +
+      // Names the sources, so a state that fell back to the shared theme shows in the log.
+      `   ${state} (${tokens.label}; styles: ${styles?.label ?? 'none'}): ${((fonts.css.length + css.length) / 1024).toFixed(0)} KB, ` +
         `${fonts.preload.length} font file(s) → public/themes/theme-${state}.css`
     )
   }
