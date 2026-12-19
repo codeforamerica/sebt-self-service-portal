@@ -26,7 +26,7 @@ import './load-env.js'
 import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from 'fs'
 import { join, dirname, relative } from 'path'
 import { fileURLToPath } from 'url'
-import { resolveStateTokens } from './state-token-source.js'
+import { resolveStateStyles, resolveStateTokens } from './state-token-source.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -418,11 +418,21 @@ export function writeFileAtomic(path, content) {
   renameSync(tempPath, path)
 }
 
-/** Forwards the state's Sass partial from sass/states/, or is empty for a state without one. */
-export function generateStateContent(state, hasPartial) {
-  return hasPartial
-    ? `// DO NOT EDIT DIRECTLY - Regenerated during build\n@forward "states/${state}";\n`
-    : `// DO NOT EDIT DIRECTLY - ${state.toUpperCase()} has no state-specific styles\n`
+/**
+ * The current state's styles partial (see resolveStateStyles), or an empty one for a state
+ * without styles. An external file is inlined, since Turbopack refuses files outside the project.
+ * @param {string} state
+ * @param {{ path: string, label: string, external: boolean } | null} styles
+ */
+export function generateStateContent(state, styles) {
+  if (!styles) {
+    return `// DO NOT EDIT DIRECTLY - ${state.toUpperCase()} has no state-specific styles\n`
+  }
+  const header = `// DO NOT EDIT DIRECTLY - Regenerated during build\n// Source: ${styles.label}\n`
+  // A byte order mark is only valid at the start of a file, and the header now precedes it.
+  return styles.external
+    ? header + readFileSync(styles.path, 'utf8').replace(/^﻿/, '')
+    : `${header}@forward "states/${state}";\n`
 }
 
 /**
@@ -435,8 +445,10 @@ function main() {
   console.log(`🎨 Generating USWDS SASS variables for ${state.toUpperCase()}...`)
 
   let source
+  let styles
   try {
     source = resolveStateTokens(state)
+    styles = resolveStateStyles(state)
   } catch (error) {
     console.error(`❌ ${error.message}`)
     process.exit(1)
@@ -501,9 +513,8 @@ function main() {
   console.log(`✅ Generated: ${rel(semanticOutputPath)} (${semantic.variables.length} semantic tokens)`)
 
   // Generate and write the per-state styles partial
-  const hasStatePartial = existsSync(join(rootDir, 'design', 'sass', 'states', `_${state}.scss`))
-  writeFileAtomic(stateOutputPath, generateStateContent(state, hasStatePartial))
-  console.log(`✅ Generated: ${rel(stateOutputPath)}`)
+  writeFileAtomic(stateOutputPath, generateStateContent(state, styles))
+  console.log(`✅ Generated: ${rel(stateOutputPath)} (${styles ? styles.label : 'no state styles'})`)
 
   console.log(`✅ ${state.toUpperCase()} SASS theme files generated successfully!`)
 }
