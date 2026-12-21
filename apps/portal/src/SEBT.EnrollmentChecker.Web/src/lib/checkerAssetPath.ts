@@ -1,4 +1,9 @@
-import { getState, getStateAssetPath } from '@sebt/design-system/src/lib/state'
+import {
+  getExternalCheckerAssets,
+  getState,
+  getStateAssetPath,
+  type StateCode
+} from '@sebt/design-system/src/lib/state'
 
 import { getCheckerStateConfig } from './checkerStateConfig'
 
@@ -35,16 +40,26 @@ export type CheckerAsset = (typeof CHECKER_ASSETS)[number]
  * @returns the path, or `undefined` when the state has no artwork for the slot.
  */
 export function getCheckerAssetPath(asset: CheckerAsset): string | undefined {
-  const state = getState()
-
-  // eslint-disable-next-line security/detect-object-injection -- asset is typed CheckerAsset
-  const fileName = getCheckerStateConfig().assets[asset]
-  if (!fileName) {
+  const path = resolveAssetPath(getState(), asset)
+  if (!path) {
     return undefined
   }
 
   // Strip trailing slashes so "/checker/" and "/checker" both yield one separator.
   const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/+$/, '')
 
-  return `${basePath}${getStateAssetPath(state, fileName)}`
+  return `${basePath}${path}`
+}
+
+/** We use the external assets for all states, not just those with images from their asset repo. */
+function resolveAssetPath(state: StateCode, asset: CheckerAsset): string | undefined {
+  const external = getExternalCheckerAssets(state)
+  if (external) {
+    // eslint-disable-next-line security/detect-object-injection -- asset is typed CheckerAsset
+    return external[asset]
+  }
+
+  // eslint-disable-next-line security/detect-object-injection -- asset is typed CheckerAsset
+  const fileName = getCheckerStateConfig().assets[asset]
+  return fileName ? getStateAssetPath(state, fileName) : undefined
 }

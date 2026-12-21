@@ -42,6 +42,7 @@
     "vitest": "^4.1.11"
   },
   "dependencies": {
-    "markdown-to-jsx": "^9.10.6"
+    "markdown-to-jsx": "^9.10.6",
+    "yaml": "~2.9.1"
   }
 }
