@@ -9,7 +9,7 @@ public static class SeedScenarioSets
     /// <summary>Baseline households: benefit link, application status, id-proofing, and name casing.</summary>
     public const string Core = "core";
 
-    /// <summary>Card lifecycle: undeliverable, frozen, not activated, deactivated, and active.</summary>
+    /// <summary>Card lifecycle: undeliverable, frozen, not activated, deactivated, active, damaged, stolen, lost, and processed.</summary>
     public const string CardStatus = "card-status";
 
     /// <summary>Benefit window and a lost card, for replacement-cutoff checks.</summary>

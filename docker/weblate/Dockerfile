@@ -14,7 +14,11 @@ RUN apt-get update \
 COPY requirements.txt /app/cfa/requirements.txt
 RUN uv pip install --python /app/venv/bin/python --no-deps --require-hashes \
     -r /app/cfa/requirements.txt
-USER 1000
+
+# Stays root so start-with-valkey can take ownership of the platform's root-owned data volume.
+# The script switches to uid 1000 before it starts anything else.
+# hadolint ignore=DL3002
+USER root
 
 # Loopback REDIS_HOST is what tells start-with-valkey to start the bundled Valkey.
 ENV REDIS_HOST=127.0.0.1 \
