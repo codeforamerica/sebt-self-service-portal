@@ -12,9 +12,10 @@ on:
         required: true
         type: string
       image_tag:
-        description: 'Image tag variable for the plan'
-        required: true
+        description: 'Image tag variable for the plan. Omit for a config that deploys no images.'
+        required: false
         type: string
+        default: ''
     outputs:
       plan:
         description: "The plan output"
@@ -53,7 +54,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -81,8 +82,13 @@ jobs:
             echo "::error::Invalid config: $CONFIG"
             exit 1
           fi
-          if [[ ! "$IMAGE_TAG" =~ ^[A-Za-z0-9._-]+$ ]]; then
+          if [[ -n "$IMAGE_TAG" && ! "$IMAGE_TAG" =~ ^[A-Za-z0-9._-]+$ ]]; then
             echo "::error::Invalid image_tag: $IMAGE_TAG"
+            exit 1
+          fi
+          # An unset variable reaches tofu as "", which overrides a config's default domain.
+          if [[ -z "$TF_VAR_domain" ]]; then
+            echo "::error::The DOMAIN variable is not set on this GitHub environment"
             exit 1
           fi
 
@@ -102,4 +108,4 @@ jobs:
         env:
           IMAGE_TAG: ${{ inputs.image_tag }}
         working-directory: tofu/config/${{ inputs.config }}
-        run: tofu plan -lock=false -concise -no-color -input=false -var="image_tag=${IMAGE_TAG}"
+        run: tofu plan -lock=false -concise -no-color -input=false ${IMAGE_TAG:+"-var=image_tag=${IMAGE_TAG}"}

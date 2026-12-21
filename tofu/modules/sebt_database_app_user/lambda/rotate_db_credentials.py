@@ -12,6 +12,7 @@ Environment variables (set by OpenTofu):
     DB_HOST              — RDS SQL Server hostname.
     DB_PORT              — SQL Server port (default: "1433").
     DB_NAME              — Target database name for user creation and connection tests.
+                           Created if missing, so a new deployment bootstraps itself.
     ADDITIONAL_DB_NAMES  — Comma-separated list of extra databases on the same RDS
                            instance where the app user also needs a database-level
                            user provisioned (e.g. DC's DcSource database). Empty/unset
@@ -121,6 +122,10 @@ def set_secret(client, secret_arn, token):
     )
     try:
         cursor = master_conn.cursor()
+        # CREATE DATABASE is not allowed inside a transaction.
+        master_conn.autocommit(True)
+        _ensure_database_exists(cursor, pending["dbname"])
+        master_conn.autocommit(False)
         _ensure_login_exists(cursor, pending["username"], pending["password"])
         master_conn.commit()
         _alter_login_password(cursor, pending["username"], pending["password"])
@@ -249,6 +254,12 @@ def _get_secret_dict(client, secret_arn, stage, version_id=None):
 
 def _get_admin_credentials(client):
     return _get_secret_dict(client, os.environ["ADMIN_SECRET_ARN"], stage="AWSCURRENT")
+
+
+def _ensure_database_exists(cursor, dbname):
+    """Create the database if it does not already exist."""
+    escaped_name = _escape_sql_str(dbname)
+    cursor.execute(f"IF DB_ID(N'{escaped_name}') IS NULL CREATE DATABASE [{dbname}]")
 
 
 def _ensure_login_exists(cursor, username, password):
