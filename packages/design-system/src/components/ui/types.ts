@@ -15,7 +15,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'error' | 'emergency'
 
-export interface AlertProps {
+interface AlertBaseProps {
   variant?: AlertVariant
   heading?: string
   headingClassName?: string
@@ -24,7 +24,16 @@ export interface AlertProps {
   slim?: boolean
   noIcon?: boolean
   className?: string
+  /** False drops `role="alert"`, so screen readers read it in page order instead of announcing it. */
+  announce?: boolean
 }
+
+/** A close button needs both its handler and its accessible name, so they come as a pair. */
+type AlertDismissProps =
+  | { onDismiss: () => void; dismissLabel: string }
+  | { onDismiss?: never; dismissLabel?: never }
+
+export type AlertProps = AlertBaseProps & AlertDismissProps
 
 export type DetailsHeadingLevel = 2 | 3 | 4
 

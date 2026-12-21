@@ -16,6 +16,7 @@ internal static class RateLimitingSetup
             AddOtpPolicy(options);
             AddEnrollmentCheckPolicy(options);
             AddCheckerFeaturesPolicy(options);
+            AddSitewideBannerPolicy(options);
             AddWebhookPolicy(options);
         });
 
@@ -54,6 +55,13 @@ internal static class RateLimitingSetup
         {
             // The checker's features poll just retries on its next cycle; no
             // user-facing message is needed.
+            await context.HttpContext.Response.WriteAsJsonAsync(
+                new { Error = "Rate limit exceeded." },
+                cancellationToken);
+        }
+        else if (rateLimitAttribute?.PolicyName == RateLimitPolicies.SitewideBanner)
+        {
+            // The portal's banner poll just retries on its next cycle.
             await context.HttpContext.Response.WriteAsJsonAsync(
                 new { Error = "Rate limit exceeded." },
                 cancellationToken);
@@ -145,6 +153,30 @@ internal static class RateLimitingSetup
             var ipAddress = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
             return RateLimitPartition.GetFixedWindowLimiter(
                 partitionKey: $"checker-features:{ipAddress}",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = rateLimitOptions.PermitLimit,
+                    Window = TimeSpan.FromMinutes(rateLimitOptions.WindowMinutes),
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                });
+        });
+    }
+
+    // Add fixed window limiter policy for the portal sitewide banner poll with IP-based
+    // partitioning, separate from the checker's so the two surfaces never share a budget.
+    private static void AddSitewideBannerPolicy(RateLimiterOptions options)
+    {
+        options.AddPolicy(RateLimitPolicies.SitewideBanner, httpContext =>
+        {
+            var rateLimitOptions = httpContext.RequestServices
+                .GetRequiredService<IOptionsMonitor<SitewideBannerRateLimitSettings>>()
+                .CurrentValue;
+
+            var ipAddress = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            return RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: $"sitewide-banner:{ipAddress}",
                 factory: _ => new FixedWindowRateLimiterOptions
                 {
                     PermitLimit = rateLimitOptions.PermitLimit,
