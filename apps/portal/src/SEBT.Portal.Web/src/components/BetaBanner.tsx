@@ -17,7 +17,7 @@ export function BetaBanner() {
       variant="info"
       className="margin-top-0"
     >
-      {t('alertSitewide')}
+      {t('alertPortal')}
     </Alert>
   )
 }

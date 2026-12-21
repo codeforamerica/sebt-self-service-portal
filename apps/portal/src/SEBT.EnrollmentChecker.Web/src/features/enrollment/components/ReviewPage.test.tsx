@@ -42,12 +42,31 @@ describe('ReviewPage', () => {
     expect(await screen.findByText(/Jane Doe/i)).toBeInTheDocument()
   })
 
-  it('calls onSubmit when Submit is clicked', async () => {
+  it('calls onSubmit when Check enrollment is clicked', async () => {
     const onSubmit = vi.fn()
     render(<ReviewPageWithChild onSubmit={onSubmit} />)
     await screen.findByText(/Jane Doe/i)
-    await userEvent.click(screen.getByRole('button', { name: /submit/i }))
+    await userEvent.click(screen.getByRole('button', { name: 'Check enrollment' }))
     expect(onSubmit).toHaveBeenCalled()
+  })
+
+  it('places Add another child before Back and Check enrollment', async () => {
+    render(<ReviewPageWithChild onSubmit={vi.fn()} />)
+    await screen.findByText(/Jane Doe/i)
+    const names = screen
+      .getAllByRole('button')
+      .map((button) => button.textContent)
+      .filter((name) => ['Add another child', 'Back', 'Check enrollment'].includes(name ?? ''))
+    expect(names).toEqual(['Add another child', 'Back', 'Check enrollment'])
+  })
+
+  it('shows a decorative plus icon on Add another child', async () => {
+    render(<ReviewPageWithChild onSubmit={vi.fn()} />)
+    await screen.findByText(/Jane Doe/i)
+    const addAnother = screen.getByRole('button', { name: 'Add another child' })
+    const icon = addAnother.querySelector('svg')
+    expect(icon).toHaveAttribute('aria-hidden', 'true')
+    expect(icon?.querySelector('use')?.getAttribute('xlink:href')).toBe('/img/sprite.svg#add_circle')
   })
 
   it('navigates to /check when Add Another is clicked', async () => {
@@ -64,12 +83,12 @@ describe('ReviewPage', () => {
     expect(screen.queryByText(/Jane Doe/i)).not.toBeInTheDocument()
   })
 
-  it('disables Submit when the last child is removed and ignores clicks', async () => {
+  it('disables Check enrollment when the last child is removed and ignores clicks', async () => {
     const onSubmit = vi.fn()
     render(<ReviewPageWithChild onSubmit={onSubmit} />)
     await screen.findByText(/Jane Doe/i)
     await userEvent.click(screen.getByRole('button', { name: /remove/i }))
-    const submit = screen.getByRole('button', { name: /submit/i })
+    const submit = screen.getByRole('button', { name: 'Check enrollment' })
     expect(submit).toBeDisabled()
     await userEvent.click(submit)
     expect(onSubmit).not.toHaveBeenCalled()

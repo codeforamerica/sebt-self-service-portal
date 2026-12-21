@@ -41,7 +41,7 @@ test.describe('Multi-child household', () => {
 
     // Removing the last child disables submit — there is nothing to check.
     await page.getByRole('button', { name: /remove: Janet/i }).click()
-    await expect(page.getByRole('button', { name: /submit/i })).toBeDisabled()
+    await expect(page.getByRole('button', { name: /check enrollment/i })).toBeDisabled()
   })
 
   test('required-field validation blocks an empty child form', async ({ page }) => {
