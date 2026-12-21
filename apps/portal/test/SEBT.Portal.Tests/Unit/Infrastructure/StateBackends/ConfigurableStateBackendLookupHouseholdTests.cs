@@ -775,4 +775,26 @@ public class ConfigurableStateBackendLookupHouseholdTests
         // Act + Assert
         await Assert.ThrowsAsync<HttpRequestException>(() => backend.LookupHouseholdAsync(request));
     }
+
+    [Fact]
+    public async Task LookupHouseholdAsync_WithoutResponseMapping_ThrowsBeforeSendingRequest()
+    {
+        // Arrange
+        var mockHttp = new MockHttpMessageHandler();
+        MockedRequest lookup = mockHttp
+            .When(HttpMethod.Post, "http://backend.test/households/lookup")
+            .Respond("application/json", DcRawResponse);
+
+        StateBackendConfiguration configuration = BuildConfiguration();
+        configuration = configuration.WithLookup(
+            configuration.Operations.HouseholdLookup! with { Response = null });
+
+        var backend = new ConfigurableStateBackend(configuration, mockHttp.ToHttpClient());
+        var request = new HouseholdLookupRequest(
+            new[] { new IdentitySignal("email", "ada@example.test") });
+
+        // Act + Assert
+        await Assert.ThrowsAsync<NotSupportedException>(() => backend.LookupHouseholdAsync(request));
+        Assert.Equal(0, mockHttp.GetMatchCount(lookup));
+    }
 }

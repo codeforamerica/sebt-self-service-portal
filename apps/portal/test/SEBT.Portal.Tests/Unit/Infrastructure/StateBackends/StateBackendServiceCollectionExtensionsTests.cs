@@ -1,5 +1,8 @@
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+using SEBT.Portal.Core.Services;
 using SEBT.Portal.Core.StateBackends;
 using SEBT.Portal.Core.StateBackends.Configuration;
 using SEBT.Portal.Infrastructure.StateBackends;
@@ -138,5 +141,82 @@ public class StateBackendServiceCollectionExtensionsTests
         {
             File.Delete(path);
         }
+    }
+
+    [Fact]
+    public void AddConfigurableStateBackend_WhenCacheEnabled_RoutesLookupAndWritesThroughCache()
+    {
+        string path = WriteMinimalBundle();
+
+        try
+        {
+            var services = new ServiceCollection();
+            var config = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["StateBackend:ConfigPath"] = path,
+                    ["StateBackend:Cache:Enabled"] = "true",
+                })
+                .Build();
+            services.AddSingleton<IConfiguration>(config);
+            services.AddSingleton<HybridCache>(new RecordingHybridCache());
+            services.AddSingleton(Substitute.For<IIdentifierHasher>());
+            services.AddLogging();
+
+            services.AddConfigurableStateBackend(config);
+
+            using var provider = services.BuildServiceProvider();
+            var cached = provider.GetRequiredService<CachingHouseholdBackend>();
+            var backend = provider.GetRequiredService<ConfigurableStateBackend>();
+            Assert.Same(cached, provider.GetRequiredService<IHouseholdLookupBackend>());
+            Assert.Same(cached, provider.GetRequiredService<ICardReplacementBackend>());
+            Assert.Same(cached, provider.GetRequiredService<IAddressUpdateBackend>());
+            Assert.Same(backend, provider.GetRequiredService<IEnrollmentCheckBackend>());
+            Assert.Same(backend, provider.GetRequiredService<IStateBackendHealth>());
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void AddConfigurableStateBackend_WhenCacheSettingsInvalid_Throws()
+    {
+        string path = WriteMinimalBundle();
+
+        try
+        {
+            var config = new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["StateBackend:ConfigPath"] = path,
+                    ["StateBackend:Cache:Enabled"] = "true",
+                    ["StateBackend:Cache:TtlMinutes"] = "0",
+                })
+                .Build();
+
+            var ex = Assert.Throws<InvalidOperationException>(
+                () => new ServiceCollection().AddConfigurableStateBackend(config));
+            Assert.Contains("TtlMinutes", ex.Message);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    private static string WriteMinimalBundle()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"sebt-backend-{Guid.NewGuid():N}.yaml");
+        File.WriteAllText(path, """
+            baseUrl: http://localhost:9
+            auth:
+              scheme: api_key
+              header: X-Api-Key
+              keyRef: test-api-key
+            operations: {}
+            """);
+        return path;
     }
 }

@@ -186,11 +186,43 @@ public class ConfigurableStateBackend :
 
     public async Task<HouseholdLookupResult> LookupHouseholdAsync(HouseholdLookupRequest request, CancellationToken cancellationToken = default)
     {
-        HouseholdLookupOperationConfig? lookup = _configuration.Operations.HouseholdLookup
+        using JsonDocument document = await FetchHouseholdDocumentAsync(request, cancellationToken)
+            .ConfigureAwait(false);
+        return MapHouseholdLookup(document.RootElement);
+    }
+
+    /// <summary>
+    /// Fetches the raw household lookup response. <see cref="CachingHouseholdBackend"/> caches this
+    /// JSON instead of the mapped household so mapping changes apply to cached entries.
+    /// </summary>
+    internal async Task<string> FetchHouseholdResponseJsonAsync(
+        HouseholdLookupRequest request, CancellationToken cancellationToken)
+    {
+        using JsonDocument document = await FetchHouseholdDocumentAsync(request, cancellationToken)
+            .ConfigureAwait(false);
+        return document.RootElement.GetRawText();
+    }
+
+    /// <summary>Maps a raw household lookup response to the canonical lookup result.</summary>
+    internal HouseholdLookupResult MapHouseholdResponseJson(string responseJson)
+    {
+        using JsonDocument document = JsonDocument.Parse(responseJson);
+        return MapHouseholdLookup(document.RootElement);
+    }
+
+    private HouseholdLookupOperationConfig HouseholdLookupOperation =>
+        _configuration.Operations.HouseholdLookup
             ?? throw new NotSupportedException("Household lookup is not configured for the state backend.");
 
-        StateBackendResponseMapping mapping = lookup.Response
+    private StateBackendResponseMapping HouseholdLookupMapping =>
+        HouseholdLookupOperation.Response
             ?? throw new NotSupportedException("Household lookup has no response mapping configured.");
+
+    private async Task<JsonDocument> FetchHouseholdDocumentAsync(
+        HouseholdLookupRequest request, CancellationToken cancellationToken)
+    {
+        HouseholdLookupOperationConfig lookup = HouseholdLookupOperation;
+        _ = HouseholdLookupMapping; // Throws before sending if the response mapping is missing.
 
         // Auth (when configured) is applied by the HttpClient's handler chain, not here.
         using HttpRequestMessage httpRequest = BuildRequest(lookup);
@@ -202,11 +234,13 @@ public class ConfigurableStateBackend :
                 body.ToJsonString(), Encoding.UTF8, "application/json");
         }
 
-        using JsonDocument document = await SendAndParseAsync(httpRequest, cancellationToken)
-            .ConfigureAwait(false);
+        return await SendAndParseAsync(httpRequest, cancellationToken).ConfigureAwait(false);
+    }
 
+    private HouseholdLookupResult MapHouseholdLookup(JsonElement root)
+    {
         HouseholdData household = StateBackendResponseMapper.MapHousehold(
-            document.RootElement, _configuration, mapping);
+            root, _configuration, HouseholdLookupMapping);
 
         // A lookup mapping zero cases reads as NotFound — mirrors the plugin path's contract.
         if (household.SummerEbtCases.Count == 0)
