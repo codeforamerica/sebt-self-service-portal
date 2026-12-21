@@ -52,6 +52,7 @@ internal static class Dependencies
         // decides"). Both the features endpoints and FeatureFlagQueryService go through it, so the
         // rule lives in one place. Scoped because it consumes the scoped IFeatureManager.
         services.AddScoped<IOutagePageStateResolver, Services.OutagePageStateResolver>();
+        services.AddScoped<ISitewideBannerResolver, Services.SitewideBannerResolver>();
 
         // Household identifier resolution (state-configurable preferred household ID type)
         services.AddTransient<IHouseholdIdentifierResolver, HouseholdIdentifierResolver>();

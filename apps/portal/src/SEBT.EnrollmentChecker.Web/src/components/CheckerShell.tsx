@@ -2,7 +2,7 @@
 
 import { OUTAGE_PATH, OutageGuard } from '@/components/OutageGuard'
 import { SeasonGate } from '@/components/SeasonGate'
-import { MaintenanceBanner } from '@/features/maintenance'
+import { SitewideBanner } from '@/components/SitewideBanner'
 import { Footer } from '@sebt/design-system/src/components/layout/Footer'
 import { Header } from '@sebt/design-system/src/components/layout/Header'
 import { HelpSection } from '@sebt/design-system/src/components/layout/HelpSection'
@@ -18,8 +18,8 @@ interface CheckerShellProps {
 }
 
 /**
- * Renders the standard checker chrome (skip nav, maintenance banner, header, help,
- * footer) on every route, including the outage page. The maintenance banner is
+ * Renders the standard checker chrome (skip nav, sitewide banner, header, help,
+ * footer) on every route, including the outage page. The sitewide banner is
  * withheld on the outage route; announcing upcoming maintenance is redundant on
  * the maintenance page itself.
  */
@@ -30,7 +30,7 @@ export function CheckerShell({ children, state }: CheckerShellProps) {
   return (
     <>
       <SkipNav />
-      {!isOutagePage && <MaintenanceBanner />}
+      {!isOutagePage && <SitewideBanner />}
       <Header state={state} />
       <main
         id="main-content"
