@@ -1,0 +1,100 @@
+# 38. Build the API and Web images on Docker Hardened Images
+
+Date: 2026-12-21
+
+## Status
+
+Proposed. Part 1 of 2: the two Dockerfiles, the registry login their builds need, and the layer compression Inspector needs. Part 2 moves the deploy workflows to the shared build workflow (see "Not in this change").
+
+## Context
+
+SOC asks every Code for America service to ship hardened container images: Docker Hardened Images (DHI) as the base of every stage, a minimal final image, and fewer findings in Amazon Inspector.
+
+Two images are deployed, the API and the Web app:
+
+| Image | Dockerfile                                   | Base before                                                      |
+|-------|----------------------------------------------|------------------------------------------------------------------|
+| API   | `apps/portal/src/SEBT.Portal.Api/Dockerfile` | `mcr.microsoft.com/dotnet/sdk:10.0`, then `aspnet:10.0` (Ubuntu) |
+| Web   | `apps/portal/src/SEBT.Portal.Web/Dockerfile` | `node:24-alpine`, then `node:24-alpine`                          |
+
+The Web Dockerfile already deleted npm from its base image to avoid two node-tar CVEs. The base shipped tooling the app never runs.
+
+## Decision
+
+### 1. Use DHI for every stage
+
+| Image | Build stage            | Runtime stage          |
+|-------|------------------------|------------------------|
+| API   | `dhi.io/dotnet:10-sdk` | `dhi.io/aspnetcore:10` |
+| Web   | `dhi.io/node:24-dev`   | `dhi.io/node:24`       |
+
+All four are Debian 13 (trixie) based. Base images are pinned by tag, not digest, so a rebuild picks up the latest patched base. The cost is that builds are not bit-for-bit reproducible. Dependabot cannot read `dhi.io` without registry credentials, so it does not propose bumps and no Dependabot entry is added.
+
+### 2. Run as nonroot, with no shell and no package manager
+
+- The API runtime defaults to UID 65532 and the Web runtime to UID 1000 (`node`), so neither Dockerfile needs a `USER` instruction.
+- Application files stay root-owned and read-only to the app. The Web image's only writable path is `.next/cache`. The runtime has no shell, so the directory is created in the build stage and copied in with `--chown=1000:1000`.
+- No `HEALTHCHECK`. The runtime has no shell or `curl`. The load balancer health check is the liveness signal, as before.
+- The SDK, pnpm, npm and corepack stay in the build stages. The npm-removal workaround is gone.
+- The locked-mode restore (`ARG CI`, see [0021](0021-lock-ecr-image-contract.md)) is unchanged.
+
+### 3. Log in to `dhi.io` in the workflows that build these images
+
+DHI images are not public. Each workflow that builds the API or Web image (`deploy-ecr.yaml`, `publish-images.yaml`, `preview-co.yaml`, `state-ci.yaml`) gets one `docker/login-action` step for `dhi.io`, using the organization secrets `DOCKER_HUB_USERNAME` and `DOCKER_HUB_READONLY_TOKEN`.
+
+### 4. Push images with gzip layers
+
+DHI base layers are zstd-compressed. Inspector cannot scan an image with zstd layers: ECR reports `UNSUPPORTED_IMAGE` and Inspector coverage reports `UNSUPPORTED_MEDIA_TYPE`, so a clean result would mean nothing was scanned. The images deployed before this change use gzip layers only.
+
+The builds that are pushed to ECR (`deploy-ecr.yaml`, `publish-images.yaml`, `preview-co.yaml`) pass `--output type=docker,compression=gzip,force-compression=true` to `docker build`, which recompresses every layer, base layers included, to gzip.
+
+Two things did not fix it, and are not needed:
+
+- Rewriting `ID="dhi"` to `ID=debian` in `/etc/os-release`. Inspector detects the OS as `DEBIAN_13` with the stock value.
+- Turning off the provenance attestation. The previously deployed images carry one and scan normally.
+
+## Results
+
+### Amazon Inspector
+
+Measured 2026-12-21 in the non-prod account (`sebt-portal-demo-development-api` and `-web`, us-east-1). "Before" is the deployed image; "after" is this change's image built and pushed with gzip layers.
+
+| Image | Before                                   | After                                  |
+|-------|------------------------------------------|----------------------------------------|
+| API   | 9 findings (2 critical, 7 medium)        | 0 findings, scan completed             |
+| Web   | 5 findings (3 high, 2 medium)            | 1 finding (medium, `semver`, fixable)  |
+
+The same images pushed with zstd layers were not scanned (`UNSUPPORTED_IMAGE`).
+
+### Trivy
+
+Trivy on each image exported with `docker save` (`linux/amd64`), OS packages only. This is a secondary check, and it does not agree with Inspector.
+
+| Image | Before                  | After                   |
+|-------|-------------------------|-------------------------|
+| API   | 50 findings (0 high)    | 75 findings (4 high)    |
+| Web   | 12 findings (3 high)    | 43 findings (0 high)    |
+
+None of the findings in the new images has a fix available upstream. The 4 high findings in the API image are the Kerberos libraries (`libgssapi-krb5-2`, `libk5crypto3`, `libkrb5-3`, `libkrb5support0`), which the .NET runtime links. I have not established why Inspector reports none of these.
+
+## Consequences
+
+- No shell in the API or Web containers, so `docker exec ... sh` and ECS Exec into a shell stop working.
+- Building locally needs `docker login dhi.io` with Docker Hub credentials that have DHI access.
+- Base image updates arrive when a build runs against the tag, not through a Dependabot pull request.
+- Any new path that builds and pushes these images must keep gzip layers, or Inspector stops scanning them without an error in the build. After the first CI run, confirm the pushed images show an active Inspector scan.
+- Verified locally: both images build, run as the users above, have no shell, and pass `scripts/ci/smoke-test-image.sh` (API `/health` and Web `/login` return 200). The API smoke test ran without plugin DLLs, so it does not prove the plugins load.
+- Not verified: a full API boot with a database and plugins, the Playwright suite, ICU formatting for English and Spanish, any runtime write outside `.next/cache`, and the workflow changes themselves (they have not run in CI).
+
+## Not in this change
+
+Part 2 moves the deploy workflows to the shared `codeforamerica/github-actions/.github/workflows/ecr-build-push.yaml`. The API image includes the state plugins, which `deploy-ecr.yaml` builds and stages before `docker build`, and the shared workflow's checkout never sees them. The options are an artifact-download input on the shared workflow, building the plugins in the Dockerfile (the DC plugin needs a token the shared workflow cannot pass), or keeping a local build step for the API. The shared workflow also authenticates with OIDC, where the current workflows use static AWS keys. Whatever replaces the current build steps must keep the gzip compression in decision 4.
+
+Also unchanged: the root local-dev `Dockerfile`, `docker/weblate`, `docker/keycloak`, the enrollment checker Dockerfiles, and `.dockerignore`.
+
+## References
+
+- [0021 Lock the ECR API image restore](0021-lock-ecr-image-contract.md)
+- [0022 Multi-state plugin approach](0022-multi-state-plugin-approach.md)
+- [0023 Runtime client config](0023-runtime-client-config.md)
+- [Docker Hardened Images](https://docs.docker.com/dhi/)
