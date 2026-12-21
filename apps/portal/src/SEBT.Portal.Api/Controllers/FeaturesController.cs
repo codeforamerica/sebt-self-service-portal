@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SEBT.Portal.Api.Models;
+using SEBT.Portal.Core.Services;
 using SEBT.Portal.Kernel.Services;
 
 namespace SEBT.Portal.Api.Controllers;
@@ -58,5 +60,25 @@ public class FeaturesController : ControllerBase
         {
             return StatusCode(StatusCodes.Status500InternalServerError, new ErrorResponse("Failed to retrieve feature flags"));
         }
+    }
+
+    /// <summary>
+    /// Gets the portal's sitewide banner state: whether to show it, its per-language copy, and its type.
+    /// </summary>
+    /// <param name="sitewideBannerResolver">Resolves the banner from its feature flag and configuration.</param>
+    /// <returns>An OK result with the banner state.</returns>
+    /// <response code="200">Returns the current banner state.</response>
+    /// <response code="429">Too many requests from this IP address.</response>
+    [HttpGet("sitewide-banner")]
+    [EnableRateLimiting(RateLimitPolicies.SitewideBanner)]
+    [Produces("application/json")]
+    [ProducesResponseType(typeof(SitewideBannerResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [Tags("Features")]
+    public async Task<IActionResult> GetSitewideBanner(
+        [FromServices] ISitewideBannerResolver sitewideBannerResolver)
+    {
+        var state = await sitewideBannerResolver.ResolveAsync(SitewideBannerSurface.Portal);
+        return Ok(SitewideBannerResponse.From(state));
     }
 }
