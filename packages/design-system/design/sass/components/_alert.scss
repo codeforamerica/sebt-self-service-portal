@@ -1,0 +1,34 @@
+/*
+----------------------------------------
+Alert
+----------------------------------------
+Close button for dismissible alerts. USWDS ships no dismissible alert, so the
+button is placed top-right over the alert body, which reserves room for it.
+----------------------------------------
+*/
+
+@use 'uswds-core' as *;
+
+.usa-alert--dismissible {
+  position: relative;
+
+  .usa-alert__body {
+    padding-right: units(7);
+  }
+}
+
+// Same 24px box and top offset as USWDS's own alert icon, so both sit on the first line.
+.usa-alert__close {
+  position: absolute;
+  top: units(1.5);
+  right: units(2);
+  display: flex;
+  min-width: units(3);
+  min-height: units(3);
+  color: color('ink');
+
+  .usa-icon {
+    width: units(3);
+    height: units(3);
+  }
+}
