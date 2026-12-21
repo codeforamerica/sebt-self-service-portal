@@ -17,7 +17,7 @@ overrides:
   source-map-js: '>=1.2.2'
   ip-address: '>=10.3.1'
   shell-quote: '>=1.11.0'
-  cross-spawn: '>=7.1.0 <8.0.0'
+  cross-spawn: '>=7.1.1 <8.0.0'
   pa11y-ci>puppeteer: ^25.13.0
 
 importers:
