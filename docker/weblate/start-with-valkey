@@ -3,7 +3,10 @@
 # Weblate's startup checks reach the cache before supervisord exists, so Valkey can't be a supervisor service.
 set -euo pipefail
 
-VALKEY_DIR="${VALKEY_DIR:-/app/data/valkey}"
+DATA_DIR=/app/data
+WEBLATE_UID=1000
+WEBLATE_GID=1000
+VALKEY_DIR="${VALKEY_DIR:-$DATA_DIR/valkey}"
 VALKEY_PORT="${REDIS_PORT:-6379}"
 VALKEY_MAXMEMORY="${VALKEY_MAXMEMORY:-256mb}"
 # Cache entries, sessions and task results expire; Celery's queues don't, so only the first group is evicted.
@@ -14,6 +17,42 @@ VALKEY_WATCH_MISSES="${VALKEY_WATCH_MISSES:-3}"
 VALKEY_PING_TIMEOUT_SECONDS=5
 
 log() { echo "cfa_start $*"; }
+
+# The platform creates the data volume owned by root, and only root can hand it to the Weblate user.
+hand_data_dir_to_weblate_user() {
+  local owner
+  owner="$(stat -c '%u:%g' "$DATA_DIR")"
+  if [ "${owner%%:*}" = "$WEBLATE_UID" ]; then
+    log "data_dir_owner_unchanged dir=$DATA_DIR owner=$owner"
+    return
+  fi
+  if ! chown "$WEBLATE_UID:$WEBLATE_GID" "$DATA_DIR"; then
+    log "data_dir_owner_change_failed dir=$DATA_DIR owner=$owner wanted=$WEBLATE_UID:$WEBLATE_GID"
+    exit 1
+  fi
+  log "data_dir_owner_changed dir=$DATA_DIR from=$owner to=$WEBLATE_UID:$WEBLATE_GID"
+}
+
+# The container's stdout and stderr pipes belong to root, and Weblate's supervisor services reopen them by path.
+hand_output_pipes_to_weblate_user() {
+  local fd
+  for fd in 1 2; do
+    if [ -p "/proc/self/fd/$fd" ]; then
+      chown "$WEBLATE_UID" "/proc/self/fd/$fd"
+      log "output_pipe_owner_changed fd=$fd to=$WEBLATE_UID"
+    else
+      log "output_pipe_owner_unchanged fd=$fd reason=not_a_pipe"
+    fi
+  done
+}
+
+# Re-runs this script as the Weblate user, so Valkey and Weblate never run as root.
+if [ "$(id -u)" = "0" ]; then
+  hand_data_dir_to_weblate_user
+  hand_output_pipes_to_weblate_user
+  log "root_dropped uid=$WEBLATE_UID gid=$WEBLATE_GID"
+  exec setpriv --reuid "$WEBLATE_UID" --regid "$WEBLATE_GID" --init-groups "$0" "$@"
+fi
 
 # The timeout covers a Valkey that accepts the connection and never replies.
 valkey_answers() {

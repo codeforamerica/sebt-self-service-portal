@@ -7,7 +7,9 @@ import { skipUnlessLoginMode } from '../fixtures/state'
 // Next's route announcer only speaks when the title changed in the same commit
 // as the route, which holds for /login/verify (no loading state).
 const SIGNED_OUT = { status: 401, contentType: 'application/json', body: '{}' }
-const FEATURE_FLAGS = { outage_page_enabled: false, enable_beta_banner: false }
+const FEATURE_FLAGS = { outage_page_enabled: false }
+// The sub-path is not matched by the '**/api/features*' glob below, so it needs its own route.
+const SITEWIDE_BANNER_OFF = { enabled: false, message: {}, type: 'info' }
 
 async function routeAnnouncerText(page: Page): Promise<string | null> {
   return page.evaluate(() => {
@@ -28,6 +30,13 @@ test.describe('Page focus on client-side navigation', () => {
         status: 200,
         contentType: 'application/json',
         body: JSON.stringify(FEATURE_FLAGS)
+      })
+    )
+    await page.route('**/api/features/sitewide-banner*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(SITEWIDE_BANNER_OFF)
       })
     )
     await page.route('**/api/auth/otp/request', (route) => route.fulfill({ status: 204 }))
