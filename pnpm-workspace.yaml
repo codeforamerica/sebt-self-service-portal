@@ -9,7 +9,7 @@ packages:
 # [SECURITY] Force-upgrade vulnerable transitive dependencies. Lives here (not in
 # package.json's `pnpm.overrides`) because pnpm 11 no longer honors that location.
 overrides:
-  ws: '>=8.21.0' # CVE-2026-48779 — memory-exhaustion DoS from tiny fragments/chunks (also covers prior uninitialized-memory CVE)
+  ws: '>=8.23.0 <9.0.0' # CVE-2026-140009 / GHSA-37g9-w4hg-h9qr — memory-exhaustion DoS via unbounded automatic pongs; floor also covers CVE-2026-48779 (tiny fragments/chunks) and the prior uninitialized-memory CVE, and clears puppeteer-core's ^8.22.1; Dependabot alert #347
   # One floor covers all four postcss advisories: the sourceMappingURL file-read family
   # (GHSA-6g55-p6wh-862q, -r28c-9q8g-f849, -fxqj-rqcc-2cmp) and the earlier `</style>` XSS.
   postcss: '>=8.5.23'
