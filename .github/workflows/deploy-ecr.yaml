@@ -237,6 +237,7 @@ jobs:
         run: |
           docker build \
             --platform linux/amd64 \
+            --output type=docker,compression=gzip,force-compression=true \
             --build-arg CI=true \
             -f apps/portal/src/SEBT.Portal.Api/Dockerfile \
             -t sebt-portal-api:${{ steps.tag.outputs.tag }} \

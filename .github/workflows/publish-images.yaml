@@ -72,6 +72,7 @@ jobs:
 
           docker build \
             --platform linux/amd64 \
+            --output type=docker,compression=gzip,force-compression=true \
             -f apps/portal/src/SEBT.Portal.Web/Dockerfile \
             "${BUILD_ARGS[@]}" \
             -t "sebt-portal-web:${IMAGE_TAG}" \
