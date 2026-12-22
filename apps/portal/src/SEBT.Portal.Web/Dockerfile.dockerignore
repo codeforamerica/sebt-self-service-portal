@@ -1,0 +1,41 @@
+# Build context for the Web image (SEBT.Portal.Web/Dockerfile).
+# BuildKit uses this file instead of the repo-root .dockerignore for this Dockerfile.
+# Deny everything, then allow only what the Dockerfile COPYs. Keep it in step with its COPY lines.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!packages/design-system
+!packages/analytics
+!packages/observability
+!apps/portal/src/SEBT.Portal.Web
+
+# Never send these, even inside an allowed path.
+**/.env*
+**/*.pem
+**/*.pfx
+**/*.p12
+**/*.key
+**/.git
+**/bin
+**/obj
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.nyc_output
+
+# Tests, mocks and docs are not part of a production build.
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+**/test-setup.ts
+**/*.stories.tsx
+**/e2e
+**/test
+**/__tests__
+**/__mocks__
+**/mocks
+**/docs
+**/*.md

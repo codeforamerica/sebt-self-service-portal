@@ -4,7 +4,7 @@ Date: 2026-12-21
 
 ## Status
 
-Proposed. Part 1 of 2: the two Dockerfiles, the registry login their builds need, and the layer compression Inspector needs. Part 2 moves the deploy workflows to the shared build workflow (see "Not in this change").
+Accepted.
 
 ## Context
 
@@ -53,6 +53,16 @@ Two things did not fix it, and are not needed:
 - Rewriting `ID="dhi"` to `ID=debian` in `/etc/os-release`. Inspector detects the OS as `DEBIAN_13` with the stock value.
 - Turning off the provenance attestation. The previously deployed images carry one and scan normally.
 
+### 5. Limit the build context for the API and Web images
+
+Both images build from the repository root, so by default the build context was the whole repository minus the shared `.dockerignore`: about 6,900 files, including the 2,700 files of the enrollment checker, which neither image uses. Both Dockerfiles copy whole directories, so any stray file in those directories (for example a developer's `.env.local`) would have been baked into an image layer.
+
+Each image now has a `Dockerfile.dockerignore` beside its Dockerfile. BuildKit uses it instead of the shared `.dockerignore` for that build. It denies everything, then allows only the paths that Dockerfile copies, and keeps the existing test and docs exclusions. The API context drops to about 620 files and the Web context to about 3,200. A Dockerfile that copies a new path must add it to its `Dockerfile.dockerignore`.
+
+The shared `.dockerignore` stays for the root dev image and the enrollment checker Dockerfiles, which build from the same context. It now also excludes every `.env*` file, key and certificate files, Terraform state and `.claude`.
+
+An API image built with the old and the new ignore rules has identical contents. The Web image differs only in Next's per-build ID directories.
+
 ## Results
 
 ### Amazon Inspector
@@ -90,7 +100,7 @@ None of the findings in the new images has a fix available upstream. The 4 high 
 
 Part 2 moves the deploy workflows to the shared `codeforamerica/github-actions/.github/workflows/ecr-build-push.yaml`. The API image includes the state plugins, which `deploy-ecr.yaml` builds and stages before `docker build`, and the shared workflow's checkout never sees them. The options are an artifact-download input on the shared workflow, building the plugins in the Dockerfile (the DC plugin needs a token the shared workflow cannot pass), or keeping a local build step for the API. The shared workflow also authenticates with OIDC, where the current workflows use static AWS keys. Whatever replaces the current build steps must keep the gzip compression in decision 4.
 
-Also unchanged: the root local-dev `Dockerfile`, `docker/weblate`, `docker/keycloak`, the enrollment checker Dockerfiles, and `.dockerignore`.
+Also unchanged: the root local-dev `Dockerfile`, `docker/weblate`, `docker/keycloak`, and the enrollment checker Dockerfiles (`Dockerfile.ssg` already fails at `pnpm install` with `ERR_PNPM_UNSUPPORTED_ENGINE`, with or without this change).
 
 ## References
 
