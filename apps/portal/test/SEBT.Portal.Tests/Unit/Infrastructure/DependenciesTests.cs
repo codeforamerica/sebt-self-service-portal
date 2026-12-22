@@ -444,16 +444,32 @@ public class DependenciesTests
         Assert.IsType<EmptyBlockedAddressDataSource>(source);
     }
 
-    private static ServiceProvider BuildProviderWithBlockedAddressFile(string? blockedAddressFile)
+    [Fact]
+    public void ResolveAddressValidationDataSettings_WhenFilePathHasNoFile_FailsValidation()
+    {
+        var provider = BuildProviderWithBlockedAddressFile(null, blockedAddressFilePath: "no-such-file.csv");
+
+        var ex = Assert.Throws<OptionsValidationException>(
+            () => provider.GetRequiredService<IOptions<AddressValidationDataSettings>>().Value);
+
+        Assert.Contains("AddressValidationData:BlockedAddressFilePath", ex.Message);
+    }
+
+    private static ServiceProvider BuildProviderWithBlockedAddressFile(
+        string? blockedAddressFile, string? blockedAddressFilePath = null)
     {
         var services = new ServiceCollection();
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
                 [$"{AddressValidationDataSettings.SectionName}:BlockedAddressFile"] = blockedAddressFile,
+                [$"{AddressValidationDataSettings.SectionName}:BlockedAddressFilePath"] = blockedAddressFilePath,
             })
             .Build();
+        var environment = Substitute.For<IHostEnvironment>();
+        environment.ContentRootPath.Returns(AppContext.BaseDirectory);
 
+        services.AddSingleton(environment);
         services.AddSingleton<IConfiguration>(config);
         services.AddLogging();
         services.AddAppSettings(config);

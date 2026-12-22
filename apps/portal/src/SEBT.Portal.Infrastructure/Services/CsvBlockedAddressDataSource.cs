@@ -45,6 +45,13 @@ public sealed class CsvBlockedAddressDataSource : IBlockedAddressDataSource
         ResourceAssembly.GetManifestResourceInfo(ResourcePrefix + fileName) is not null;
 
     /// <summary>
+    /// Resolves a configured file path like <c>StateBackend:ConfigPath</c>: an absolute path is used as is,
+    /// and a relative one starts at the content root.
+    /// </summary>
+    internal static string ResolvePath(string filePath, string contentRootPath) =>
+        Path.GetFullPath(filePath, contentRootPath);
+
+    /// <summary>
     /// Loads a CSV embedded from the <c>BlockedAddresses</c> folder.
     /// Throws when no such file is embedded, so a misconfigured name cannot silently disable blocking.
     /// </summary>
