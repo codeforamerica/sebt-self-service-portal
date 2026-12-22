@@ -177,6 +177,15 @@ export function routeSecrets(
   return routed;
 }
 
+/** The routed secrets that one state gets, so a key for one state's mode stays out of another's. */
+export function secretsForState(routed: RoutedSecrets, config: AppHostConfig): RoutedSecrets {
+  const withheld = new Set(
+    forwardedSecrets.filter((secret) => !forwardsTo(secret, config)).map((secret) => secret.appKey),
+  );
+  const keep = (secret: RoutedSecret): boolean => !withheld.has(secret.appKey);
+  return { api: routed.api.filter(keep), web: routed.web.filter(keep), notForwarded: routed.notForwarded };
+}
+
 /**
  * Stops MyColorado sign-in when Doppler did not give each client key. Without them the
  * graph starts, and the first login fails with no clear cause.

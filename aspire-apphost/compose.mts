@@ -23,9 +23,13 @@ import {
   assertSignInSecrets,
   jwtSecretKey,
   routeSecrets,
+  secretsForState,
 } from "./capabilities/developer-secrets/routing.mjs";
 import type { RoutedSecrets } from "./capabilities/developer-secrets/routing.mjs";
-import { developerSecretSettings } from "./capabilities/developer-secrets/settings.mjs";
+import {
+  developerSecretSettings,
+  settingsForState,
+} from "./capabilities/developer-secrets/settings.mjs";
 import type { DeveloperSecretSettings } from "./capabilities/developer-secrets/settings.mjs";
 import {
   applyRequirements,
@@ -109,6 +113,7 @@ interface StateGraph {
 
 /** The resources that every state in the graph uses, made one time. */
 interface GraphWideResources {
+  /** The secrets of every state in the graph. Each state takes its own with secretsForState. */
   routed: RoutedSecrets;
   secretSettings: DeveloperSecretSettings;
   sqlServer: SqlServer;
@@ -123,7 +128,7 @@ export async function composeGraph(
 ): Promise<void> {
   const routed = routeDeveloperSecrets(developerSecrets, configs);
   for (const config of configs) {
-    assertSignInSecrets(developerSecrets, routed, config);
+    assertSignInSecrets(developerSecrets, secretsForState(routed, config), config);
   }
 
   const shared: GraphWideResources = {
@@ -170,7 +175,8 @@ async function composeState(
     await applyRequirements(targets, capability, requirements);
   };
 
-  const { routed, secretSettings } = shared;
+  const routed = secretsForState(shared.routed, config);
+  const secretSettings = settingsForState(shared.secretSettings, routed);
 
   const database = await addPortalDatabase(shared.sqlServer, config);
   const api = await addApi(builder, config, database, {

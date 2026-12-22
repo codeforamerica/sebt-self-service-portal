@@ -9,6 +9,7 @@ import {
   assertSignInSecrets,
   forwardedSecrets,
   routeSecrets,
+  secretsForState,
 } from "./routing.mjs";
 
 const allDopplerKeys = forwardedSecrets.map((secret) => secret.dopplerKey);
@@ -140,6 +141,7 @@ describe("routeSecrets", () => {
     ["CO with Keycloak", coKeycloak],
     ["DC", configFor("dc")],
     ["DC with a stray CO_SIGN_IN", configFor("dc", "mycolorado")],
+    ["the demo with a stray CO_SIGN_IN", configFor("demo", "mycolorado")],
   ] as const) {
     it(`holds back the MyColorado client keys for ${mode}, and does not report them as unlisted`, () => {
       const routed = routeSecrets(valuesFor(myColoradoDopplerKeys), [config]);
@@ -147,6 +149,38 @@ describe("routeSecrets", () => {
       assert.deepEqual(routed.notForwarded, []);
     });
   }
+
+  it("forwards a mode's keys when any state in the graph is in that mode", () => {
+    const routed = routeSecrets(valuesFor(myColoradoDopplerKeys), [
+      configFor("dc", "mycolorado", ["dc", "co"]),
+      configFor("co", "mycolorado", ["dc", "co"]),
+    ]);
+    assert.deepEqual(routed.api.map((secret) => secret.appKey), myColoradoAppKeys);
+  });
+});
+
+describe("secretsForState", () => {
+  const graph = ["dc", "co"] as const;
+  const dcInGraph = configFor("dc", "mycolorado", graph);
+  const coInGraph = configFor("co", "mycolorado", graph);
+  const routed = routeSecrets(valuesFor(allDopplerKeys), [dcInGraph, coInGraph]);
+
+  it("gives the MyColorado client keys to the state that signs in with MyColorado", () => {
+    const appKeys = secretsForState(routed, coInGraph).api.map((secret) => secret.appKey);
+    for (const key of myColoradoAppKeys) {
+      assert.ok(appKeys.includes(key), `${key} must reach CO`);
+    }
+  });
+
+  it("keeps them from another state in the same graph, and leaves its other secrets alone", () => {
+    const dcSecrets = secretsForState(routed, dcInGraph);
+    const appKeys = dcSecrets.api.map((secret) => secret.appKey);
+    for (const key of myColoradoAppKeys) {
+      assert.ok(!appKeys.includes(key), `${key} must not reach DC`);
+    }
+    assert.ok(appKeys.includes("JwtSettings__SecretKey"));
+    assert.deepEqual(dcSecrets.web, routed.web);
+  });
 });
 
 describe("assertSignInSecrets", () => {

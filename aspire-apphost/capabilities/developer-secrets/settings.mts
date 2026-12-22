@@ -24,6 +24,16 @@ async function toSettings(
   return settings;
 }
 
+/** The settings of one state's secrets, from the parameters the graph made once. */
+export function settingsForState(
+  settings: DeveloperSecretSettings,
+  stateSecrets: RoutedSecrets,
+): DeveloperSecretSettings {
+  const keys = new Set([...stateSecrets.api, ...stateSecrets.web].map((secret) => secret.appKey));
+  const keep = (setting: ConfigSetting): boolean => keys.has(setting.key);
+  return { api: settings.api.filter(keep), web: settings.web.filter(keep) };
+}
+
 export async function developerSecretSettings(
   builder: DistributedApplicationBuilder,
   routed: RoutedSecrets,
