@@ -87,7 +87,7 @@ We're colleagues working together. Neither of us is afraid to admit we don't kno
 - This project uses Swashbuckle to auto-generate OpenAPI docs from controller attributes. When adding or changing API endpoints, ensure controller actions have appropriate route, HTTP method, and response type attributes so the generated spec stays accurate.
 ### 3. Design for deployment
 Our government partners require containers that pass security review. Every Dockerfile and `compose.yaml` change must follow these standards:
-- Multi-stage builds with slim base images (e.g., `node:24-alpine`). Run as a non-root user.
+- Multi-stage builds. The deployed API and Web images use Docker Hardened Images (`dhi.io`) for every stage, run as a non-root user, and have no shell or package manager in the runtime stage. Other images use slim base images (e.g., `node:24-alpine`) and a non-root user.
 - Externalize all configuration via environment variables or feature flags. Load secrets from Docker secret files (`/run/secrets`) or environment variables — NEVER hardcode in the image.
 ### 4. Write for handoff
 - Write code assuming the state government partner agency will maintain it without us.

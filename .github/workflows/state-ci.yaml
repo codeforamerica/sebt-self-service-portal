@@ -356,7 +356,8 @@ jobs:
     needs: [changes]
     runs-on: ubuntu-latest
     env:
-      RUN_IMAGES: ${{ needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' }}
+      # Dependabot runs read only Dependabot secrets, so the dhi.io login would fail.
+      RUN_IMAGES: ${{ (needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true') && github.event.pull_request.user.login != 'dependabot[bot]' }}
 
     steps:
       - name: Checkout code
@@ -380,6 +381,14 @@ jobs:
           mkdir -p apps/portal/src/SEBT.Portal.Api/plugins-co
           cp apps/connectors/co/src/SEBT.Portal.StatePlugins.CO/bin/Release/net10.0/publish/*.dll \
             apps/portal/src/SEBT.Portal.Api/plugins-co/
+
+      - name: Log in to Docker Hardened Images
+        if: env.RUN_IMAGES == 'true'
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: dhi.io
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_READONLY_TOKEN }}
 
       - name: Build API image
         if: env.RUN_IMAGES == 'true'
