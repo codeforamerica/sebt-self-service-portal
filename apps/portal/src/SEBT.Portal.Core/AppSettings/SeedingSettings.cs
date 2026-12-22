@@ -31,6 +31,13 @@ public class SeedingSettings : IHaveConfigSectionName
     public bool Enabled { get; set; }
 
     /// <summary>
+    /// When true, startup deletes every user (and their cascaded data) before re-seeding,
+    /// including users adopted by an identity provider. For disposable demo databases only; startup fails in Production.
+    /// Default: false.
+    /// </summary>
+    public bool ClearDataOnStartup { get; set; }
+
+    /// <summary>
     /// When true, exposes local/CI-only diagnostic endpoints such as
     /// <c>POST /api/dev/seed/reseed/{scenarioName}</c>.
     /// Default: false. Enable only for localhost and CI; never on deployed hosts,
@@ -39,10 +46,17 @@ public class SeedingSettings : IHaveConfigSectionName
     public bool EnableDevEndpoints { get; set; }
 
     /// <summary>
-    /// The state code (e.g., "dc", "co") from the STATE environment variable.
-    /// Used to conditionally seed state-specific scenarios.
+    /// Scenario sets to seed and mock. Values are <see cref="SeedScenarioSets"/> names
+    /// such as <c>core</c> and <c>card-status</c>. Empty includes every set.
     /// </summary>
-    public string? State { get; set; }
+    public string[] ScenarioSets { get; set; } = [];
+
+    /// <summary>
+    /// Whether <paramref name="scenario"/> is in <see cref="ScenarioSets"/>.
+    /// An empty <see cref="ScenarioSets"/> includes every persona.
+    /// </summary>
+    public bool IncludesScenario(SeedScenario scenario) =>
+        SeedScenarioSets.Includes(SeedScenarioSets.Resolve(ScenarioSets), scenario);
 
     /// <summary>
     /// Constructs a full email address from a scenario name using the configured pattern.

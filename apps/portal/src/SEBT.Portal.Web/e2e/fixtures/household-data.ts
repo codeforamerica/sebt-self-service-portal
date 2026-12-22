@@ -10,6 +10,8 @@
  * Card lifecycle fields live on SummerEbtCase, not Application — see DC-256.
  */
 
+import { getStateConfig } from '@sebt/design-system/src/lib/state'
+
 import { currentState, type StateCode } from './state'
 
 /**
@@ -190,7 +192,7 @@ export function makeSummerEbtCase(overrides: SummerEbtCaseOptions = {}): MockSum
 
 // ─── HouseholdData factory ─────────────────────────────────────────────────
 
-const ADDRESS_DEFAULTS: Record<StateCode, MockAddress> = {
+export const ADDRESS_DEFAULTS: Record<StateCode, MockAddress> = {
   dc: {
     streetAddress1: '1350 Pennsylvania Ave NW',
     streetAddress2: 'Suite 400',
@@ -204,8 +206,28 @@ const ADDRESS_DEFAULTS: Record<StateCode, MockAddress> = {
     city: 'Denver',
     state: 'CO',
     postalCode: '80203'
+  },
+  demo: {
+    streetAddress1: '200 E Colfax Ave',
+    streetAddress2: null,
+    city: 'Denver',
+    state: 'CO',
+    postalCode: '80203'
+  },
+  nc: {
+    streetAddress1: '1 E Edenton St',
+    streetAddress2: null,
+    city: 'Raleigh',
+    state: 'NC',
+    postalCode: '27601'
   }
 }
+
+/** Text in the replacement-confirmation heading: the card names the child (DC) or its last four digits (CO). */
+export const REPLACED_CARD_HEADING =
+  getStateConfig(currentState).cardIdentifier === 'cardLastFour'
+    ? 'the card ending in 1234'
+    : 'John Doe card will be sent'
 
 interface HouseholdDataOptions {
   summerEbtCases?: MockSummerEbtCase[]
@@ -245,12 +267,12 @@ export function makeCoLoadedOnlyHousehold(overrides: HouseholdDataOptions = {}):
     allowedActions: CO_LOADED_ONLY_ALLOWED_ACTIONS,
     summerEbtCases: [
       makeSummerEbtCase({
-        summerEBTCaseID: 'SNAP-CO-001',
+        summerEBTCaseID: 'SNAP-LINKED-001',
         childFirstName: 'Sophia',
         childLastName: 'Martinez',
         issuanceType: 3,
         eligibilityType: 'SNAP',
-        ebtCaseNumber: 'SNAP-CO-001',
+        ebtCaseNumber: 'SNAP-LINKED-001',
         allowAddressChange: false,
         allowCardReplacement: false
       })

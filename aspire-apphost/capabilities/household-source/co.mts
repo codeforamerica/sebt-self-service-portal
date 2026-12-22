@@ -31,9 +31,14 @@ const localSettingsFile = resolve(
 export function coHouseholdSettings(hasLocalSettings: boolean): ConfigSetting[] {
   const settings: ConfigSetting[] = [
     {
-      key: "Seeding__State",
-      value: "co",
-      why: "Tells the seed which state to make households for.",
+      key: "Seeding__ScenarioSets__0",
+      value: "core",
+      why: "Loads the baseline personas. Card status is a separate set.",
+    },
+    {
+      key: "Seeding__ScenarioSets__1",
+      value: "card-status",
+      why: "Loads the frozen, undeliverable, active, and related card personas.",
     },
     // appsettings.co.example.json sets Phone, and the base appsettings.json sets
     // Email. Email cannot resolve after an OIDC login, because that login stores a

@@ -1535,27 +1535,6 @@
       "count": 1
     },
     {
-      "rule": "ai-slop/csharp-null-forgiving",
-      "engine": "ai-slop",
-      "file": "apps/portal/src/SEBT.Portal.UseCases/Household/UpdateAddress/UpdateAddressCommandHandler.cs",
-      "fingerprint": "9b3ad4617c80e734",
-      "count": 1
-    },
-    {
-      "rule": "ai-slop/csharp-null-forgiving",
-      "engine": "ai-slop",
-      "file": "apps/portal/src/SEBT.Portal.UseCases/Household/UpdateAddress/UpdateAddressCommandHandler.cs",
-      "fingerprint": "aa28ac5746624eb7",
-      "count": 1
-    },
-    {
-      "rule": "ai-slop/csharp-null-forgiving",
-      "engine": "ai-slop",
-      "file": "apps/portal/src/SEBT.Portal.UseCases/Household/UpdateAddress/UpdateAddressCommandHandler.cs",
-      "fingerprint": "f35dd2d29fd59ffb",
-      "count": 1
-    },
-    {
       "rule": "complexity/function-too-long",
       "engine": "code-quality",
       "file": "apps/portal/src/SEBT.Portal.UseCases/Household/UpdateAddress/UpdateAddressCommandHandler.cs",
@@ -1728,13 +1707,6 @@
       "engine": "code-quality",
       "file": "apps/portal/src/SEBT.Portal.Web/package.json",
       "fingerprint": "57dd4711a633790b",
-      "count": 1
-    },
-    {
-      "rule": "knip/devDependencies",
-      "engine": "code-quality",
-      "file": "apps/portal/src/SEBT.Portal.Web/package.json",
-      "fingerprint": "8558488b941a40a0",
       "count": 1
     },
     {
@@ -3292,13 +3264,6 @@
       "count": 1
     },
     {
-      "rule": "knip/dependencies",
-      "engine": "code-quality",
-      "file": "packages/observability/package.json",
-      "fingerprint": "595c3759bf0baf15",
-      "count": 1
-    },
-    {
       "rule": "ai-slop/narrative-comment",
       "engine": "ai-slop",
       "file": "packages/observability/src/config.ts",
@@ -3350,28 +3315,28 @@
     {
       "rule": "ai-slop/narrative-comment",
       "engine": "ai-slop",
-      "file": "tofu/modules/sebt_database/lambda/rotate_db_credentials.py",
+      "file": "tofu/modules/sebt_database_app_user/lambda/rotate_db_credentials.py",
       "fingerprint": "5c4688e3c1ee3aec",
       "count": 1
     },
     {
       "rule": "ai-slop/python-repetitive-dispatch",
       "engine": "ai-slop",
-      "file": "tofu/modules/sebt_database/lambda/rotate_db_credentials.py",
+      "file": "tofu/modules/sebt_database_app_user/lambda/rotate_db_credentials.py",
       "fingerprint": "92f72dde3471d1cf",
       "count": 1
     },
     {
       "rule": "ai-slop/silent-recovery",
       "engine": "ai-slop",
-      "file": "tofu/modules/sebt_database/lambda/rotate_db_credentials.py",
+      "file": "tofu/modules/sebt_database_app_user/lambda/rotate_db_credentials.py",
       "fingerprint": "85b4be696c5303bd",
       "count": 1
     },
     {
       "rule": "python-formatting",
       "engine": "format",
-      "file": "tofu/modules/sebt_database/lambda/rotate_db_credentials.py",
+      "file": "tofu/modules/sebt_database_app_user/lambda/rotate_db_credentials.py",
       "fingerprint": "message:eb8329b770c7842a",
       "count": 1
     },

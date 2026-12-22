@@ -23,17 +23,21 @@ public interface IAddressValidationService
 /// <param name="SuggestedAddress">An alternative address suggested by the validation service, if any.</param>
 /// <param name="ErrorMessage">A user-facing error message if validation failed.</param>
 /// <param name="Reason">The specific reason for the validation outcome (e.g., "blocked", "too_long", "abbreviated").</param>
+/// <param name="MaxStreetAddressLength">The state's street length limit, set only when that limit produced the outcome ("too_long", "abbreviated").</param>
 public record AddressValidationResult(
     bool IsValid,
     Address? NormalizedAddress = null,
     Address? SuggestedAddress = null,
     string? ErrorMessage = null,
-    string? Reason = null)
+    string? Reason = null,
+    int? MaxStreetAddressLength = null)
 {
     public static AddressValidationResult Valid(Address? normalizedAddress = null) =>
         new(true, NormalizedAddress: normalizedAddress);
 
-    public static AddressValidationResult Invalid(string errorMessage, string reason) => new(false, ErrorMessage: errorMessage, Reason: reason);
+    public static AddressValidationResult Invalid(string errorMessage, string reason, int? maxStreetAddressLength = null) =>
+        new(false, ErrorMessage: errorMessage, Reason: reason, MaxStreetAddressLength: maxStreetAddressLength);
 
-    public static AddressValidationResult Suggestion(Address suggested, string reason) => new(false, SuggestedAddress: suggested, Reason: reason);
+    public static AddressValidationResult Suggestion(Address suggested, string reason, int? maxStreetAddressLength = null) =>
+        new(false, SuggestedAddress: suggested, Reason: reason, MaxStreetAddressLength: maxStreetAddressLength);
 }

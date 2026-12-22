@@ -41,8 +41,9 @@ for (const hasLocalSettings of [false, true]) {
   describe(`coHouseholdSettings when hasLocalSettings is ${hasLocalSettings}`, () => {
     const settings = coHouseholdSettings(hasLocalSettings);
 
-    it("seeds Colorado households and looks them up by phone", () => {
-      assert.equal(settingFor(settings, "Seeding__State")?.value, "co");
+    it("seeds the core and card-status personas and looks them up by phone", () => {
+      assert.equal(settingFor(settings, "Seeding__ScenarioSets__0")?.value, "core");
+      assert.equal(settingFor(settings, "Seeding__ScenarioSets__1")?.value, "card-status");
       assert.equal(settingFor(settings, "StateHouseholdId__PreferredHouseholdIdTypes__0")?.value, "Phone");
     });
 

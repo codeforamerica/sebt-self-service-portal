@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using SEBT.Portal.Core.AppSettings;
 using SEBT.Portal.Core.Models.Auth;
+using SEBT.Portal.Core.Models.UserActions;
 using SEBT.Portal.Core.Seeding;
 using SEBT.Portal.Core.Services;
 using SEBT.Portal.Infrastructure.Data;
@@ -203,7 +204,7 @@ public class DatabaseSeederTests : IAsyncLifetime
 
         // Assert
         var users = await context.Users.ToListAsync();
-        Assert.Equal(3, users.Count);
+        Assert.Equal(4, users.Count);
 
         var emails = users.Select(u => TestPortalCryptography.StoredEmailPlaintext(u.Email!)).ToHashSet();
         Assert.Contains("co-loaded@example.com", emails);
@@ -270,9 +271,9 @@ public class DatabaseSeederTests : IAsyncLifetime
         // Act
         await seeder.SeedTestUsersAsync();
 
-        // Assert - Should have 3 users total (1 existing + 2 new)
+        // Assert - Should have 4 users total (1 existing + 3 new)
         var users = await context.Users.ToListAsync();
-        Assert.Equal(3, users.Count);
+        Assert.Equal(4, users.Count);
 
         // Verify the existing user wasn't modified
         var coLoadedUser = await context.Users
@@ -290,7 +291,7 @@ public class DatabaseSeederTests : IAsyncLifetime
         var seeder = CreateSeeder(context);
 
         // Create all test users manually
-        var testEmails = new[] { "co-loaded@example.com", "non-co-loaded@example.com", "not-started@example.com" };
+        var testEmails = new[] { "co-loaded@example.com", "non-co-loaded@example.com", "not-started@example.com", "co-loaded-pending-id-proofing@example.com" };
         foreach (var email in testEmails)
         {
             var user = UserEntityFactory.CreateUserEntity(e =>
@@ -304,9 +305,9 @@ public class DatabaseSeederTests : IAsyncLifetime
         // Act
         await seeder.SeedTestUsersAsync();
 
-        // Assert - Should still only have 3 users
+        // Assert - Should still only have 4 users
         var users = await context.Users.ToListAsync();
-        Assert.Equal(3, users.Count);
+        Assert.Equal(4, users.Count);
     }
 
     [Fact]
@@ -328,9 +329,9 @@ public class DatabaseSeederTests : IAsyncLifetime
         // Act - Should not throw
         await newSeeder.SeedTestUsersAsync();
 
-        // Assert - Should still have 3 users (no duplicates)
+        // Assert - Should still have 4 users (no duplicates)
         var users = await newContext.Users.ToListAsync();
-        Assert.Equal(3, users.Count);
+        Assert.Equal(4, users.Count);
     }
 
     [Fact]
@@ -346,7 +347,7 @@ public class DatabaseSeederTests : IAsyncLifetime
 
         // Assert
         var users = await context.Users.ToListAsync();
-        Assert.Equal(3, users.Count);
+        Assert.Equal(4, users.Count);
 
         var emails = users.Select(u => TestPortalCryptography.StoredEmailPlaintext(u.Email!)).ToHashSet();
         Assert.Contains("co-loaded@example.com", emails);
@@ -356,8 +357,8 @@ public class DatabaseSeederTests : IAsyncLifetime
         // Verify Phone/SnapId/TanfId stored as plaintext; SSN stored as hash
         var coLoaded = users.First(u => u.EmailHash == TestPortalCryptography.FingerprintEmail("co-loaded@example.com") || u.EmailHash == null && u.Email == TestPortalCryptography.NormalizeEmailStrict("co-loaded@example.com"));
         Assert.Equal("8185558439", TestPortalCryptography.PiiSymmetricEncryption.DecryptOrPassThroughLegacy(coLoaded.Phone!));
-        Assert.Equal("SNAP-CO-001", TestPortalCryptography.PiiSymmetricEncryption.DecryptOrPassThroughLegacy(coLoaded.SnapId!));
-        Assert.Equal("TANF-CO-001", TestPortalCryptography.PiiSymmetricEncryption.DecryptOrPassThroughLegacy(coLoaded.TanfId!));
+        Assert.Equal("SNAP-LINKED-001", TestPortalCryptography.PiiSymmetricEncryption.DecryptOrPassThroughLegacy(coLoaded.SnapId!));
+        Assert.Equal("TANF-LINKED-001", TestPortalCryptography.PiiSymmetricEncryption.DecryptOrPassThroughLegacy(coLoaded.TanfId!));
         Assert.NotNull(coLoaded.Ssn);
         Assert.Equal(64, coLoaded.Ssn!.Length);
         Assert.NotEqual("123456789", coLoaded.Ssn);
@@ -386,9 +387,9 @@ public class DatabaseSeederTests : IAsyncLifetime
         // Act
         await seeder.SeedTestUsersAsync();
 
-        // Assert - Should have 3 users total (1 existing + 2 new)
+        // Assert - Should have 4 users total (1 existing + 3 new)
         var users = await context.Users.ToListAsync();
-        Assert.Equal(3, users.Count);
+        Assert.Equal(4, users.Count);
     }
 
     [Fact]
@@ -410,9 +411,9 @@ public class DatabaseSeederTests : IAsyncLifetime
         // Act - Should not throw
         await newSeeder.SeedTestUsersAsync();
 
-        // Assert - Should still have 3 users
+        // Assert - Should still have 4 users
         var users = await newContext.Users.ToListAsync();
-        Assert.Equal(3, users.Count);
+        Assert.Equal(4, users.Count);
     }
 
     [Fact]
@@ -526,6 +527,94 @@ public class DatabaseSeederTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ClearSeededDataAsync_ShouldCascadeDeleteCardReplacementRequestsAndUserActions()
+    {
+        // Arrange
+        using var context = CreateContext();
+        await CleanupDatabaseAsync(context);
+        var seeder = CreateSeeder(context);
+        await seeder.SeedTestUsersAsync();
+
+        var seededUser = await context.Users.FirstAsync();
+        var retainedUser = UserEntityFactory.CreateUserEntity();
+        context.Users.Add(retainedUser);
+        foreach (var owner in new[] { seededUser, retainedUser })
+        {
+            context.CardReplacementRequests.Add(new CardReplacementRequestEntity
+            {
+                HouseholdIdentifierHash = new string('a', 64),
+                CaseIdHash = new string('b', 64),
+                RequestedAt = DateTime.UtcNow,
+                RequestedByUserId = owner.Id
+            });
+            context.UserActions.Add(new UserActionEntity
+            {
+                UserId = owner.Id,
+                Action = UserActionType.RequestCardReplacement,
+                Outcome = UserActionOutcome.Succeeded,
+                CaseId = "ciphertext",
+                CaseIdHash = new string('b', 64)
+            });
+        }
+        await context.SaveChangesAsync();
+
+        // Act
+        await seeder.ClearSeededDataAsync();
+
+        // Assert - only the retained user's rows remain
+        context.ChangeTracker.Clear();
+        var requests = await context.CardReplacementRequests.ToListAsync();
+        Assert.Equal(retainedUser.Id, Assert.Single(requests).RequestedByUserId);
+        var actions = await context.UserActions.ToListAsync();
+        Assert.Equal(retainedUser.Id, Assert.Single(actions).UserId);
+    }
+
+    [Fact]
+    public async Task ClearAllUserDataAsync_ShouldDeleteOidcAdoptedUsersAndTheirCooldownAndActions()
+    {
+        // Arrange - an OIDC-adopted user has no email, only an identity provider id
+        using var context = CreateContext();
+        await CleanupDatabaseAsync(context);
+        var seeder = CreateSeeder(context);
+        await seeder.SeedTestUsersAsync();
+
+        var adoptedUser = UserEntityFactory.CreateUserEntity(e =>
+        {
+            e.Email = null;
+            e.EmailHash = null;
+            e.IdentityProviderUserId = "keycloak-subject-1";
+        });
+        context.Users.Add(adoptedUser);
+        context.CardReplacementRequests.Add(new CardReplacementRequestEntity
+        {
+            HouseholdIdentifierHash = new string('a', 64),
+            CaseIdHash = new string('b', 64),
+            RequestedAt = DateTime.UtcNow,
+            RequestedByUserId = adoptedUser.Id
+        });
+        context.UserActions.Add(new UserActionEntity
+        {
+            UserId = adoptedUser.Id,
+            Action = UserActionType.RequestCardReplacement,
+            Outcome = UserActionOutcome.Succeeded,
+            CaseId = "ciphertext",
+            CaseIdHash = new string('b', 64)
+        });
+        context.UserOptIns.Add(new UserOptInEntity { Email = "unrelated-optin", EmailOptIn = true, DobOptIn = false });
+        await context.SaveChangesAsync();
+
+        // Act
+        await seeder.ClearAllUserDataAsync();
+
+        // Assert
+        context.ChangeTracker.Clear();
+        Assert.Empty(await context.Users.ToListAsync());
+        Assert.Empty(await context.UserOptIns.ToListAsync());
+        Assert.Empty(await context.CardReplacementRequests.ToListAsync());
+        Assert.Empty(await context.UserActions.ToListAsync());
+    }
+
+    [Fact]
     public async Task ClearSeededDataAsync_WhenEmptyDatabase_ShouldNotThrow()
     {
         // Arrange
@@ -580,6 +669,29 @@ public class DatabaseSeederTests : IAsyncLifetime
         Assert.Contains("random@example.com", emails);
         Assert.DoesNotContain("co-loaded@example.com", emails);
         Assert.DoesNotContain("verified@example.com", emails);
+    }
+
+    [Fact]
+    public async Task ClearSeededDataAsync_WhenScenarioSetsNarrowed_DeletesPersonasFromOmittedSets()
+    {
+        using var context = CreateContext();
+        await CleanupDatabaseAsync(context);
+        var settings = new SeedingSettings
+        {
+            EmailPattern = "{0}@example.com",
+            ScenarioSets = [SeedScenarioSets.Core],
+        };
+        var seeder = CreateSeeder(context, settings);
+
+        context.Users.AddRange(
+            UserEntityFactory.CreateUserEntity(e => e.Email = "co-loaded@example.com"),
+            UserEntityFactory.CreateUserEntity(e => e.Email = "summer-active@example.com"),
+            UserEntityFactory.CreateUserEntity(e => e.Email = "co-frozen@example.com"));
+        await context.SaveChangesAsync();
+
+        await seeder.ClearSeededDataAsync();
+
+        Assert.Empty(await context.Users.ToListAsync());
     }
 
     [Fact]
@@ -663,9 +775,9 @@ public class DatabaseSeederTests : IAsyncLifetime
         // Act
         await seeder.SeedTestUsersAsync();
 
-        // Assert - 3 from custom pattern
+        // Assert - 4 from custom pattern
         var users = await context.Users.ToListAsync();
-        Assert.Equal(3, users.Count);
+        Assert.Equal(4, users.Count);
 
         var emails = users.Select(u => TestPortalCryptography.StoredEmailPlaintext(u.Email!)).ToHashSet();
         Assert.Contains("sebt.dc+co-loaded@codeforamerica.org", emails);
@@ -687,7 +799,11 @@ public class DatabaseSeederTests : IAsyncLifetime
         // Arrange
         using var context = CreateContext();
         await CleanupDatabaseAsync(context);
-        var settings = new SeedingSettings { EmailPattern = "sebt.co+{0}@codeforamerica.org" };
+        var settings = new SeedingSettings
+        {
+            EmailPattern = "sebt.co+{0}@codeforamerica.org",
+            ScenarioSets = [SeedScenarioSets.Core, SeedScenarioSets.CardStatus],
+        };
         var seeder = CreateSeeder(context, settings);
 
         // Act
@@ -695,7 +811,8 @@ public class DatabaseSeederTests : IAsyncLifetime
 
         // Assert
         var users = await context.Users.ToListAsync();
-        Assert.Equal(20, users.Count);
+        // 15 core personas + 9 card-status personas.
+        Assert.Equal(24, users.Count);
 
         var emails = users.Select(u => TestPortalCryptography.StoredEmailPlaintext(u.Email!)).ToHashSet();
         Assert.Contains("sebt.co+co-loaded@codeforamerica.org", emails);
@@ -707,7 +824,13 @@ public class DatabaseSeederTests : IAsyncLifetime
         Assert.Contains("sebt.co+co-notactivated@codeforamerica.org", emails);
         Assert.Contains("sebt.co+co-deactivatedbystate@codeforamerica.org", emails);
         Assert.Contains("sebt.co+co-active@codeforamerica.org", emails);
+        Assert.Contains("sebt.co+co-damaged@codeforamerica.org", emails);
+        Assert.Contains("sebt.co+co-stolen@codeforamerica.org", emails);
+        Assert.Contains("sebt.co+co-lost@codeforamerica.org", emails);
+        Assert.Contains("sebt.co+co-processed@codeforamerica.org", emails);
         Assert.Contains("sebt.co+name-casing@codeforamerica.org", emails);
+        Assert.DoesNotContain("sebt.co+summer-active@codeforamerica.org", emails);
+        Assert.DoesNotContain("sebt.co+dc-mixed@codeforamerica.org", emails);
     }
 
     [Fact]
@@ -715,7 +838,7 @@ public class DatabaseSeederTests : IAsyncLifetime
     {
         using var context = CreateContext();
         await CleanupDatabaseAsync(context);
-        var settings = new SeedingSettings { EmailPattern = "{0}@example.com", State = "dc" };
+        var settings = new SeedingSettings { EmailPattern = "{0}@example.com" };
         var seeder = CreateSeeder(context, settings);
 
         await seeder.SeedTestUsersAsync(useMockHouseholdData: true);
@@ -730,11 +853,11 @@ public class DatabaseSeederTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task SeedTestUsersAsync_WithMockHouseholdData_AndStateDc_ShouldSeedCoLoadedPendingIdProofingUser()
+    public async Task SeedTestUsersAsync_WithMockHouseholdData_ShouldSeedCoLoadedPendingIdProofingUser()
     {
         using var context = CreateContext();
         await CleanupDatabaseAsync(context);
-        var settings = new SeedingSettings { EmailPattern = "{0}@example.com", State = "dc" };
+        var settings = new SeedingSettings { EmailPattern = "{0}@example.com" };
         var seeder = CreateSeeder(context, settings);
 
         await seeder.SeedTestUsersAsync(useMockHouseholdData: true);
@@ -758,7 +881,7 @@ public class DatabaseSeederTests : IAsyncLifetime
     {
         using var context = CreateContext();
         await CleanupDatabaseAsync(context);
-        var settings = new SeedingSettings { EmailPattern = "{0}@example.com", State = "dc" };
+        var settings = new SeedingSettings { EmailPattern = "{0}@example.com" };
         var seeder = CreateSeeder(context, settings);
 
         await seeder.SeedTestUsersAsync(useMockHouseholdData: true);
@@ -802,11 +925,11 @@ public class DatabaseSeederTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task SeedTestUsersAsync_WithMockHouseholdData_AndStateDc_NoIal0Or1UserHasIdProofingCompletedAt()
+    public async Task SeedTestUsersAsync_WithMockHouseholdData_NoIal0Or1UserHasIdProofingCompletedAt()
     {
         using var context = CreateContext();
         await CleanupDatabaseAsync(context);
-        var settings = new SeedingSettings { EmailPattern = "{0}@example.com", State = "dc" };
+        var settings = new SeedingSettings { EmailPattern = "{0}@example.com" };
         var seeder = CreateSeeder(context, settings);
 
         await seeder.SeedTestUsersAsync(useMockHouseholdData: true);

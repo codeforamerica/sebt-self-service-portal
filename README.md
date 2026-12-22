@@ -117,6 +117,8 @@ cd sebt-portal-workspace/sebt-self-service-portal
 pnpm aspire:dc      #  to start the DC enrollment checker and portal
 # OR
 pnpm aspire:co      #  to start the Colorado enrollment checker and portal
+# OR
+pnpm aspire:all     #  to start the enrollment checker and portal for every supported state
 ```
 
 ### 4. Access Aspire dashboard
@@ -166,8 +168,8 @@ The DC connector is a private repository. If you cannot access it, the script wi
     - To use CBMS UAT, set `FeatureManagement:use_mock_household_data` and `FeatureManagement:use_mock_cbms_responses` to `false`. The CBMS credentials come from [Doppler](#using-doppler-with-aspire), or from the `Cbms` section of the file.
     - `DevelopmentPhoneOverride:Phone` picks which CBMS test account's data loads, for example `7198004382` for largefamily2.
     - With the connector's saved responses (`use_mock_cbms_responses: true` and `use_mock_household_data: false`), Keycloak users get no household unless the phone override is set to one of the phones in `apps/connectors/co/src/SEBT.Portal.StatePlugins.CO.CbmsApi/TestData/CbmsMocks/mock-manifest.json`.
-- Aspire selects the host ports for each run, so the URL you use to access the portal and enrollment checker may vary each time you restart
-- The API does not have hot reloading, so after you change C# code, run `aspire resource api rebuild`. The portal web and enrollment checker web applications keep hot reload from their own development servers.
+- Aspire selects the host ports for each run, so the URL you use to access the portal and enrollment checker may vary each time you restart. Only `pnpm aspire:all` uses state-specific portal hostnames such as `dc.localhost` and `co.localhost`. Use the dashboard links for the current ports.
+- The API does not have hot reloading. After changing C# code, run `aspire resource api rebuild` in a single-state graph. With `pnpm aspire:all`, use the state-specific API resource name, such as `aspire resource dc-api rebuild`. The portal keeps hot reload in every mode. The enrollment checker has hot reload with `pnpm aspire:dc` or `pnpm aspire:co`. With `pnpm aspire:all`, the checker builds before it starts, so edits require a fresh build.
 - To control just one resource, run `aspire resource <name> stop`, `start`, or `rebuild`. The other running resources will not be affected
 - Currently, running the Colorado app with Aspire only supports Keycloak for the login, not MyColorado OIDC. Read the [Keycloak guide](./docs/development/keycloak-oidc.md) for info about users and passwords. To use MyColorado, please follow the manual install steps below.
 

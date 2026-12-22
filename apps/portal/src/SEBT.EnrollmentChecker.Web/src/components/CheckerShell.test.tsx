@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { usePageFocusState } from '@sebt/design-system/src/components/ui/PageFocusProvider'
+
 import { CheckerShell } from './CheckerShell'
 
 const mockPathname = vi.fn(() => '/')
@@ -20,8 +22,8 @@ vi.mock('@/components/SeasonGate', () => ({
   SeasonGate: ({ children }: { children: React.ReactNode }) => <>{children}</>
 }))
 
-vi.mock('@/features/maintenance', () => ({
-  MaintenanceBanner: () => <div data-testid="maintenance-banner" />
+vi.mock('@/components/SitewideBanner', () => ({
+  SitewideBanner: () => <div data-testid="sitewide-banner" />
 }))
 
 vi.mock('@sebt/design-system/src/components/layout/Header', () => ({
@@ -53,14 +55,14 @@ describe('CheckerShell', () => {
     )
 
     expect(screen.getByTestId('skip-nav')).toBeInTheDocument()
-    expect(screen.getByTestId('maintenance-banner')).toBeInTheDocument()
+    expect(screen.getByTestId('sitewide-banner')).toBeInTheDocument()
     expect(screen.getByTestId('site-header')).toBeInTheDocument()
     expect(screen.getByTestId('help-section')).toBeInTheDocument()
     expect(screen.getByTestId('site-footer')).toBeInTheDocument()
     expect(screen.getByText('Checker page')).toBeInTheDocument()
   })
 
-  it('keeps full chrome on the outage route but drops the maintenance banner', () => {
+  it('keeps full chrome on the outage route but drops the sitewide banner', () => {
     mockPathname.mockReturnValue('/outage')
 
     render(
@@ -72,7 +74,34 @@ describe('CheckerShell', () => {
     expect(screen.getByTestId('site-header')).toBeInTheDocument()
     expect(screen.getByTestId('help-section')).toBeInTheDocument()
     expect(screen.getByTestId('site-footer')).toBeInTheDocument()
-    expect(screen.queryByTestId('maintenance-banner')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('sitewide-banner')).not.toBeInTheDocument()
     expect(screen.getByText('Outage page')).toBeInTheDocument()
+  })
+})
+
+describe('CheckerShell page focus', () => {
+  function FocusProbe() {
+    const state = usePageFocusState()
+    return <div>{state ? 'focus state provided' : 'focus state missing'}</div>
+  }
+
+  it('makes the main landmark a programmatic focus target for the skip link', () => {
+    render(
+      <CheckerShell state="co">
+        <div>Checker page</div>
+      </CheckerShell>
+    )
+
+    expect(document.getElementById('main-content')).toHaveAttribute('tabindex', '-1')
+  })
+
+  it('provides page focus state to the routed content', () => {
+    render(
+      <CheckerShell state="co">
+        <FocusProbe />
+      </CheckerShell>
+    )
+
+    expect(screen.getByText('focus state provided')).toBeInTheDocument()
   })
 })

@@ -36,4 +36,31 @@ public class SeedingSettingsTests
 
         Assert.Equal("verified@example.com", settings.BuildEmail(SeedScenarios.Verified.Name));
     }
+
+    [Fact]
+    public void IncludesScenario_WhenSetsEmpty_IncludesEveryPersona()
+    {
+        var settings = new SeedingSettings();
+
+        Assert.All(SeedScenarios.AllScenarios, scenario => Assert.True(settings.IncludesScenario(scenario)));
+    }
+
+    [Fact]
+    public void IncludesScenario_WhenSetListed_IncludesOnlyThatSet()
+    {
+        var settings = new SeedingSettings { ScenarioSets = [SeedScenarioSets.CardStatus] };
+
+        Assert.True(settings.IncludesScenario(SeedScenarios.CardFrozen));
+        Assert.False(settings.IncludesScenario(SeedScenarios.CoLoaded));
+        Assert.False(settings.IncludesScenario(SeedScenarios.SummerActive));
+    }
+
+    [Fact]
+    public void IncludesScenario_WhenSetUnknown_Throws()
+    {
+        var settings = new SeedingSettings { ScenarioSets = ["not-a-set"] };
+
+        var ex = Assert.Throws<InvalidOperationException>(() => settings.IncludesScenario(SeedScenarios.CoLoaded));
+        Assert.Contains("not-a-set", ex.Message);
+    }
 }

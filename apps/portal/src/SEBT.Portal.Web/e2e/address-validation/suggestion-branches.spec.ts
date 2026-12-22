@@ -4,17 +4,53 @@ import { fillAndSubmitAddressForm } from '../fixtures/address-form'
 import { setupApiRoutes } from '../fixtures/api-routes'
 import { injectAuth } from '../fixtures/auth'
 import { makeHouseholdData } from '../fixtures/household-data'
-import { currentState } from '../fixtures/state'
+import { forCurrentState, type StateCode } from '../fixtures/state'
 
-const ENTERED =
-  currentState === 'co'
-    ? { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' }
-    : { street: '456 Oak Avenue NW', city: 'Washington', state: 'DC', zip: '20002' }
+const ENTERED_BY_STATE: Record<
+  StateCode,
+  { street: string; city: string; state: string; zip: string }
+> = {
+  dc: { street: '456 Oak Avenue NW', city: 'Washington', state: 'DC', zip: '20002' },
+  co: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' },
+  demo: { street: '200 E Colfax Ave', city: 'Denver', state: 'CO', zip: '80203' },
+  nc: { street: '1 E Edenton St', city: 'Raleigh', state: 'NC', zip: '27601' }
+}
+const ENTERED = forCurrentState(ENTERED_BY_STATE)
 
-const SUGGESTED =
-  currentState === 'co'
-    ? { streetAddress1: '200 East Colfax Avenue', streetAddress2: null, city: 'Denver', state: 'CO', postalCode: '80203-1716' }
-    : { streetAddress1: '456 Oak Ave NW', streetAddress2: null, city: 'Washington', state: 'DC', postalCode: '20002-1122' }
+const SUGGESTED_BY_STATE: Record<
+  StateCode,
+  { streetAddress1: string; streetAddress2: null; city: string; state: string; postalCode: string }
+> = {
+  dc: {
+    streetAddress1: '456 Oak Ave NW',
+    streetAddress2: null,
+    city: 'Washington',
+    state: 'DC',
+    postalCode: '20002-1122'
+  },
+  co: {
+    streetAddress1: '200 East Colfax Avenue',
+    streetAddress2: null,
+    city: 'Denver',
+    state: 'CO',
+    postalCode: '80203-1716'
+  },
+  demo: {
+    streetAddress1: '200 East Colfax Avenue',
+    streetAddress2: null,
+    city: 'Denver',
+    state: 'CO',
+    postalCode: '80203-1716'
+  },
+  nc: {
+    streetAddress1: '1 East Edenton Street',
+    streetAddress2: null,
+    city: 'Raleigh',
+    state: 'NC',
+    postalCode: '27601-1004'
+  }
+}
+const SUGGESTED = forCurrentState(SUGGESTED_BY_STATE)
 
 /**
  * Registers a PUT /household/address handler where the first submit returns a
@@ -22,7 +58,14 @@ const SUGGESTED =
  * succeeds. Registered after setupApiRoutes so it wins over the fixture's
  * static address handler. Returns the recorded follow-up request bodies.
  */
-async function mockSuggestionThenValid(page: Page): Promise<Array<Record<string, unknown>>> {
+async function mockSuggestionThenValid(
+  page: Page,
+  firstAnswer: Record<string, unknown> = {
+    status: 'suggestion',
+    reason: 'suggested',
+    suggestedAddress: SUGGESTED
+  }
+): Promise<Array<Record<string, unknown>>> {
   const followUpBodies: Array<Record<string, unknown>> = []
   let puts = 0
   await page.route('**/api/household/address*', (route: Route) => {
@@ -36,7 +79,7 @@ async function mockSuggestionThenValid(page: Page): Promise<Array<Record<string,
       return route.fulfill({
         status: 422,
         contentType: 'application/json',
-        body: JSON.stringify({ status: 'suggestion', reason: 'suggested', suggestedAddress: SUGGESTED })
+        body: JSON.stringify(firstAnswer)
       })
     }
     followUpBodies.push(route.request().postDataJSON() as Record<string, unknown>)
@@ -92,6 +135,29 @@ test.describe('Address suggestion branches', () => {
     expect(followUps).toHaveLength(1)
     expect(followUps[0]).toMatchObject({
       streetAddress1: ENTERED.street,
+      acceptEnteredAddress: true
+    })
+  })
+
+  test('accepting a shortened street resubmits it with acceptEnteredAddress', async ({ page }) => {
+    const followUps = await mockSuggestionThenValid(page, {
+      status: 'suggestion',
+      reason: 'abbreviated',
+      suggestedAddress: SUGGESTED,
+      maxStreetAddressLength: 30
+    })
+
+    await page.goto('/profile/address')
+    await fillAndSubmitAddressForm(page, ENTERED)
+
+    await page.waitForURL('**/profile/address/suggested-address')
+    await expect(page.locator('#address-suggested')).toBeChecked()
+    await page.getByRole('button', { name: 'Continue' }).click()
+
+    await page.waitForURL('**/profile/address/replacement-cards')
+    expect(followUps).toHaveLength(1)
+    expect(followUps[0]).toMatchObject({
+      streetAddress1: SUGGESTED.streetAddress1,
       acceptEnteredAddress: true
     })
   })

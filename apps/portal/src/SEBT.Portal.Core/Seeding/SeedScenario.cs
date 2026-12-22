@@ -3,7 +3,8 @@ using SEBT.Portal.Core.Models.Auth;
 namespace SEBT.Portal.Core.Seeding;
 
 /// <summary>
-/// Defines a seed scenario with its name and IAL level.
-/// The name is used with <see cref="AppSettings.SeedingSettings.BuildEmail"/> to construct emails.
+/// A seed persona. <see cref="Name"/> is the email local-part passed to
+/// <see cref="AppSettings.SeedingSettings.BuildEmail"/>. <see cref="Set"/> is a
+/// <see cref="SeedScenarioSets"/> value selected by <c>Seeding:ScenarioSets</c>.
 /// </summary>
-public record SeedScenario(string Name, UserIalLevel IalLevel);
+public record SeedScenario(string Name, UserIalLevel IalLevel, string Set);
