@@ -1,5 +1,13 @@
 **/.dockerignore
-**/.env
+**/.env*
+**/*.pem
+**/*.pfx
+**/*.p12
+**/*.key
+**/*.tfstate
+**/*.tfstate.*
+**/.terraform
+**/.claude
 **/.git
 **/.gitignore
 **/.project

@@ -1,7 +1,10 @@
 # API-only image for production (ECS). Web is a separate Next.js service.
 # For local dev with API+frontend combined, use the root Dockerfile.
+#
+# Base images are Docker Hardened Images, pinned by tag so builds pick up patches.
+# Run `docker login dhi.io` before building locally.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM dhi.io/dotnet:10-sdk AS build
 ARG BUILD_CONFIGURATION=Release
 # deploy-ecr.yaml passes --build-arg CI=true; RestoreLockedMode in Directory.Build.props
 # keys off $(CI), so the image restores the exact committed lockfile versions or fails.
@@ -52,13 +55,14 @@ RUN dotnet publish apps/portal/src/SEBT.Portal.Api/SEBT.Portal.Api.csproj \
     /p:BuildFrontend=false \
     /p:GeneratePackageOnBuild=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+# Runtime has no shell or package manager and defaults to nonroot (UID 65532),
+# so no USER instruction.
+FROM dhi.io/aspnetcore:10 AS final
 WORKDIR /app
 EXPOSE 8080
 EXPOSE 8081
 
-# Run as the image's built-in non-root user (mirrors the root local-dev Dockerfile).
-USER $APP_UID
-COPY --chown=$APP_UID:$APP_UID --from=build /app/publish .
+COPY --from=build /app/publish .
 
+# No HEALTHCHECK: the runtime has no shell or curl; the load balancer checks health.
 ENTRYPOINT ["dotnet", "SEBT.Portal.Api.dll"]

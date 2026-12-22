@@ -157,6 +157,13 @@ jobs:
       - name: Login to Amazon ECR
         uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
 
+      - name: Log in to Docker Hardened Images
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: dhi.io
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_READONLY_TOKEN }}
+
       - name: Build and push API image
         env:
           IMAGE_TAG: ${{ steps.tag.outputs.tag }}
@@ -164,6 +171,8 @@ jobs:
         run: |
           docker build \
             --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
             -f apps/portal/src/SEBT.Portal.Api/Dockerfile \
             -t "${ECR_API_REPOSITORY_URL}:${IMAGE_TAG}" \
             .
@@ -177,8 +186,11 @@ jobs:
         # config are read at request time from the task definition, which the
         # preview deploy clones from dev-co.
         run: |
+          # No attestations: Inspector did not scan the image index they add on DHI layers.
           docker build \
             --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
             -f apps/portal/src/SEBT.Portal.Web/Dockerfile \
             --build-arg NEXT_PUBLIC_BUILD_SHA="$(git rev-parse HEAD)" \
             -t "${ECR_WEB_REPOSITORY_URL}:${IMAGE_TAG}" \
