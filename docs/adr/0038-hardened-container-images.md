@@ -52,10 +52,9 @@ Inspector did not scan the first DHI-based images we pushed: ECR reported `UNSUP
 | Images deployed before this change (non-DHI base)        | gzip            | index + attestation  | scanned |
 | DHI image, attestations off, layers forced to gzip       | gzip            | single manifest      | scanned |
 | DHI image, attestations off, zstd layers kept            | zstd and gzip   | single manifest      | scanned |
-| `cj-petition-generator`, newest image (DHI base)         | zstd and gzip   | single manifest      | scanned |
 | CI push (`docker build`, then `docker push`), attestations off | zstd and gzip | single Docker v2 manifest | not scanned (`UNSUPPORTED_IMAGE`) |
 
-Single OCI manifests with zstd layers scanned when pushed from a local containerd image store and from `cj-petition-generator`. The CI path pushes a Docker v2 manifest that labels zstd layers, and Inspector did not scan it. Whether the Docker v2 manifest type or the zstd labels alone cause the rejection was not isolated, so forcing gzip is the fix we know works. An index with gzip layers on a DHI base was not tested. The shared `ecr-build-push.yaml` turns attestations off by default for the same reason.
+Single OCI manifests with zstd layers scanned when pushed from a local containerd image store The CI path pushes a Docker v2 manifest that labels zstd layers, and Inspector did not scan it. Whether the Docker v2 manifest type or the zstd labels alone cause the rejection was not isolated, so forcing gzip is the fix we know works. An index with gzip layers on a DHI base was not tested. The shared `ecr-build-push.yaml` turns attestations off by default for the same reason.
 
 The builds that are pushed to ECR (`deploy-ecr.yaml`, `publish-images.yaml`, `preview-co.yaml`) pass `--provenance=false --sbom=false --output type=docker,compression=gzip,force-compression=true` to `docker build`, which pushes a single manifest with gzip layers. The cost is that these images carry no provenance or SBOM attestations, and the build recompresses DHI's zstd base layers.
 
@@ -117,4 +116,3 @@ Also unchanged: the root local-dev `Dockerfile`, `docker/weblate`, `docker/keycl
 - [0022 Multi-state plugin approach](0022-multi-state-plugin-approach.md)
 - [0023 Runtime client config](0023-runtime-client-config.md)
 - [Docker Hardened Images](https://docs.docker.com/dhi/)
-- `codeforamerica/cj-petition-generator`, which builds on DHI and pushes through the shared `ecr-build-push.yaml`
