@@ -83,7 +83,7 @@ public class AddressValidationDataSettingsValidatorTests : IDisposable
 
         Assert.True(result.Failed);
         Assert.Contains("AddressValidationData:BlockedAddressFilePath", result.FailureMessage);
-        Assert.Contains($"'{Path.Combine(_contentRoot, filePath)}'", result.FailureMessage);
+        Assert.Contains($"'{Path.GetFullPath(filePath, _contentRoot)}'", result.FailureMessage);
     }
 
     [Theory]
