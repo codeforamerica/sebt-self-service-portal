@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { describe, it } from "node:test";
 
 import type { ConfigSetting } from "../requirements.mjs";
-import { coHouseholdMessage, coHouseholdSettings } from "./co.mjs";
+import { coHouseholdMessage, coHouseholdSettings } from "./co-settings.mjs";
 
 const phoneOverrideKey = "DevelopmentPhoneOverride__Phone";
 
