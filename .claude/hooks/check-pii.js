@@ -59,9 +59,10 @@ if (!content) {
 const findings = [];
 
 // --- Email addresses --------------------------------------------------------
-// Pattern: wrannaman/redactpii-node — tightened domain part vs. solvvy original
+// Pattern: wrannaman/redactpii-node — tightened domain part vs. solvvy original.
+// The top-level label must start with a letter, so npm package@version pins don't read as emails.
 const EMAIL_RE =
-  /([a-z0-9_\-.+]+)@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/gi;
+  /([a-z0-9_\-.+]+)@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z](?:[a-z0-9-]*[a-z0-9])?/gi;
 
 // Domains that appear in test fixtures, commit trailers, and example code
 const SAFE_EMAIL_RE =
