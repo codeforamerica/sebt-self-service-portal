@@ -5,7 +5,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { resolveStateTokens } from './state-token-source.js'
+import { resolveStateStyles, resolveStateTokens } from './state-token-source.js'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const designSystemRoot = resolve(scriptDir, '../..')
@@ -78,6 +78,64 @@ describe('resolveStateTokens', () => {
 
     expect(() => resolveStateTokens('co', { EXTERNAL_TOKENS_DIR_CO: emptyDir })).toThrow(
       /EXTERNAL_TOKENS_DIR_CO is set, but co\.json was not found/
+    )
+  })
+})
+
+describe('resolveStateStyles', () => {
+  let externalDir
+
+  beforeEach(() => {
+    externalDir = mkdtempSync(join(tmpdir(), 'sebt-external-styles-'))
+    writeFileSync(join(externalDir, '_co.scss'), '.external {}')
+  })
+
+  afterEach(() => {
+    rmSync(externalDir, { recursive: true, force: true })
+  })
+
+  it('uses the in-repo partial when no external directory is configured', () => {
+    expect(resolveStateStyles('co', {})).toEqual({
+      path: join(designSystemRoot, 'design', 'sass', 'states', '_co.scss'),
+      label: 'design/sass/states/_co.scss',
+      external: false
+    })
+  })
+
+  it('returns null for a state with no partial of its own', () => {
+    expect(resolveStateStyles('zz', {})).toBeNull()
+  })
+
+  it('uses the file in EXTERNAL_STYLES_DIR_{STATE} when it is set', () => {
+    expect(resolveStateStyles('co', { EXTERNAL_STYLES_DIR_CO: externalDir })).toEqual({
+      path: join(externalDir, '_co.scss'),
+      label: '$EXTERNAL_STYLES_DIR_CO/_co.scss',
+      external: true
+    })
+  })
+
+  it('only applies a state external directory to that state', () => {
+    expect(resolveStateStyles('dc', { EXTERNAL_STYLES_DIR_CO: externalDir }).external).toBe(false)
+  })
+
+  it('resolves a relative external directory against the repository root', () => {
+    const relativeDir = relative(repoRoot, externalDir)
+
+    expect(resolveStateStyles('co', { EXTERNAL_STYLES_DIR_CO: relativeDir }).path).toBe(
+      join(externalDir, '_co.scss')
+    )
+  })
+
+  it('treats an empty external directory as not configured', () => {
+    expect(resolveStateStyles('co', { EXTERNAL_STYLES_DIR_CO: '' }).external).toBe(false)
+  })
+
+  it('throws, naming the variable, when the external directory has no file for the state', () => {
+    const emptyDir = join(externalDir, 'empty')
+    mkdirSync(emptyDir)
+
+    expect(() => resolveStateStyles('co', { EXTERNAL_STYLES_DIR_CO: emptyDir })).toThrow(
+      /EXTERNAL_STYLES_DIR_CO is set, but _co\.scss was not found/
     )
   })
 })
