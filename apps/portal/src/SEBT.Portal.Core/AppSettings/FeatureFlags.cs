@@ -48,13 +48,18 @@ public static class FeatureFlags
     public const string OutagePageEnabled = "outage_page_enabled";
 
     /// <summary>
-    /// When enabled, the standalone enrollment checker app shows a maintenance banner.
-    /// Banner copy comes from the EnrollmentChecker:MaintenanceBanner:Message per-language
-    /// map (see <see cref="MaintenanceBannerSettings"/>); the checker selects the active
-    /// language's copy client-side. Toggle at runtime via AWS AppConfig; the checker polls
-    /// the enrollment features endpoint, so no checker redeploy is required.
+    /// When enabled, the portal shows a sitewide banner. Copy and type come from the
+    /// SitewideBanner:Portal settings (see <see cref="SitewideBannerSettings"/>); the portal polls
+    /// GET /api/features/sitewide-banner, so toggling via AWS AppConfig needs no redeploy.
     /// </summary>
-    public const string EnableCheckerMaintenanceBanner = "enable_checker_maintenance_banner";
+    public const string EnablePortalSitewideBanner = "enable_portal_sitewide_banner";
+
+    /// <summary>
+    /// When enabled, the standalone enrollment checker app shows a sitewide banner. Copy and type come
+    /// from the SitewideBanner:EnrollmentChecker settings (see <see cref="SitewideBannerSettings"/>);
+    /// the checker polls the enrollment features endpoint, so no checker redeploy is required.
+    /// </summary>
+    public const string EnableCheckerSitewideBanner = "enable_checker_sitewide_banner";
 
     /// <summary>
     /// When enabled, the standalone enrollment checker app shows a sitewide outage page

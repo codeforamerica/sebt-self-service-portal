@@ -673,7 +673,10 @@ GLOBAL - Link Google Translate,!N/A!,!N/A!
 GLOBAL - Link About,!N/A!,!N/A!
 GLOBAL - Link Terms,!N/A!,!N/A!
 GLOBAL - Copyrite,© 2026 State of Colorado,© 2026 Estado de Colorado
-GLOBAL - Alert Sitewide,We are currently experiencing delays in issuing new and replacement cards. Please allow 30 days for your card to arrive before requesting another. We apologize for the inconvenience.,"Actualmente tenemos demoras en la emisión de tarjetas nuevas y de reemplazo. Por favor, espere 30 días para recibir su tarjeta antes de solicitar otra. Disculpe las molestias."
+GLOBAL - Alert Checker,!N/A!,!N/A!
+GLOBAL - Alert Portal,We are currently experiencing delays in issuing new and replacement cards. Please allow 30 days for your card to arrive before requesting another. We apologize for the inconvenience.,"Actualmente tenemos demoras en la emisión de tarjetas nuevas y de reemplazo. Por favor, espere 30 días para recibir su tarjeta antes de solicitar otra. Disculpe las molestias."
+GLOBAL - Alert Label,Site alert,Alerta del sitio
+GLOBAL - Alert Close,Close,Cerrar
 GLOBAL - Alert Beta,This site is currently in beta. Some features may be incomplete or missing.,Este sitio está actualmente en versión beta. Es posible que algunas funciones estén incompletas o no disponibles.
 GLOBAL - Alert Issue Pending,Benefits will be issued in late May. Check back then for details regarding your enrolled children and their Summer EBT cards.,Los beneficios serán emitidos a finales de mayo. Vuelve a revisar el portal en esas fechas para ver los detalles sobre tus niños inscritos y sus tarjetas de Summer EBT.
 GLOBAL - Remove,Remove,Eliminar
