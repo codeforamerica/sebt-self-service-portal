@@ -1,0 +1,46 @@
+# Build context for the API image (SEBT.Portal.Api/Dockerfile).
+# BuildKit uses this file instead of the repo-root .dockerignore for this Dockerfile.
+# Deny everything, then allow only what the Dockerfile COPYs. Keep it in step with its COPY lines.
+*
+!Directory.Build.props
+!nuget.config
+!apps/connectors/state/src/SEBT.Portal.StatesPlugins.Interfaces
+!apps/portal/src/SEBT.Portal.Core
+!apps/portal/src/SEBT.Portal.Infrastructure
+!apps/portal/src/SEBT.Portal.Infrastructure.Seeding
+!apps/portal/src/SEBT.Portal.Infrastructure.StateBackends
+!apps/portal/src/SEBT.Portal.Kernel
+!apps/portal/src/SEBT.Portal.Kernel.AspNetCore
+!apps/portal/src/SEBT.Portal.UseCases
+!apps/portal/src/SEBT.Portal.TestUtilities
+!apps/portal/src/SEBT.Portal.Api
+
+# Never send these, even inside an allowed path.
+**/.env*
+**/*.pem
+**/*.pfx
+**/*.p12
+**/*.key
+**/.git
+**/bin
+**/obj
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.nyc_output
+
+# Tests, mocks and docs are not part of a production build.
+**/*.test.ts
+**/*.test.tsx
+**/*.spec.ts
+**/*.spec.tsx
+**/test-setup.ts
+**/*.stories.tsx
+**/e2e
+**/test
+**/__tests__
+**/__mocks__
+**/mocks
+**/docs
+**/*.md

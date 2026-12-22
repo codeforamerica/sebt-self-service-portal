@@ -1,4 +1,4 @@
-import { execFileSync } from 'child_process'
+import { execFileSync, spawnSync } from 'child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { dirname, join } from 'path'
@@ -204,14 +204,85 @@ describe('output', () => {
     )
     expect(readFileSync(join(dir, '_uswds-state.scss'), 'utf8')).toContain('@forward "states/co";')
   })
+
+  it('inlines the state styles from EXTERNAL_STYLES_DIR_{STATE} when it is set', () => {
+    const dir = makeTempDir()
+    const stylesDir = makeTempDir()
+    writeFileSync(join(stylesDir, '_co.scss'), "@use 'uswds-core' as *;\n.external {}\n")
+
+    execFileSync('node', [join(__dirname, 'generate-sass-tokens.js')], {
+      env: { ...process.env, STATE: 'co', SASS_OUTPUT_DIR: dir, EXTERNAL_STYLES_DIR_CO: stylesDir },
+      stdio: 'pipe'
+    })
+
+    const content = readFileSync(join(dir, '_uswds-state.scss'), 'utf8')
+    expect(content).toContain("@use 'uswds-core' as *;\n.external {}\n")
+    expect(content).not.toContain('@forward')
+    expect(content).toContain('Source: $EXTERNAL_STYLES_DIR_CO/_co.scss')
+  })
+
+  it('fails rather than using the in-repo styles when the external styles file is missing', () => {
+    const dir = makeTempDir()
+
+    const result = spawnSync('node', [join(__dirname, 'generate-sass-tokens.js')], {
+      env: { ...process.env, STATE: 'co', SASS_OUTPUT_DIR: dir, EXTERNAL_STYLES_DIR_CO: dir },
+      encoding: 'utf8'
+    })
+
+    expect(result.status).toBe(1)
+    expect(result.stdout + result.stderr).toContain('EXTERNAL_STYLES_DIR_CO is set, but _co.scss was not found')
+  })
 })
 
 describe('generateStateContent', () => {
-  it('forwards the state partial when the state has one', () => {
-    expect(generateStateContent('co', true)).toContain('@forward "states/co";')
+  it('forwards the in-repo state partial and names its source', () => {
+    const content = generateStateContent('co', {
+      path: '/unused',
+      label: 'design/sass/states/_co.scss',
+      external: false
+    })
+
+    expect(content).toContain('@forward "states/co";')
+    expect(content).toContain('Source: design/sass/states/_co.scss')
   })
 
-  it('emits no rules for a state without a partial', () => {
-    expect(generateStateContent('demo', false)).not.toContain('@forward')
+  it('inlines an external state file, since bundlers refuse files outside the project', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sass-tokens-test-'))
+    try {
+      writeFileSync(join(dir, '_co.scss'), '.external {}\n')
+
+      const content = generateStateContent('co', {
+        path: join(dir, '_co.scss'),
+        label: '$EXTERNAL_STYLES_DIR_CO/_co.scss',
+        external: true
+      })
+
+      expect(content).toContain('.external {}\n')
+      expect(content).not.toContain('@forward')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('drops a byte order mark from an inlined external file', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'sass-tokens-test-'))
+    try {
+      writeFileSync(join(dir, '_co.scss'), '\uFEFF.external {}\n')
+
+      const content = generateStateContent('co', {
+        path: join(dir, '_co.scss'),
+        label: '$EXTERNAL_STYLES_DIR_CO/_co.scss',
+        external: true
+      })
+
+      expect(content).not.toContain('\uFEFF')
+      expect(content).toContain('.external {}\n')
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
+  it('emits no rules for a state without styles', () => {
+    expect(generateStateContent('demo', null)).not.toContain('@forward')
   })
 })

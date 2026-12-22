@@ -225,6 +225,8 @@ You may need to run these steps if you cannot run the setup script / Aspire, or 
   scripts. `engines.pnpm` in `package.json` contains the permitted range.
   - `npm install -g pnpm@10`
 - A container runtime for local development: either [Podman](https://podman.io/docs/installation) or [Docker Desktop](https://www.docker.com/)
+  - Building the deployed API and Web images (`apps/portal/src/SEBT.Portal.Api/Dockerfile` and `apps/portal/src/SEBT.Portal.Web/Dockerfile`) also needs `docker login dhi.io` with Docker Hub credentials that have Docker Hardened Images access. Local development with `docker compose` does not.
+  - Those images have no shell, so `docker exec` into them does not work. See [docs/adr/0038-hardened-container-images.md](./docs/adr/0038-hardened-container-images.md).
 
 ### 2. Clone the repository
 
