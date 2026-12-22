@@ -39,12 +39,12 @@ COPY packages/observability/ ./packages/observability/
 # Copy web workspace
 COPY apps/portal/src/SEBT.Portal.Web/ ./apps/portal/src/SEBT.Portal.Web/
 
-# Install + build web only. .next/cache is created here: the runtime has no shell.
+# Install + build web only. An empty cache directory is created here: the runtime has no shell.
 RUN corepack enable \
   && corepack prepare pnpm@10 --activate \
   && pnpm install --frozen-lockfile \
   && pnpm --dir apps/portal/src/SEBT.Portal.Web build \
-  && mkdir -p apps/portal/src/SEBT.Portal.Web/.next/cache
+  && mkdir -p /workspace/next-cache
 
 # Runtime has no shell or npm and defaults to nonroot (UID 1000, "node").
 FROM dhi.io/node:24 AS runtime
@@ -61,7 +61,7 @@ COPY --from=build /workspace/apps/portal/src/SEBT.Portal.Web/.next/standalone ./
 COPY --from=build /workspace/apps/portal/src/SEBT.Portal.Web/.next/static ./apps/portal/src/SEBT.Portal.Web/.next/static
 COPY --from=build /workspace/apps/portal/src/SEBT.Portal.Web/public ./apps/portal/src/SEBT.Portal.Web/public
 
-COPY --from=build --chown=1000:1000 /workspace/apps/portal/src/SEBT.Portal.Web/.next/cache ./apps/portal/src/SEBT.Portal.Web/.next/cache
+COPY --from=build --chown=1000:1000 /workspace/next-cache ./apps/portal/src/SEBT.Portal.Web/.next/cache
 
 EXPOSE 3000
 
