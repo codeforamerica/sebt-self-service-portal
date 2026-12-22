@@ -70,10 +70,12 @@ jobs:
             BUILD_ARGS+=(--build-arg "NEXT_PUBLIC_DC_CONNECTOR_SHA=${DC_CONNECTOR_SHA}")
           fi
 
+          # Single manifest, gzip layers: Inspector skips attestation indexes and zstd layers (see docs/adr/0038-hardened-container-images.md).
           docker build \
             --platform linux/amd64 \
             --provenance=false \
             --sbom=false \
+            --output type=docker,compression=gzip,force-compression=true \
             -f apps/portal/src/SEBT.Portal.Web/Dockerfile \
             "${BUILD_ARGS[@]}" \
             -t "sebt-portal-web:${IMAGE_TAG}" \
