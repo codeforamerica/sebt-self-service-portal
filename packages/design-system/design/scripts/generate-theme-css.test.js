@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -129,6 +130,34 @@ describe('compileStateTheme', () => {
     expect(existsSync(compiled.workDir)).toBe(false)
     expect(readPartials(sharedSassDir)).toEqual(before)
   })
+})
+
+describe('compileStateTheme with styles from an external directory', () => {
+  const appRoot = resolve(designSystemRoot, '../../apps/portal/src/SEBT.Portal.Web')
+  let stylesDir
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    rmSync(stylesDir, { recursive: true, force: true })
+  })
+
+  it('compiles the state file in EXTERNAL_STYLES_DIR_{STATE} in place of the in-repo partial', () => {
+    stylesDir = mkdtempSync(join(tmpdir(), 'theme-css-external-styles-'))
+    writeFileSync(
+      join(stylesDir, '_co.scss'),
+      "@use 'uswds-core' as *;\n[data-state='co'] .external-marker { color: color('black'); }\n"
+    )
+    vi.stubEnv('EXTERNAL_STYLES_DIR_CO', stylesDir)
+
+    const css = compileStateTheme('co', {
+      sass: createRequire(join(appRoot, '/'))('sass-embedded'),
+      sassDir: resolve(designSystemRoot, 'design/sass'),
+      loadPaths: [join(appRoot, 'node_modules/@uswds/uswds/packages'), join(appRoot, 'node_modules')]
+    })
+
+    expect(css).toContain('.external-marker{color:#000}')
+    expect(css).not.toContain('Trebuchet MS')
+  }, 60_000)
 })
 
 describe('a state with no token file', () => {
