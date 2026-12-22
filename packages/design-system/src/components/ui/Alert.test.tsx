@@ -8,7 +8,8 @@
  * - Accessibility attributes
  */
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
 
 import { Alert } from './Alert'
 
@@ -125,6 +126,13 @@ describe('Alert', () => {
       expect(screen.getByRole('alert')).toBeInTheDocument()
     })
 
+    it('should drop the alert role when announce is false', () => {
+      render(<Alert announce={false}>Quiet alert</Alert>)
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(screen.getByText('Quiet alert').closest('.usa-alert')).toBeInTheDocument()
+    })
+
     it('should have proper USWDS structure', () => {
       render(
         <Alert
@@ -139,6 +147,39 @@ describe('Alert', () => {
       expect(alert.querySelector('.usa-alert__body')).toBeInTheDocument()
       expect(alert.querySelector('.usa-alert__heading')).toBeInTheDocument()
       expect(alert.querySelector('.usa-alert__text')).toBeInTheDocument()
+    })
+  })
+
+  describe('Dismissal', () => {
+    it('should not render a close button by default', () => {
+      render(<Alert>Alert content</Alert>)
+
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+      expect(screen.getByRole('alert')).not.toHaveClass('usa-alert--dismissible')
+    })
+
+    it('should render a labelled close button that calls onDismiss', async () => {
+      const onDismiss = vi.fn()
+      render(
+        <Alert
+          onDismiss={onDismiss}
+          dismissLabel="Close banner"
+        >
+          Alert content
+        </Alert>
+      )
+
+      const alert = screen.getByRole('alert')
+      const button = screen.getByRole('button', { name: 'Close banner' })
+      expect(alert).toHaveClass('usa-alert--dismissible')
+      expect(button).toHaveClass('usa-alert__close', 'usa-button--unstyled')
+      expect(button).toHaveAttribute('type', 'button')
+      expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+      expect(alert.lastElementChild).toBe(button)
+
+      await userEvent.click(button)
+
+      expect(onDismiss).toHaveBeenCalledOnce()
     })
   })
 })

@@ -22,6 +22,12 @@ const ENTERED_BY_STATE: Record<
     city: 'Denver',
     state: 'CO',
     zip: '80205'
+  },
+  nc: {
+    street: '1234 Martin Luther King Jr Boulevard',
+    city: 'Raleigh',
+    state: 'NC',
+    zip: '27610'
   }
 }
 const ENTERED = forCurrentState(ENTERED_BY_STATE)
@@ -51,6 +57,13 @@ const SHORTENED_BY_STATE: Record<
     city: 'Denver',
     state: 'CO',
     postalCode: '80205'
+  },
+  nc: {
+    streetAddress1: '1234 MLK JR Blvd',
+    streetAddress2: null,
+    city: 'Raleigh',
+    state: 'NC',
+    postalCode: '27610'
   }
 }
 const SHORTENED = forCurrentState(SHORTENED_BY_STATE)
