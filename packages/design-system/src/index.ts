@@ -49,11 +49,14 @@ export type { OutageGuardProps } from './components/OutageGuard/OutageGuard'
 export { createOutageFlagCache } from './lib/outageFlagCache'
 export type { OutageFlagCache } from './lib/outageFlagCache'
 
+// Sitewide banner state. The component itself lives in ./client because it depends on react-i18next.
+export type { SitewideBannerState, SitewideBannerType } from './components/SitewideBanner/types'
+
 // Layout chrome (server-safe — no react-i18next dependency)
 export { SkipNav } from './components/layout/SkipNav'
 
 // State configuration
-export type { LoginMode, StateCode, StateConfig } from './lib/state'
+export type { LoginMode, StateCode, StateConfig, StateLinks } from './lib/state'
 export {
   STATE_CODES,
   getState,
@@ -67,7 +70,7 @@ export {
 export { formatPersonName } from './lib/names'
 
 // External links
-export type { StateLinks, LinkItem } from './lib/links'
+export type { LinkItem } from './lib/links'
 export { getStateLinks, getFooterLinks, getHelpLinks } from './lib/links'
 
 // i18n types only (no runtime dependency on react-i18next)

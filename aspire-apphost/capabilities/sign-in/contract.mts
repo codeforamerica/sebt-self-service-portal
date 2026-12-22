@@ -77,9 +77,11 @@ const coProviders: Record<CoSignIn, SignInProvider> = {
   mycolorado: coMyColoradoOidc,
 };
 
+// The demo signs in with its own Keycloak fixture users, whatever CO_SIGN_IN says.
 const providers: Record<SupportedState, (config: AppHostConfig) => SignInProvider> = {
   dc: () => dcEmailOtp,
   co: (config) => coProviders[config.coSignIn],
+  demo: () => coKeycloakOidc,
 };
 
 export function signInProviderFor(config: AppHostConfig): SignInProvider {

@@ -45,7 +45,7 @@ public class AppConfigAgentHotReloadHostTests
             {
                 callCount++;
                 var enabled = callCount == 1; // first fetch true, every fetch after false
-                var json = JsonSerializer.Serialize(new { enable_beta_banner = new { enabled } });
+                var json = JsonSerializer.Serialize(new { enable_portal_sitewide_banner = new { enabled } });
                 return new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(json, Encoding.UTF8, "application/json")
@@ -77,13 +77,13 @@ public class AppConfigAgentHotReloadHostTests
         var featureManager = app.Services.GetRequiredService<IFeatureManager>();
 
         // Sanity: the initial load is visible through the feature manager.
-        Assert.True(await featureManager.IsEnabledAsync("enable_beta_banner"));
+        Assert.True(await featureManager.IsEnabledAsync("enable_portal_sitewide_banner"));
 
         // Act — AppConfig flips the flag off; the background service reloads the provider.
         await provider.ReloadAsync();
 
         // Assert — the running app must now see the flag as disabled.
-        Assert.False(await featureManager.IsEnabledAsync("enable_beta_banner"));
+        Assert.False(await featureManager.IsEnabledAsync("enable_portal_sitewide_banner"));
     }
 
     [Fact]
@@ -114,7 +114,7 @@ public class AppConfigAgentHotReloadHostTests
         var app = builder.Build();
         var featureManager = app.Services.GetRequiredService<IFeatureManager>();
 
-        Assert.True(await featureManager.IsEnabledAsync("enable_beta_banner"));
+        Assert.True(await featureManager.IsEnabledAsync("enable_portal_sitewide_banner"));
 
         // Drive the reload through the background service's reload pass (the fix path): after a real
         // change it re-raises the configuration root's change token, so the disposed manager still
@@ -124,7 +124,7 @@ public class AppConfigAgentHotReloadHostTests
         var changed = await reloadService.ReloadOnceAsync();
 
         Assert.True(changed);
-        Assert.False(await featureManager.IsEnabledAsync("enable_beta_banner"));
+        Assert.False(await featureManager.IsEnabledAsync("enable_portal_sitewide_banner"));
     }
 
     [Fact]
@@ -173,6 +173,6 @@ public class AppConfigAgentHotReloadHostTests
 
         // Assert — a real config change must raise the ROOT token, not just the provider's.
         Assert.True(rootFired);
-        Assert.Equal("false", app.Configuration["FeatureManagement:enable_beta_banner"]);
+        Assert.Equal("false", app.Configuration["FeatureManagement:enable_portal_sitewide_banner"]);
     }
 }

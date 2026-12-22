@@ -16,6 +16,7 @@ dist-ssr
 .next/
 .next-dc/
 .next-co/
+.next-dev-*/
 out/
 
 # Test Coverage Reports
@@ -63,6 +64,7 @@ design/fonts.ts
 # Generated USWDS Theme Files (auto-generated from design/states/*.json)
 design/sass/_uswds-theme-*.scss
 design/sass/_uswds-settings.scss
+design/sass/_uswds-state.scss
 !design/sass/_uswds-theme.scss
 !design/sass/_uswds-theme-custom-styles.scss
 

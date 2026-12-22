@@ -11,7 +11,7 @@
 #   - ACM certificates (API ALB + CloudFront) must cover pr-*.{DOMAIN} and api-pr-*.{DOMAIN}
 #     via certificate_sans / cloudfront_extra_aliases (DOMAIN is often a subdomain, e.g. dev.co.*)
 #   - CloudFront distribution must include *.{DOMAIN} as an alternate domain name
-#   - Shared preview Keycloak at https://auth.{DOMAIN} (tofu module preview_keycloak); build/push
+#   - Shared preview Keycloak at https://auth.{DOMAIN} (dev-co's module.keycloak); build/push
 #     image via ./scripts/preview/build-keycloak.sh before first apply. Deploy registers each
 #     pr-N host on the Keycloak clients via sebt-preview-deploy (client_credentials).
 #     For an existing live realm, run ./scripts/preview/bootstrap-keycloak-deploy-client.sh
@@ -148,7 +148,7 @@ jobs:
             apps/portal/src/SEBT.Portal.Api/plugins-co/
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -202,7 +202,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -320,7 +320,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

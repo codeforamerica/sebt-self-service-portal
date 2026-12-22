@@ -145,19 +145,23 @@ function parameterNameFor(appKey: string): string {
   return `doppler-${appKey.toLowerCase().replace(/_+/g, "-")}`;
 }
 
+function forwardsTo(secret: ForwardedSecret, config: AppHostConfig): boolean {
+  return !secret.onlyWhen || secret.onlyWhen(config);
+}
+
 /**
- * Sorts the Doppler values into the secrets each application gets. An empty value is
- * skipped, and so is a secret whose `onlyWhen` excludes this mode.
+ * Sorts the Doppler values into the secrets the applications of the graph get. An empty
+ * value is skipped, and so is a secret whose `onlyWhen` excludes every state in the graph.
  */
 export function routeSecrets(
   values: ReadonlyMap<string, string>,
-  config: AppHostConfig,
+  configs: readonly AppHostConfig[],
 ): RoutedSecrets {
   const routed: RoutedSecrets = { api: [], web: [], notForwarded: [] };
 
   for (const secret of forwardedSecrets) {
     const value = values.get(secret.dopplerKey);
-    if (!value || (secret.onlyWhen && !secret.onlyWhen(config))) {
+    if (!value || !configs.some((config) => forwardsTo(secret, config))) {
       continue;
     }
     routed[secret.target].push({

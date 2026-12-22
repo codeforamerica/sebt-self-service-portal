@@ -84,21 +84,62 @@ describe('state', () => {
     it('returns DC config', () => {
       const config = getStateConfig('dc')
       expect(config.name).toBe('District of Columbia')
-      expect(config.sealAlt).toBe('Government of the District of Columbia - Muriel Bowser, Mayor')
+      expect(config.assets.seal?.alt).toBe(
+        'Government of the District of Columbia - Muriel Bowser, Mayor'
+      )
     })
 
     it('returns CO config', () => {
       const config = getStateConfig('co')
       expect(config.name).toBe('Colorado')
-      expect(config.sealAlt).toBe('Colorado Official State Web Portal')
+      expect(config.assets.seal?.alt).toBe('Colorado Official State Web Portal')
       expect(config.languageSelectorClass).toBe('border-primary radius-md text-primary')
       expect(config.languageSubmenuClass).toBe('bg-primary-dark')
+    })
+
+    it('returns NC config', () => {
+      const config = getStateConfig('nc')
+      expect(config.name).toBe('North Carolina')
+      expect(config.loginMode).toBe('oidc')
+      expect(config.address.defaultState).toBe('NC')
+      expect(config.supportedLanguages).toEqual(['en', 'es'])
+      expect(config.assets.seal).toBeUndefined()
+      expect(config.assets.logo.src).toBe(getStateAssetPath('nc', 'logo.svg'))
     })
 
     it('returns undefined for optional CSS classes on DC', () => {
       const config = getStateConfig('dc')
       expect(config.languageSelectorClass).toBeUndefined()
       expect(config.languageSubmenuClass).toBeUndefined()
+    })
+  })
+
+  describe('assets', () => {
+    it('gives each state its own logo and seal at the dimensions its layout uses', () => {
+      expect(getStateConfig('dc').assets.logo).toEqual({
+        src: '/images/states/dc/logo.svg',
+        width: 122,
+        height: 52
+      })
+      expect(getStateConfig('co').assets.seal).toEqual({
+        src: '/images/states/co/seal.svg',
+        width: 136,
+        height: 28,
+        alt: 'Colorado Official State Web Portal'
+      })
+    })
+
+    it('falls back to the shared icons unless the state overrides them', () => {
+      expect(getStateConfig('dc').assets.icons).toEqual({
+        translate: '/images/shared/icons/translate_Rounded.svg',
+        faqs: '/images/shared/icons/faqs-icon.svg',
+        contact: '/images/shared/icons/contact-icon.svg'
+      })
+      expect(getStateConfig('co').assets.icons).toEqual({
+        translate: '/images/states/co/icons/translate_Rounded.svg',
+        faqs: '/images/shared/icons/faqs-icon.svg',
+        contact: '/images/shared/icons/contact-icon.svg'
+      })
     })
   })
 
@@ -109,6 +150,10 @@ describe('state', () => {
 
     it('returns full name for co', () => {
       expect(getStateName('co')).toBe('Colorado')
+    })
+
+    it('returns full name for nc', () => {
+      expect(getStateName('nc')).toBe('North Carolina')
     })
   })
 
