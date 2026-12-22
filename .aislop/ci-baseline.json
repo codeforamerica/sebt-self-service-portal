@@ -3264,13 +3264,6 @@
       "count": 1
     },
     {
-      "rule": "knip/dependencies",
-      "engine": "code-quality",
-      "file": "packages/observability/package.json",
-      "fingerprint": "595c3759bf0baf15",
-      "count": 1
-    },
-    {
       "rule": "ai-slop/narrative-comment",
       "engine": "ai-slop",
       "file": "packages/observability/src/config.ts",
