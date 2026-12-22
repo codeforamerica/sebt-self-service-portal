@@ -1,15 +1,33 @@
 import { z } from 'zod'
 
 export const checkerFeaturesSchema = z.object({
-  maintenanceBanner: z.object({
-    enabled: z.boolean(),
-    // Per-language banner copy keyed by ISO language code, e.g. { en: '...', es: '...' }.
-    // The copy is runtime configuration so it can change without a deployment.
-    message: z.record(z.string(), z.string())
-  }),
+  // Optional for deploy-order safety: the statically-hosted checker and the API deploy
+  // independently, and a strict field here would fail the whole features parse against
+  // an API that doesn't send it yet. Missing means the checker has no banner to show.
+  sitewideBanner: z
+    .object({
+      enabled: z.boolean(),
+      // Per-language override copy keyed by ISO language code, e.g. { en: '...', es: '...' }.
+      // The copy is runtime configuration so it can change without a deployment.
+      message: z.record(z.string(), z.string()),
+      // An unknown future type degrades to 'info' rather than failing the whole parse.
+      type: z.enum(['info', 'success', 'warning', 'error']).catch('info').default('info'),
+      // Malformed values degrade to not dismissible and every page, never a failed parse.
+      dismissible: z.boolean().catch(false).default(false),
+      pages: z.array(z.string()).catch([]).default([])
+    })
+    .optional(),
+  // Legacy shape of the banner, still sent for older bundles. Optional for the same
+  // deploy-order reason, so the API can drop it once no deployed bundle reads it.
+  maintenanceBanner: z
+    .object({
+      enabled: z.boolean(),
+      message: z.record(z.string(), z.string())
+    })
+    .optional(),
   // Optional for deploy-order safety: the statically-hosted checker and the API deploy
   // independently, and a strict field here would fail the whole features parse (hiding
-  // the maintenance banner too) against an API that doesn't send it yet. Missing means
+  // the sitewide banner too) against an API that doesn't send it yet. Missing means
   // the outage page is off.
   outagePage: z
     .object({
@@ -51,7 +69,7 @@ export type CheckerFeatures = z.infer<typeof checkerFeaturesSchema>
 const TIMEOUT_MS = 10_000
 
 /**
- * Fetches runtime feature state for the checker (maintenance banner toggle + copy).
+ * Fetches runtime feature state for the checker (sitewide banner toggle + copy, outage page, apply and enrollment state).
  *
  * @param apiBaseUrl - SSG: portal Node server URL (NEXT_PUBLIC_API_BASE_URL).
  *                     SSR: '' (same-origin /api route handles it).
