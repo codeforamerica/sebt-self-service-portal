@@ -42,16 +42,23 @@ All four are Debian 13 (trixie) based. Base images are pinned by tag, not digest
 
 DHI images are not public. Each workflow that builds the API or Web image (`deploy-ecr.yaml`, `publish-images.yaml`, `preview-co.yaml`, `state-ci.yaml`) gets one `docker/login-action` step for `dhi.io`, using the organization secrets `DOCKER_HUB_USERNAME` and `DOCKER_HUB_READONLY_TOKEN`.
 
-### 4. Push images with gzip layers
+### 4. Push a single manifest, without attestations
 
-DHI base layers are zstd-compressed. Inspector cannot scan an image with zstd layers: ECR reports `UNSUPPORTED_IMAGE` and Inspector coverage reports `UNSUPPORTED_MEDIA_TYPE`, so a clean result would mean nothing was scanned. The images deployed before this change use gzip layers only.
+Inspector did not scan the first DHI-based images we pushed: ECR reported `UNSUPPORTED_IMAGE` and Inspector coverage reported `UNSUPPORTED_MEDIA_TYPE`, so a clean result would have meant nothing was scanned. Those images were an image index with an attestation manifest, on top of DHI's zstd-compressed base layers. Further pushes showed the zstd layers alone are not the cause:
 
-The builds that are pushed to ECR (`deploy-ecr.yaml`, `publish-images.yaml`, `preview-co.yaml`) pass `--output type=docker,compression=gzip,force-compression=true` to `docker build`, which recompresses every layer, base layers included, to gzip.
+| Image                                                    | Layers          | Manifest             | Inspector |
+|----------------------------------------------------------|-----------------|----------------------|-----------|
+| First DHI push, attestations on                          | zstd and gzip   | index + attestation  | not scanned (`UNSUPPORTED_MEDIA_TYPE`) |
+| Images deployed before this change (non-DHI base)        | gzip            | index + attestation  | scanned |
+| DHI image, attestations off, layers forced to gzip       | gzip            | single manifest      | scanned |
+| DHI image, attestations off, zstd layers kept            | zstd and gzip   | single manifest      | scanned |
+| `cj-petition-generator`, newest image (DHI base)         | zstd and gzip   | single manifest      | scanned |
 
-Two things did not fix it, and are not needed:
+Only the attestation index on top of DHI's zstd layers failed. An index with gzip layers on a DHI base was not tested, so it is not established whether the index alone or only the combination is rejected. The shared `ecr-build-push.yaml` turns attestations off by default for the same reason.
 
-- Rewriting `ID="dhi"` to `ID=debian` in `/etc/os-release`. Inspector detects the OS as `DEBIAN_13` with the stock value.
-- Turning off the provenance attestation. The previously deployed images carry one and scan normally.
+The builds that are pushed to ECR (`deploy-ecr.yaml`, `publish-images.yaml`, `preview-co.yaml`) pass `--provenance=false --sbom=false` to `docker build`, which pushes a single manifest. The cost is that these images carry no provenance or SBOM attestations.
+
+Rewriting `ID="dhi"` to `ID=debian` in `/etc/os-release` was not needed. Inspector detects the OS as `DEBIAN_13` with the stock value.
 
 ### 5. Limit the build context for the API and Web images
 
@@ -67,14 +74,14 @@ An API image built with the old and the new ignore rules has identical contents.
 
 ### Amazon Inspector
 
-Measured 2026-12-21 in the non-prod account (`sebt-portal-demo-development-api` and `-web`, us-east-1). "Before" is the deployed image; "after" is this change's image built and pushed with gzip layers.
+Measured 2026-12-21 in the non-prod account (`sebt-portal-demo-development-api` and `-web`, us-east-1). "Before" is the deployed image; "after" is this change's image pushed as a single manifest. The Web image was measured again with the final workflow flags and gave the same result. The API image could not be rebuilt with them because `dotnet restore` currently fails on an unrelated NuGet audit finding (`YamlDotNet` 18.1.0), so its figure comes from the earlier single-manifest push.
 
 | Image | Before                                   | After                                  |
 |-------|------------------------------------------|----------------------------------------|
 | API   | 9 findings (2 critical, 7 medium)        | 0 findings, scan completed             |
 | Web   | 5 findings (3 high, 2 medium)            | 1 finding (medium, `semver`, fixable)  |
 
-The same images pushed with zstd layers were not scanned (`UNSUPPORTED_IMAGE`).
+The first DHI images pushed with an attestation index were not scanned (`UNSUPPORTED_IMAGE`).
 
 ### Trivy
 
@@ -93,13 +100,13 @@ None of the findings in the new images has a fix available upstream. The 4 high 
 - Building locally needs `docker login dhi.io` with Docker Hub credentials that have DHI access.
 - Base image updates arrive when a build runs against the tag, not through a Dependabot pull request.
 - The `Container images` check skips its image steps for Dependabot PRs, because Dependabot runs read only Dependabot secrets, and `DOCKER_HUB_USERNAME` and `DOCKER_HUB_READONLY_TOKEN` are Actions secrets. A dependency bump can therefore merge without building the hardened images. Adding both as Dependabot secrets would remove the skip.
-- Any new path that builds and pushes these images must keep gzip layers, or Inspector stops scanning them without an error in the build. After the first CI run, confirm the pushed images show an active Inspector scan.
+- Any new path that builds and pushes these images must keep attestations off, or Inspector may stop scanning them without an error in the build. After the first CI run, confirm the pushed images show an active Inspector scan.
 - Verified locally: both images build, run as the users above, have no shell, and pass `scripts/ci/smoke-test-image.sh` (API `/health` and Web `/login` return 200). The API smoke test ran without plugin DLLs, so it does not prove the plugins load.
 - Not verified: a full API boot with a database and plugins, the Playwright suite, ICU formatting for English and Spanish, any runtime write outside `.next/cache`, and the workflow changes themselves (they have not run in CI).
 
 ## Not in this change
 
-Part 2 moves the deploy workflows to the shared `codeforamerica/github-actions/.github/workflows/ecr-build-push.yaml`. The API image includes the state plugins, which `deploy-ecr.yaml` builds and stages before `docker build`, and the shared workflow's checkout never sees them. The options are an artifact-download input on the shared workflow, building the plugins in the Dockerfile (the DC plugin needs a token the shared workflow cannot pass), or keeping a local build step for the API. The shared workflow also authenticates with OIDC, where the current workflows use static AWS keys. Whatever replaces the current build steps must keep the gzip compression in decision 4.
+Part 2 moves the deploy workflows to the shared `codeforamerica/github-actions/.github/workflows/ecr-build-push.yaml`. The API image includes the state plugins, which `deploy-ecr.yaml` builds and stages before `docker build`, and the shared workflow's checkout never sees them. The options are an artifact-download input on the shared workflow, building the plugins in the Dockerfile (the DC plugin needs a token the shared workflow cannot pass), or keeping a local build step for the API. The shared workflow also authenticates with OIDC, where the current workflows use static AWS keys. Its defaults already turn attestations off, as decision 4 requires, and it logs in to `dhi.io` itself.
 
 Also unchanged: the root local-dev `Dockerfile`, `docker/weblate`, `docker/keycloak`, and the enrollment checker Dockerfiles (`Dockerfile.ssg` already fails at `pnpm install` with `ERR_PNPM_UNSUPPORTED_ENGINE`, with or without this change).
 
@@ -109,3 +116,4 @@ Also unchanged: the root local-dev `Dockerfile`, `docker/weblate`, `docker/keycl
 - [0022 Multi-state plugin approach](0022-multi-state-plugin-approach.md)
 - [0023 Runtime client config](0023-runtime-client-config.md)
 - [Docker Hardened Images](https://docs.docker.com/dhi/)
+- `codeforamerica/cj-petition-generator`, which builds on DHI and pushes through the shared `ecr-build-push.yaml`

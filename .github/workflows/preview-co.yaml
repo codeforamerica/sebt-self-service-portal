@@ -171,7 +171,8 @@ jobs:
         run: |
           docker build \
             --platform linux/amd64 \
-            --output type=docker,compression=gzip,force-compression=true \
+            --provenance=false \
+            --sbom=false \
             -f apps/portal/src/SEBT.Portal.Api/Dockerfile \
             -t "${ECR_API_REPOSITORY_URL}:${IMAGE_TAG}" \
             .
@@ -185,9 +186,11 @@ jobs:
         # config are read at request time from the task definition, which the
         # preview deploy clones from dev-co.
         run: |
+          # No attestations: Inspector did not scan the image index they add on DHI layers.
           docker build \
             --platform linux/amd64 \
-            --output type=docker,compression=gzip,force-compression=true \
+            --provenance=false \
+            --sbom=false \
             -f apps/portal/src/SEBT.Portal.Web/Dockerfile \
             --build-arg NEXT_PUBLIC_BUILD_SHA="$(git rev-parse HEAD)" \
             -t "${ECR_WEB_REPOSITORY_URL}:${IMAGE_TAG}" \
