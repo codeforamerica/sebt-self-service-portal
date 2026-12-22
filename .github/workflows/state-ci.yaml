@@ -356,7 +356,8 @@ jobs:
     needs: [changes]
     runs-on: ubuntu-latest
     env:
-      RUN_IMAGES: ${{ needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true' }}
+      # Dependabot runs read only Dependabot secrets, so the dhi.io login would fail.
+      RUN_IMAGES: ${{ (needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true') && github.event.pull_request.user.login != 'dependabot[bot]' }}
 
     steps:
       - name: Checkout code

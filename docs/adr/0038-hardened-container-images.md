@@ -92,6 +92,7 @@ None of the findings in the new images has a fix available upstream. The 4 high 
 - No shell in the API or Web containers, so `docker exec ... sh` and ECS Exec into a shell stop working.
 - Building locally needs `docker login dhi.io` with Docker Hub credentials that have DHI access.
 - Base image updates arrive when a build runs against the tag, not through a Dependabot pull request.
+- The `Container images` check skips its image steps for Dependabot PRs, because Dependabot runs read only Dependabot secrets, and `DOCKER_HUB_USERNAME` and `DOCKER_HUB_READONLY_TOKEN` are Actions secrets. A dependency bump can therefore merge without building the hardened images. Adding both as Dependabot secrets would remove the skip.
 - Any new path that builds and pushes these images must keep gzip layers, or Inspector stops scanning them without an error in the build. After the first CI run, confirm the pushed images show an active Inspector scan.
 - Verified locally: both images build, run as the users above, have no shell, and pass `scripts/ci/smoke-test-image.sh` (API `/health` and Web `/login` return 200). The API smoke test ran without plugin DLLs, so it does not prove the plugins load.
 - Not verified: a full API boot with a database and plugins, the Playwright suite, ICU formatting for English and Spanish, any runtime write outside `.next/cache`, and the workflow changes themselves (they have not run in CI).
