@@ -116,4 +116,34 @@ describe('getCheckerAssetPath', () => {
       )
     })
   })
+
+  describe('artwork from the state repo', () => {
+    beforeEach(() => {
+      vi.stubEnv('NEXT_PUBLIC_STATE', 'co')
+      vi.stubEnv(
+        'SEBT_EXTERNAL_STATE_ASSETS',
+        JSON.stringify({
+          co: {
+            logo: { src: '/images/external/co/logo.svg', width: 287, height: 33 },
+            checker: { formCard: '/images/external/co/checker/icon-form-card.svg' }
+          }
+        })
+      )
+    })
+
+    it('uses the state repo path for a slot it lists', () => {
+      expect(getCheckerAssetPath('formCard')).toBe('/images/external/co/checker/icon-form-card.svg')
+    })
+
+    it('prefixes a configured base path', () => {
+      vi.stubEnv('NEXT_PUBLIC_BASE_PATH', '/checker')
+      expect(getCheckerAssetPath('formCard')).toBe(
+        '/checker/images/external/co/checker/icon-form-card.svg'
+      )
+    })
+
+    it('never falls back to the in-repo artwork for a slot the state repo leaves out', () => {
+      expect(getCheckerAssetPath('landingLogo')).toBeUndefined()
+    })
+  })
 })

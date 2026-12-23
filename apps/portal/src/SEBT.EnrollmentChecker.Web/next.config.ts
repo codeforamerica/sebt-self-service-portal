@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next'
 import path from 'path'
+import { readCopiedStateAssets } from '../../../../packages/design-system/design/scripts/state-image-source.js'
 import { CHECKER_DEFAULT_STATE } from './src/lib/checkerState'
 
 // STATE selects the build's state. The `env` block below publishes it as
@@ -28,6 +29,7 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_STATE: state,
     NEXT_PUBLIC_BASE_PATH: basePath,
+    SEBT_EXTERNAL_STATE_ASSETS: readCopiedStateAssets(__dirname),
   },
   experimental: {
     // @typescript/typescript6 (aliased as `typescript`) exposes tsc6, not tsc.

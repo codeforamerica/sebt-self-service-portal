@@ -508,6 +508,12 @@ packages/design-system/design/sass/_uswds-theme-*.scss
 packages/design-system/design/sass/_uswds-settings.scss
 packages/design-system/design/sass/_uswds-state.scss
 
+# State images copied in at build from the state's assets repo (copy-state-images.js)
+apps/portal/src/SEBT.Portal.Web/public/images/external/
+apps/portal/src/SEBT.EnrollmentChecker.Web/public/images/external/
+apps/portal/src/SEBT.Portal.Web/.state-images.json
+apps/portal/src/SEBT.EnrollmentChecker.Web/.state-images.json
+
 # JetBrains IDE configuration
 .idea/
 

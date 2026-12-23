@@ -434,13 +434,75 @@ function toStateCode(raw: string): StateCode {
   return code
 }
 
+/** Images a state's own asset repo supplied at build time; see state-image-source.js. */
+interface ExternalStateAssets extends Pick<StateAssets, 'logo' | 'seal'> {
+  icons?: Partial<StateAssets['icons']>
+  checker?: Record<string, string>
+}
+
+interface ExternalAssetsCache {
+  raw: string
+  byState: Partial<Record<StateCode, ExternalStateAssets>>
+  configs: Map<StateCode, StateConfig>
+}
+
+let externalAssetsCache: ExternalAssetsCache | undefined
+
+/** Parses the inlined assets once, so getStateConfig returns a stable object per state. */
+function getExternalAssetsCache(): ExternalAssetsCache | undefined {
+  // Inlined by each app's next.config.ts `env` block: it names files baked into this build's public/.
+  const raw = process.env.SEBT_EXTERNAL_STATE_ASSETS
+  if (!raw) {
+    return undefined
+  }
+  if (externalAssetsCache?.raw !== raw) {
+    externalAssetsCache = { raw, byState: JSON.parse(raw), configs: new Map() }
+  }
+  return externalAssetsCache
+}
+
+function getExternalStateAssets(state: StateCode): ExternalStateAssets | undefined {
+  // eslint-disable-next-line security/detect-object-injection -- state is a validated StateCode
+  return getExternalAssetsCache()?.byState[state]
+}
+
+/**
+ * Checker artwork from the state's asset repo, keyed by slot: undefined when the state has no
+ * external images, and empty when its repo lists no checker artwork.
+ */
+export function getExternalCheckerAssets(state: StateCode): Record<string, string> | undefined {
+  const external = getExternalStateAssets(state)
+  return external ? (external.checker ?? {}) : undefined
+}
+
 /**
  * Get the full configuration for a state. Throws for a code that is not registered.
  */
 export function getStateConfig(state: StateCode): StateConfig {
   assertKnownStateCode(state)
   // eslint-disable-next-line security/detect-object-injection -- validated as an own key above
-  return stateConfigs[state]
+  const config = stateConfigs[state]
+  const cache = getExternalAssetsCache()
+  // eslint-disable-next-line security/detect-object-injection -- validated as an own key above
+  const external = cache?.byState[state]
+  if (!cache || !external) {
+    return config
+  }
+  const cached = cache.configs.get(state)
+  if (cached) {
+    return cached
+  }
+  // Replaces the in-repo assets whole, so none of them outlive the state repo's.
+  const merged: StateConfig = {
+    ...config,
+    assets: {
+      logo: external.logo,
+      ...(external.seal && { seal: external.seal }),
+      icons: { ...sharedDefaults.icons, ...external.icons }
+    }
+  }
+  cache.configs.set(state, merged)
+  return merged
 }
 
 /**

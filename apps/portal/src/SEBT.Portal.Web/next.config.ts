@@ -1,5 +1,6 @@
 import bundleAnalyzer from '@next/bundle-analyzer'
 import type { NextConfig } from 'next'
+import { readCopiedStateAssets } from '../../../../packages/design-system/design/scripts/state-image-source.js'
 import { getRouteHeaders } from './src/lib/route-headers'
 
 // Bundle analyzer configuration
@@ -16,6 +17,9 @@ const nextConfig: NextConfig = {
   // createContext() where it doesn't exist. The design-system barrel is split
   // into server-safe (index.ts) and client (client.ts) entry points instead.
   reactCompiler: true,
+  env: {
+    SEBT_EXTERNAL_STATE_ASSETS: readCopiedStateAssets(__dirname)
+  },
   experimental: {
     // @typescript/typescript6 (aliased as `typescript`) exposes tsc6, not tsc.
     // Next's default CLI mode looks for typescript/bin/tsc; use the TS 6 API until

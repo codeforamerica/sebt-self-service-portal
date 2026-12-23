@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  getExternalCheckerAssets,
   getPortalMetadataDescription,
   getSiteDisplayName,
   getStateConfig,
@@ -103,6 +104,95 @@ describe('STATE_CODES', () => {
     expect(config.links.help.sebtMainSite).toBeTruthy()
     expect(config.assets.logo.src).toContain(`/images/states/${state}/`)
     expect(config.assets.icons.translate).toBeTruthy()
+  })
+})
+
+describe('getStateConfig with images from the state repo', () => {
+  const external = {
+    co: {
+      logo: { src: '/images/external/co/logo.svg', width: 287, height: 33 },
+      icons: { faqs: '/images/external/co/icons/faqs.svg' },
+      checker: { formCard: '/images/external/co/checker/icon-form-card.svg' }
+    }
+  }
+
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('uses the state repo assets in place of the in-repo ones', () => {
+    vi.stubEnv('SEBT_EXTERNAL_STATE_ASSETS', JSON.stringify(external))
+
+    expect(getStateConfig('co').assets.logo).toEqual(external.co.logo)
+  })
+
+  it('uses the state repo seal, with its alt text, when it has one', () => {
+    const seal = { src: '/images/external/co/seal.svg', width: 136, height: 28, alt: 'State seal' }
+    vi.stubEnv('SEBT_EXTERNAL_STATE_ASSETS', JSON.stringify({ co: { ...external.co, seal } }))
+
+    expect(getStateConfig('co').assets.seal).toEqual(seal)
+  })
+
+  it('returns the same config object on every call', () => {
+    vi.stubEnv('SEBT_EXTERNAL_STATE_ASSETS', JSON.stringify(external))
+
+    expect(getStateConfig('co')).toBe(getStateConfig('co'))
+  })
+
+  it('never falls back to the in-repo seal when the state repo has none', () => {
+    vi.stubEnv('SEBT_EXTERNAL_STATE_ASSETS', JSON.stringify(external))
+
+    expect(getStateConfig('co').assets.seal).toBeUndefined()
+  })
+
+  it('fills icons the state repo leaves out from the shared set, not the in-repo state icons', () => {
+    vi.stubEnv('SEBT_EXTERNAL_STATE_ASSETS', JSON.stringify(external))
+
+    expect(getStateConfig('co').assets.icons).toEqual({
+      translate: '/images/shared/icons/translate_Rounded.svg',
+      faqs: '/images/external/co/icons/faqs.svg',
+      contact: '/images/shared/icons/contact-icon.svg'
+    })
+  })
+
+  it('leaves other states on their in-repo assets', () => {
+    vi.stubEnv('SEBT_EXTERNAL_STATE_ASSETS', JSON.stringify(external))
+
+    expect(getStateConfig('dc').assets.logo.src).toBe('/images/states/dc/logo.svg')
+  })
+
+  it('keeps checker artwork out of the portal assets', () => {
+    vi.stubEnv('SEBT_EXTERNAL_STATE_ASSETS', JSON.stringify(external))
+
+    expect(getStateConfig('co').assets).not.toHaveProperty('checker')
+  })
+})
+
+describe('getExternalCheckerAssets', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it('is undefined for a state without external images', () => {
+    expect(getExternalCheckerAssets('co')).toBeUndefined()
+  })
+
+  it('returns the state repo checker artwork', () => {
+    vi.stubEnv(
+      'SEBT_EXTERNAL_STATE_ASSETS',
+      JSON.stringify({ co: { logo: { src: '/x.svg', width: 1, height: 1 }, checker: { formCard: '/f.svg' } } })
+    )
+
+    expect(getExternalCheckerAssets('co')).toEqual({ formCard: '/f.svg' })
+  })
+
+  it('is empty, not undefined, when the state repo lists no checker artwork', () => {
+    vi.stubEnv(
+      'SEBT_EXTERNAL_STATE_ASSETS',
+      JSON.stringify({ co: { logo: { src: '/x.svg', width: 1, height: 1 } } })
+    )
+
+    expect(getExternalCheckerAssets('co')).toEqual({})
   })
 })
 
