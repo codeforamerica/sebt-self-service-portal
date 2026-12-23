@@ -51,6 +51,13 @@ jobs:
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2
 
+      - name: Log in to Docker Hardened Images
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: dhi.io
+          username: ${{ secrets.DOCKER_HUB_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_READONLY_TOKEN }}
+
       - name: Build Web image
         # State-agnostic: STATE is supplied by the ECS task definition at runtime,
         # so this image is identical for every state and can be promoted between them.
@@ -63,8 +70,12 @@ jobs:
             BUILD_ARGS+=(--build-arg "NEXT_PUBLIC_DC_CONNECTOR_SHA=${DC_CONNECTOR_SHA}")
           fi
 
+          # Single manifest, gzip layers: Inspector skips attestation indexes and zstd layers (see docs/adr/0038-hardened-container-images.md).
           docker build \
             --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
+            --output type=docker,compression=gzip,force-compression=true \
             -f apps/portal/src/SEBT.Portal.Web/Dockerfile \
             "${BUILD_ARGS[@]}" \
             -t "sebt-portal-web:${IMAGE_TAG}" \

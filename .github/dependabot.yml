@@ -55,7 +55,9 @@ updates:
           - "patch"
 
   - package-ecosystem: "pip"
-    directory: "tofu/modules/sebt_database_app_user/lambda"
+    directories:
+      - "/tofu/modules/sebt_database_app_user/lambda"
+      - "/tofu/modules/sebt_ses/lambda"
     schedule:
       interval: "weekly"
     cooldown:
@@ -64,17 +66,9 @@ updates:
       - "dependencies"
       - "python"
       - "all states"
-
-  - package-ecosystem: "pip"
-    directory: "tofu/modules/sebt_ses/lambda"
-    schedule:
-      interval: "weekly"
-    cooldown:
-      default-days: 7
-    labels:
-      - "dependencies"
-      - "python"
-      - "all states"
+    groups:
+      lambda-pip:
+        group-by: dependency-name
 
   - package-ecosystem: "terraform"
     directories:
