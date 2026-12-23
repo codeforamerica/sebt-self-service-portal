@@ -1184,4 +1184,18 @@ pre.mermaid > svg[aria-roledescription="architecture"] {
   min-width: 34rem;
 }
 
+/* ---------------------------------------------------------------------------
+   REST reference (RapiDoc)
+   --------------------------------------------------------------------------- */
+
+/* Flow with the article instead of RapiDoc's 100vh scroll box; shadow-DOM rules
+   live in `rest/rapidoc-host.js`. */
+.rest-reference,
+rapi-doc {
+  display: block;
+  /* Beats RapiDoc's inline `height: 100vh` on its parent, or the footer overlaps. */
+  height: auto !important;
+  width: 100%;
+}
+
 

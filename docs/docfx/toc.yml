@@ -6,6 +6,8 @@
       href: api/
     - name: REST API
       href: rest/index.md
+    - name: State CMS API Requirements
+      href: rest/cms-api.md
 - name: Architecture Decisions
   href: adr/
 

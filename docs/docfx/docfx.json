@@ -51,7 +51,9 @@
         "files": [
           "img/**",
           "rest/portal.openapi.json",
-          "rest/rapidoc-min.js"
+          "rest/cms-api.openapi.yaml",
+          "rest/rapidoc-min.js",
+          "rest/rapidoc-host.js"
         ]
       }
     ],
@@ -85,7 +87,8 @@
       },
       "_disableToc": {
         "adr/index.md": true,
-        "rest/index.md": true
+        "rest/index.md": true,
+        "rest/cms-api.md": true
       },
       "_disableContribution": {
         "rest/index.md": true

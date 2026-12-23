@@ -1,0 +1,609 @@
+openapi: 3.0.3
+info:
+  title: Summer EBT CMS API
+  version: '2.0'
+  description: >-
+    This document outlines the expected operations and data shapes for the Summer EBT (S-EBT) case
+    management system (CMS) API required for operation of Code for America's S-EBT Enrollment Checker
+    and Self-Service Portal products. This API enables the S-EBT products to read/write relevant data
+    from the state's CMS. This is a specification for a new API that would be created, maintained, and
+    operated by the state, with technical assistance from Code for America.
+tags:
+  - name: Control Plane
+  - name: Data Plane
+security:
+  - clientCredentials: []
+  - apiKey: []
+paths:
+  /api/health:
+    get:
+      tags: [Control Plane]
+      operationId: getHealth
+      summary: Health
+      description: |-
+        Return HTTP 200 (empty body) if:
+
+        - All endpoints and service are available
+        - Connection to database is working
+
+        Return HTTP 503 if service is unable to respond at all endpoints.
+      responses:
+        '200':
+          description: All endpoints and service are available, and the connection to the database is working. Empty body.
+        '503':
+          description: Service is unable to respond at all endpoints.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthErrorResponse'
+
+  /api/enrollment/search:
+    post:
+      tags: [Data Plane]
+      operationId: checkEnrollment
+      summary: Check Enrollment
+      description: >-
+        Validates whether one or more children is enrolled in S-EBT for the current season, based on
+        child identifiers. Given set of child identifiers, returns all enrolled cases from the S-EBT
+        system(s) of record, using fuzzy matching on fields such as first name, last name, DOB, etc.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EnrollmentSearchRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentSearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/households/search:
+    post:
+      tags: [Data Plane]
+      operationId: locateHousehold
+      summary: Locate Household
+      description: >-
+        Given a household locator (for example, phone number or email) from the user authentication
+        system, retrieves S-EBT benefits enrollment status and guardian contact information for all of
+        the children in the household. Including the optional query string `ebtCardService=Y` in the
+        request url will include card details from the EBT card vendor system.
+      parameters:
+        - name: ebtCardService
+          in: query
+          required: false
+          description: When `Y`, each case includes card details from the EBT card vendor system.
+          schema:
+            type: string
+            enum: ['Y', 'N']
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HouseholdSearchRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HouseholdSearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/cases:
+    patch:
+      tags: [Data Plane]
+      operationId: updateCaseDetails
+      summary: Update Case Details
+      description: >-
+        Update the mailing address on file within the S-EBT system of record, for one or more children
+        with S-EBT cases.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCasesRequest'
+      responses:
+        '202':
+          $ref: '#/components/responses/Accepted'
+        '400':
+          $ref: '#/components/responses/InvalidRequestData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/cases/card:
+    put:
+      tags: [Data Plane]
+      operationId: requestReplacementCard
+      summary: Request Replacement Card
+      description: >-
+        Registers a request for a replacement S-EBT card, for one or more children with S-EBT cases. The
+        S-EBT system of record will then dispatch these requests to the EBT card vendor (e.g., via nightly
+        batch job).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceCardsRequest'
+      responses:
+        '202':
+          $ref: '#/components/responses/Accepted'
+        '400':
+          $ref: '#/components/responses/InvalidRequestData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/CaseNotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+components:
+  securitySchemes:
+    clientCredentials:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        OAuth 2.0 Client Credentials (preferred). The S-EBT Portal acquires a signed JSON Web Token (JWT)
+        from the API's authentication endpoint by providing a pre-shared client ID and client secret. The
+        JWT is sent in the `Authorization` HTTP request header of subsequent requests.
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+      description: >-
+        The Portal sends an API key in an `X-Api-Key` custom HTTP request header for all requests. The API
+        key is a secret that is pre-shared.
+
+  responses:
+    Accepted:
+      description: Success. Empty response body.
+    InvalidRequestData:
+      description: Invalid request data. Response body contains error details using the RFC 9457 Problem Details format.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    CaseNotFound:
+      description: Case id not found. Empty response body.
+    BadRequest:
+      description: Client error, e.g., malformed syntax or request format.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Unauthorized:
+      description: Client is not authenticated, e.g., missing credentials.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Forbidden:
+      description: Client is not permitted, e.g., has not been granted access.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    TooManyRequests:
+      description: Rate limit / load capacity exceeded.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    InternalServerError:
+      description: General server error.
+    ServiceUnavailable:
+      description: Server is down.
+
+  schemas:
+    ProblemDetails:
+      type: object
+      description: RFC 9457 Problem Details.
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+      additionalProperties: true
+
+    HealthErrorResponse:
+      type: object
+      properties:
+        errors:
+          type: array
+          description: Optional content describing errors/expectations for the 503 case.
+          items: {}
+
+    CaseIdentifiers:
+      type: object
+      description: Unique case identifier(s) for the child within the CMS.
+      additionalProperties:
+        type: string
+      example:
+        compositeIdentifier1: value
+        compositeIdentifier2: value
+
+    CaseStatus:
+      type: string
+      enum: [Pending, Denied, Approved]
+
+    EnrollmentSearchRequest:
+      type: object
+      required: [programYear, children]
+      properties:
+        programYear:
+          type: integer
+          example: 2026
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/EnrollmentSearchChild'
+
+    EnrollmentSearchChild:
+      type: object
+      required: [requestId, firstName, lastName, dateOfBirth]
+      properties:
+        requestId:
+          type: string
+          description: Request/response correlation value, e.g., ordinal, UUID.
+          example: '1'
+        firstName:
+          type: string
+          example: Jane
+        lastName:
+          type: string
+          example: Doe
+        dateOfBirth:
+          type: string
+          description: MM/DD/YYYY
+          example: 01/15/2015
+        additionalFields:
+          type: object
+          description: Optional additional locator fields, e.g., `middleName`, `schoolIdentifier`.
+          additionalProperties:
+            type: string
+          example:
+            middleName: value
+            schoolIdentifier: value
+
+    EnrollmentSearchResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EnrollmentSearchResult'
+
+    EnrollmentSearchResult:
+      type: object
+      required: [requestId, programYear, firstName, lastName, dateOfBirth, caseIdentifiers, matchConfidence, caseStatus]
+      properties:
+        requestId:
+          type: string
+          description: Echoed from request.
+          example: '1'
+        programYear:
+          type: integer
+          example: 2026
+        firstName:
+          type: string
+          example: Jane
+        lastName:
+          type: string
+          example: Doe
+        dateOfBirth:
+          type: string
+          description: MM/DD/YYYY
+          example: 01/15/2015
+        caseIdentifiers:
+          $ref: '#/components/schemas/CaseIdentifiers'
+        matchConfidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: 0.0 to 1.0, where 1.0 is an exact match.
+          example: 1.0
+        caseStatus:
+          $ref: '#/components/schemas/CaseStatus'
+        phoneNumber:
+          type: string
+          description: '###-###-####. Optional.'
+          example: 555-555-0100
+        email:
+          type: string
+          description: Optional.
+          example: guardian@example.com
+        enrollmentType:
+          type: string
+          description: Optional.
+          enum: [Unknown, Snap, Tanf, Frp, DirectCert, Application]
+        additionalFields:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            fieldName1: value
+            fieldName2: value
+
+    HouseholdSearchRequest:
+      type: object
+      required: [programYear, locators]
+      properties:
+        programYear:
+          type: integer
+          example: 2026
+        locators:
+          type: array
+          description: Guardian attributes.
+          items:
+            $ref: '#/components/schemas/HouseholdLocator'
+
+    HouseholdLocator:
+      type: object
+      required: [type, value]
+      properties:
+        type:
+          type: string
+          description: Could be `phoneNumber`, `email`, etc. To be discussed.
+          example: email
+        value:
+          type: string
+          example: guardian@example.com
+
+    HouseholdSearchResponse:
+      type: object
+      properties:
+        cases:
+          type: array
+          items:
+            $ref: '#/components/schemas/HouseholdCase'
+        applications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Application'
+
+    HouseholdCase:
+      type: object
+      required:
+        - caseIdentifiers
+        - status
+        - childFirstName
+        - childLastName
+        - guardianFirstName
+        - guardianLastName
+        - guardianEmailAddress
+        - guardianPhoneNumber
+        - benefitAvailableDate
+        - benefitExpirationDate
+        - mailingAddress
+      properties:
+        caseIdentifiers:
+          $ref: '#/components/schemas/CaseIdentifiers'
+        applicationId:
+          type: string
+          description: Optional. If case resulted from an application.
+        caseDisplayNumber:
+          type: string
+          description: Optional, if there is more than one value for `caseIdentifiers`.
+        status:
+          $ref: '#/components/schemas/CaseStatus'
+        childFirstName:
+          type: string
+          example: Jane
+        childMiddleName:
+          type: string
+          description: Optional.
+        childLastName:
+          type: string
+          example: Doe
+        guardianFirstName:
+          type: string
+          example: Alex
+        guardianLastName:
+          type: string
+          example: Doe
+        guardianEmailAddress:
+          type: string
+          example: guardian@example.com
+        guardianPhoneNumber:
+          type: string
+          example: 555-555-0100
+        benefitAvailableDate:
+          type: string
+          description: MM/DD/YYYY
+          example: 06/01/2026
+        benefitExpirationDate:
+          type: string
+          description: MM/DD/YYYY
+          example: 05/31/2027
+        mailingAddress:
+          $ref: '#/components/schemas/MailingAddress'
+        additionalFields:
+          type: array
+          items:
+            $ref: '#/components/schemas/TypedValue'
+        card:
+          $ref: '#/components/schemas/Card'
+
+    MailingAddress:
+      type: object
+      required: [addressLine1, addressLine2, city, state, postalCode]
+      properties:
+        addressLine1:
+          type: string
+          example: 123 Main St
+        addressLine2:
+          type: string
+          example: Apt 4
+        city:
+          type: string
+          example: Springfield
+        state:
+          type: string
+          example: CO
+        postalCode:
+          type: string
+          example: '80202'
+
+    TypedValue:
+      type: object
+      required: [type, value]
+      properties:
+        type:
+          type: string
+        value:
+          type: string
+
+    Card:
+      type: object
+      description: Present if `?ebtCardService=Y`.
+      required: [lastFourDigits, status, balance, type]
+      properties:
+        lastFourDigits:
+          type: string
+          example: '1234'
+        status:
+          type: string
+          enum: [Active, Lost, Undeliverable, Stolen, DeactivatedByState, Damaged, Frozen, NotActivated]
+        balance:
+          type: string
+          example: '120.0'
+        type:
+          type: string
+          enum: [SnapEbtCard, TanfEbtCard, SummerEbt]
+
+    Application:
+      type: object
+      required: [applicationId, children]
+      properties:
+        applicationId:
+          type: string
+          description: Unique application identifier within the CMS.
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationChild'
+
+    ApplicationChild:
+      type: object
+      required: [applicationChildId, firstName, lastName, dateOfBirth, applicationStatus]
+      properties:
+        applicationChildId:
+          type: string
+          description: Unique application child identifier.
+        firstName:
+          type: string
+          example: Jane
+        lastName:
+          type: string
+          example: Doe
+        dateOfBirth:
+          type: string
+          description: MM/DD/YYYY
+          example: 01/15/2015
+        applicationStatus:
+          $ref: '#/components/schemas/CaseStatus'
+
+    UpdateCasesRequest:
+      type: object
+      required: [cases]
+      properties:
+        cases:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseUpdate'
+
+    CaseUpdate:
+      type: object
+      required: [caseIdentifiers, addressLine1, addressLine2, city, state, postalCode]
+      properties:
+        caseIdentifiers:
+          $ref: '#/components/schemas/CaseIdentifiers'
+        addressLine1:
+          type: string
+          example: 123 Main St
+        addressLine2:
+          type: string
+          example: Apt 4
+        city:
+          type: string
+          example: Springfield
+        state:
+          type: string
+          example: CO
+        postalCode:
+          type: string
+          example: '80202'
+        phoneNumber:
+          type: string
+          description: '###-###-####. Optional.'
+          example: 555-555-0100
+        email:
+          type: string
+          description: Optional.
+          example: guardian@example.com
+
+    ReplaceCardsRequest:
+      type: object
+      required: [cases]
+      properties:
+        cases:
+          type: array
+          items:
+            type: object
+            required: [caseIdentifiers]
+            properties:
+              caseIdentifiers:
+                $ref: '#/components/schemas/CaseIdentifiers'
