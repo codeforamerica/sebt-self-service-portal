@@ -4,6 +4,7 @@
  */
 
 // Global
+/** Fired by the provider on the initial route and on each pathname change. Carries page context only. */
 export const PAGE_LOAD = 'page_load'
 /**
  * Fired when the user clicks any element tagged with `data-analytics-cta` (via the global
@@ -32,21 +33,42 @@ export const CTA_CLICK = 'cta_click'
 export const WEB_VITALS = 'web_vitals'
 
 // Authentication
+/** Fired when the user submits their email for a one-time code, and again on each resend. */
 export const OTP_REQUEST = 'otp_request'
+/** Fired when the user submits a one-time code that passes format validation, before the API call. */
 export const OTP_CHALLENGE = 'otp_challenge'
+/**
+ * Fired when code verification settles. Carries `otp_status` (page); `authenticated` (user)
+ * is set once the code is accepted.
+ */
 export const OTP_RESULT = 'otp_result'
+/** Fired when the user chooses to sign in through the identity provider, before the redirect. */
 export const OIDC_START = 'oidc_start'
 
 // ID Proofing
+/** Fired when the user submits the ID proofing form with valid fields, before the API call. */
 export const IDV_PRIMARY_START = 'idv_primary_start'
+/**
+ * Fired when the ID proofing API call returns. Carries `idv_primary_status` (page), plus
+ * `idv_primary_reason` (page) on failure and `docv_required` (user) when documents are needed.
+ */
 export const IDV_PRIMARY_RESULT = 'idv_primary_result'
+/** Fired when the user starts document capture. */
 export const DOCV_START = 'docv_start'
+/** Defined for a document upload step. No code fires it. */
 export const DOCV_UPLOAD = 'docv_upload'
+/** Fired when document verification ends as verified or rejected. Carries `docv_status` (page). */
 export const DOCV_RESULT = 'docv_result'
+/** Fired when the user retries document capture after being asked to resubmit. */
 export const DOCV_RESUBMIT = 'docv_resubmit'
+/** Fired with `docv_result` when document verification ends. Carries `idv_final_status` (page). */
 export const IDV_FINAL_RESULT = 'idv_final_result'
 
 // Benefits Dashboard
+/**
+ * Fired when the dashboard's household request settles. Carries `household_status`, `household_type`,
+ * `error_code` and `household_reason` (page), each set only on the outcomes it applies to.
+ */
 export const HOUSEHOLD_RESULT = 'household_result'
 
 // Self-Service Address Update & Replacement Card
