@@ -508,6 +508,10 @@ packages/design-system/design/sass/_uswds-theme-*.scss
 packages/design-system/design/sass/_uswds-settings.scss
 packages/design-system/design/sass/_uswds-state.scss
 
+# State fonts copied in at build from the state's assets repo (copy-state-fonts.js)
+apps/portal/src/SEBT.Portal.Web/public/fonts/external/
+apps/portal/src/SEBT.EnrollmentChecker.Web/public/fonts/external/
+
 # JetBrains IDE configuration
 .idea/
 

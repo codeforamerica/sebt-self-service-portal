@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { STATE_CODES } from '../../src/lib/state.ts'
 import { compileStateTheme, fontCss } from './generate-theme-css.js'
+import { copyExternalStateFonts } from './state-font-source.js'
 
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const designSystemRoot = resolve(scriptDir, '../..')
@@ -73,6 +74,65 @@ describe('theme font contract', () => {
       vi.stubEnv('EXTERNAL_TOKENS_DIR_CO', externalDir)
 
       expect(fontCss('co', appRoot).css).toContain("--font-primary:'Urbanist'")
+    })
+
+    it('fails on a font the portal does not host', () => {
+      externalDir = mkdtempSync(join(tmpdir(), 'theme-css-external-'))
+      const coTokens = JSON.parse(readFileSync(resolve(designSystemRoot, 'design/states/co.json'), 'utf8'))
+      coTokens.theme['theme-font-type-serif'].$value = 'Comic Neue'
+      writeFileSync(join(externalDir, 'co.json'), JSON.stringify(coTokens))
+      vi.stubEnv('EXTERNAL_TOKENS_DIR_CO', externalDir)
+
+      expect(() => fontCss('co', appRoot)).toThrow('"comic neue", which the portal does not host')
+    })
+  })
+
+  describe('with fonts from the state repo', () => {
+    let fontsDir
+    let tempAppRoot
+
+    afterEach(() => {
+      vi.unstubAllEnvs()
+      rmSync(fontsDir, { recursive: true, force: true })
+      rmSync(tempAppRoot, { recursive: true, force: true })
+    })
+
+    // Lists both of CO's token fonts, so no face comes from the portal's own files.
+    function writeStateFonts() {
+      fontsDir = mkdtempSync(join(tmpdir(), 'theme-css-fonts-'))
+      tempAppRoot = mkdtempSync(join(tmpdir(), 'theme-css-app-'))
+      writeFileSync(join(fontsDir, 'museo.woff2'), '')
+      writeFileSync(join(fontsDir, 'atkinson.woff2'), '')
+      writeFileSync(
+        join(fontsDir, 'fonts.yaml'),
+        [
+          'fonts:',
+          '  Museo Slab:',
+          '    - { file: museo.woff2, weight: 700, style: normal }',
+          '  Atkinson Hyperlegible:',
+          "    - { file: atkinson.woff2, weight: '200 800', style: normal }"
+        ].join('\n')
+      )
+    }
+
+    it('declares and preloads the copied files from public/fonts/external/{state}', () => {
+      writeStateFonts()
+      vi.stubEnv('EXTERNAL_FONTS_DIR_CO', fontsDir)
+      copyExternalStateFonts(tempAppRoot, process.env)
+
+      const { css, preload } = fontCss('co', tempAppRoot)
+
+      expect(css).toContain(
+        "@font-face{font-family:'Museo Slab';src:url('/fonts/external/co/museo.woff2') format('woff2');font-weight:700"
+      )
+      expect(preload).toEqual(['/fonts/external/co/atkinson.woff2', '/fonts/external/co/museo.woff2'])
+    })
+
+    it('fails when the copied files are missing', () => {
+      writeStateFonts()
+      vi.stubEnv('EXTERNAL_FONTS_DIR_CO', fontsDir)
+
+      expect(() => fontCss('co', tempAppRoot)).toThrow(/fonts\/external\/co\/atkinson\.woff2/)
     })
   })
 })
