@@ -91,6 +91,13 @@ export const SECTIONS: DocSection[] = [
     parent: 'docs/docfx/docs',
     nav: ['Mailing address validation'],
   },
+  {
+    source: 'docs/guides/analytics',
+    output: 'docs/docfx/docs/analytics',
+    hasIndex: false,
+    parent: 'docs/docfx/docs',
+    nav: ['Analytics'],
+  },
 ];
 
 /** Sorts `files` so that any named in `order` come first, in that order. */
