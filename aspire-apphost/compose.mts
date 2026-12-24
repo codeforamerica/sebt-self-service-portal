@@ -20,11 +20,16 @@ import type { HouseholdSourceProvider } from "./capabilities/household-source/co
 import type { DeveloperSecrets } from "./capabilities/developer-secrets/doppler.mjs";
 import {
   assertNoCapabilityOverlap,
+  assertSignInSecrets,
   jwtSecretKey,
   routeSecrets,
+  secretsForState,
 } from "./capabilities/developer-secrets/routing.mjs";
 import type { RoutedSecrets } from "./capabilities/developer-secrets/routing.mjs";
-import { developerSecretSettings } from "./capabilities/developer-secrets/settings.mjs";
+import {
+  developerSecretSettings,
+  settingsForState,
+} from "./capabilities/developer-secrets/settings.mjs";
 import type { DeveloperSecretSettings } from "./capabilities/developer-secrets/settings.mjs";
 import {
   applyRequirements,
@@ -38,7 +43,7 @@ import { signInProviderFor } from "./capabilities/sign-in/contract.mjs";
 import type { SignInProvider } from "./capabilities/sign-in/contract.mjs";
 import { telemetryProviderFor } from "./capabilities/telemetry/contract.mjs";
 import type { TelemetryProvider } from "./capabilities/telemetry/contract.mjs";
-import type { AppHostConfig, SupportedState } from "./config.mjs";
+import type { AppHostConfig } from "./config.mjs";
 import {
   addApi,
   addChecker,
@@ -57,12 +62,13 @@ export interface StateCapabilities {
   telemetry: TelemetryProvider;
 }
 
-export function capabilitiesFor(state: SupportedState): StateCapabilities {
+export function capabilitiesFor(config: AppHostConfig): StateCapabilities {
+  const { state } = config;
   return {
     cache: cacheProviderFor(state),
     connectorBuild: connectorBuildProviderFor(state),
     householdSource: householdSourceProviderFor(state),
-    signIn: signInProviderFor(state),
+    signIn: signInProviderFor(config),
     telemetry: telemetryProviderFor(state),
   };
 }
@@ -70,7 +76,7 @@ export function capabilitiesFor(state: SupportedState): StateCapabilities {
 /** Prints how this state answers each capability, and what a developer does with it. */
 export function announceCapabilities(config: AppHostConfig): void {
   const { cache, connectorBuild, householdSource, signIn, telemetry } =
-    capabilitiesFor(config.state);
+    capabilitiesFor(config);
   console.log(`[cache] ${cache.name}. ${cache.cacheHint}`);
   console.log(`[connector-build] ${connectorBuild.name}. ${connectorBuild.buildHint}`);
   console.log(`[household-source] ${householdSource.name}. ${householdSource.dataHint}`);
@@ -88,7 +94,7 @@ export async function runCapabilityPreflight(
   config: AppHostConfig,
 ): Promise<void> {
   const { cache, connectorBuild, householdSource, signIn, telemetry } =
-    capabilitiesFor(config.state);
+    capabilitiesFor(config);
   await runPreflight("cache", cache.preflight(config));
   await runPreflight("connector-build", connectorBuild.preflight(config));
   await runPreflight("household-source", householdSource.preflight(config));
@@ -107,6 +113,7 @@ interface StateGraph {
 
 /** The resources that every state in the graph uses, made one time. */
 interface GraphWideResources {
+  /** The secrets of every state in the graph. Each state takes its own with secretsForState. */
   routed: RoutedSecrets;
   secretSettings: DeveloperSecretSettings;
   sqlServer: SqlServer;
@@ -119,7 +126,11 @@ export async function composeGraph(
   configs: readonly AppHostConfig[],
   developerSecrets: DeveloperSecrets,
 ): Promise<void> {
-  const routed = routeDeveloperSecrets(developerSecrets);
+  const routed = routeDeveloperSecrets(developerSecrets, configs);
+  for (const config of configs) {
+    assertSignInSecrets(developerSecrets, secretsForState(routed, config), config);
+  }
+
   const shared: GraphWideResources = {
     routed,
     secretSettings: await developerSecretSettings(builder, routed),
@@ -145,7 +156,7 @@ async function composeState(
   previous: StateGraph | undefined,
 ): Promise<StateGraph> {
   const { cache, connectorBuild, householdSource, signIn, telemetry } =
-    capabilitiesFor(config.state);
+    capabilitiesFor(config);
 
   if (config.scope.sharesGraph) {
     console.log(`[${config.state}] composing`);
@@ -164,7 +175,8 @@ async function composeState(
     await applyRequirements(targets, capability, requirements);
   };
 
-  const { routed, secretSettings } = shared;
+  const routed = secretsForState(shared.routed, config);
+  const secretSettings = settingsForState(shared.secretSettings, routed);
 
   const database = await addPortalDatabase(shared.sqlServer, config);
   const api = await addApi(builder, config, database, {
@@ -200,7 +212,9 @@ async function composeState(
   const signInCapability = await signIn.provision({ builder, config });
   await apply({ api }, "sign-in", signInCapability.requirements);
 
-  const web = await addPortal(builder, config, api, shared.workspaceInstall);
+  const web = await addPortal(builder, config, api, shared.workspaceInstall, {
+    portalPort: signIn.portalPort,
+  });
   const checker = await addChecker(
     builder,
     config,
@@ -219,8 +233,8 @@ async function composeState(
   await apply({ api }, "telemetry", telemetryCapability.requirements);
 
   // This is last, because it is the one part of the wiring that reads the endpoint of
-  // the portal. The realm of CO redirects back to that endpoint. Thus neither side can
-  // hold a fixed port.
+  // the portal. The IdP of CO redirects back to that endpoint. Keycloak takes any port, and
+  // MyColorado accepts registered ports only, so its provider sets portalPort.
   if (signInCapability.bindPortal) {
     await apply(
       { api, portal: web },
@@ -242,12 +256,15 @@ async function composeState(
   return { api, web, checker };
 }
 
-function routeDeveloperSecrets(developerSecrets: DeveloperSecrets): RoutedSecrets {
+function routeDeveloperSecrets(
+  developerSecrets: DeveloperSecrets,
+  configs: readonly AppHostConfig[],
+): RoutedSecrets {
   if (developerSecrets.source !== "doppler") {
     return { api: [], web: [], notForwarded: [] };
   }
 
-  const routed = routeSecrets(developerSecrets.values);
+  const routed = routeSecrets(developerSecrets.values, configs);
   if (routed.notForwarded.length > 0) {
     console.log(
       `[secrets] Doppler keys not forwarded (add them to capabilities/developer-secrets/routing.mts to use them): ${routed.notForwarded.join(", ")}`,

@@ -98,6 +98,7 @@ export async function addPortal(
   config: AppHostConfig,
   api: ProjectResource,
   workspaceInstall: ExecutableResource,
+  options: { portalPort: number | undefined },
 ): Promise<NextJsAppResource> {
   const apiEndpoint = await api.getEndpoint("http");
 
@@ -121,6 +122,11 @@ export async function addPortal(
     .withEnvironment("BACKEND_URL", apiEndpoint)
     .waitForCompletion(workspaceInstall)
     .waitFor(api);
+
+  // This updates the `http` endpoint that addNextJsApp made, and does not add a second one.
+  if (options.portalPort !== undefined) {
+    await web.withHttpEndpoint({ port: options.portalPort });
+  }
 
   if (config.scope.nextDistDir) {
     // One dev server per state runs from this folder, so each writes to its own build folder.

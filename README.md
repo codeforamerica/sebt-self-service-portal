@@ -164,15 +164,20 @@ The DC connector is a private repository. If you cannot access it, the script wi
 ### Using Aspire for local development
 
 - Aspire does not require you to create local `.env` and `appsettings` files. The AppHost provides every value that the API needs at startup. If you have local `appsettings` files, the values from the AppHost win, because an environment variable has a higher priority than a JSON file
-- Aspire selects the host ports for each run, so the URL you use to access the portal and enrollment checker may vary each time you restart. Only `pnpm aspire:all` uses state-specific portal hostnames such as `dc.localhost` and `co.localhost`. Use the dashboard links for the current ports.
+    - Exception for Colorado: if `apps/portal/src/SEBT.Portal.Api/appsettings.co.json` exists, Aspire leaves the choice of household data to it. Without that file, Aspire uses mock data. The dashboard's Household data notification says which applies.
+    - To use CBMS UAT, set `FeatureManagement:use_mock_household_data` and `FeatureManagement:use_mock_cbms_responses` to `false`. The CBMS credentials come from [Doppler](#using-doppler-with-aspire), or from the `Cbms` section of the file.
+    - `DevelopmentPhoneOverride:Phone` picks which CBMS test account's data loads, for example `7198004382` for largefamily2.
+    - With the connector's saved responses (`use_mock_cbms_responses: true` and `use_mock_household_data: false`), Keycloak users get no household unless the phone override is set to one of the phones in `apps/connectors/co/src/SEBT.Portal.StatePlugins.CO.CbmsApi/TestData/CbmsMocks/mock-manifest.json`.
+- Aspire selects the host ports for each run, so the URL you use to access the portal and enrollment checker may vary each time you restart. However, when running Colorado with MyColorado using `pnpm aspire:co:myco`, the portal is pinned to `http://localhost:3000`, because that's the only local redirect URI PingOne accepts. If another process is using port 3000, startup stops and tells you. Only `pnpm aspire:all` uses state-specific portal hostnames such as `dc.localhost` and `co.localhost`. Use the dashboard links for the current ports.
 - The API does not have hot reloading. After changing C# code, run `aspire resource api rebuild` in a single-state graph. With `pnpm aspire:all`, use the state-specific API resource name, such as `aspire resource dc-api rebuild`. The portal keeps hot reload in every mode. The enrollment checker has hot reload with `pnpm aspire:dc` or `pnpm aspire:co`. With `pnpm aspire:all`, the checker builds before it starts, so edits require a fresh build.
 - To control just one resource, run `aspire resource <name> stop`, `start`, or `rebuild`. The other running resources will not be affected
-- Currently, running the Colorado app with Aspire only supports Keycloak for the login, not MyColorado OIDC. Read the [Keycloak guide](./docs/development/keycloak-oidc.md) for info about users and passwords. To use MyColorado and test with CBMS, please follow the manual install steps below.
+- When running the Colorado application you can choose to either use `pnpm aspire:co` which will launch the application with Keycloak active or you can use `pnpm aspire:co:myco`, which signs in with the MyColorado dev environment and needs [Doppler](#using-doppler-with-aspire) set up. Read the [Keycloak guide](./docs/development/keycloak-oidc.md) for info about users and passwords. To test with real CBMS data, follow the manual install steps below.
 
 Some other helpful CLI commands:
 
 - `pnpm aspire:status` to show the graph and address of each resource
 - `pnpm aspire:stop` to stop all running resources
+- `pnpm aspire:co:myco` to run the Colorado portal and enrollment checker with MyColorado OIDC instead of Keycloak.
 
 ### Using Doppler with Aspire
 
@@ -472,7 +477,7 @@ A local Keycloak stand-in is available for local development. For more details, 
 
 ### Development phone override (local development only)
 
-For states that use phone number as the primary household identifier for OIDC auth, local development sometimes requires bypassing MFA. You can override the phone number for the household lookup in `appsettings.Development.json`.
+For states that use phone number as the primary household identifier for OIDC auth, local development sometimes requires bypassing MFA. You can override the phone number for the household lookup in `appsettings.Development.json` or each states `appsettings.{state}.json` file.
 
 **This override is active only when `ASPNETCORE_ENVIRONMENT=Development`.** Example:
 
