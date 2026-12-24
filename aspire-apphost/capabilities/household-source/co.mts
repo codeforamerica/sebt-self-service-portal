@@ -26,6 +26,7 @@ const localSettingsFile = resolve(
 
 async function provision({
   builder,
+  config,
 }: HouseholdSourceContext): Promise<HouseholdSourceCapability> {
   const hasLocalSettings = existsSync(localSettingsFile);
   const message = coHouseholdMessage(hasLocalSettings);
@@ -34,7 +35,7 @@ async function provision({
 
   return {
     requirements: {
-      settings: coHouseholdSettings(hasLocalSettings),
+      settings: coHouseholdSettings(hasLocalSettings, config.coSignIn),
       // Nothing to wait for. The mock data is in the process of the API, and CBMS UAT
       // is not a resource of this graph.
       waits: [],

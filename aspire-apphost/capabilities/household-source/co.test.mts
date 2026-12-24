@@ -10,8 +10,8 @@ function settingFor(settings: ConfigSetting[], key: string): ConfigSetting | und
   return settings.find((setting) => setting.key === key);
 }
 
-describe("coHouseholdSettings without appsettings.co.json", () => {
-  const settings = coHouseholdSettings(false);
+describe("coHouseholdSettings with Keycloak sign-in and no appsettings.co.json", () => {
+  const settings = coHouseholdSettings(false, "keycloak");
 
   it("turns on both mock flags", () => {
     assert.equal(settingFor(settings, "FeatureManagement__use_mock_household_data")?.value, "true");
@@ -25,8 +25,21 @@ describe("coHouseholdSettings without appsettings.co.json", () => {
   });
 });
 
+describe("coHouseholdSettings with MyColorado sign-in and no appsettings.co.json", () => {
+  const settings = coHouseholdSettings(false, "mycolorado");
+
+  it("turns on both mock flags", () => {
+    assert.equal(settingFor(settings, "FeatureManagement__use_mock_household_data")?.value, "true");
+    assert.equal(settingFor(settings, "FeatureManagement__use_mock_cbms_responses")?.value, "true");
+  });
+
+  it("leaves the development phone override alone, so it can pick a mock household", () => {
+    assert.equal(settingFor(settings, phoneOverrideKey), undefined);
+  });
+});
+
 describe("coHouseholdSettings with appsettings.co.json", () => {
-  const settings = coHouseholdSettings(true);
+  const settings = coHouseholdSettings(true, "keycloak");
 
   it("leaves the mock flags to the file", () => {
     assert.ok(!settings.some((setting) => setting.key.startsWith("FeatureManagement__")));
@@ -39,7 +52,7 @@ describe("coHouseholdSettings with appsettings.co.json", () => {
 
 for (const hasLocalSettings of [false, true]) {
   describe(`coHouseholdSettings when hasLocalSettings is ${hasLocalSettings}`, () => {
-    const settings = coHouseholdSettings(hasLocalSettings);
+    const settings = coHouseholdSettings(hasLocalSettings, "keycloak");
 
     it("seeds the core and card-status personas and looks them up by phone", () => {
       assert.equal(settingFor(settings, "Seeding__ScenarioSets__0")?.value, "core");

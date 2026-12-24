@@ -1,13 +1,17 @@
 // Kept apart from co.mts, whose dashboard notification loads the generated Aspire SDK, so
 // these tests run on a checkout that has never run Aspire.
 
+import type { CoSignIn } from "../../config.mjs";
 import type { ConfigSetting } from "../requirements.mjs";
 
 /**
  * The settings the API needs for CO household data. Aspire's env vars outrank
  * appsettings.co.json, so when that file exists the mock choices are left to it.
  */
-export function coHouseholdSettings(hasLocalSettings: boolean): ConfigSetting[] {
+export function coHouseholdSettings(
+  hasLocalSettings: boolean,
+  signIn: CoSignIn,
+): ConfigSetting[] {
   const settings: ConfigSetting[] = [
     {
       key: "Seeding__ScenarioSets__0",
@@ -49,13 +53,16 @@ export function coHouseholdSettings(hasLocalSettings: boolean): ConfigSetting[] 
       value: "true",
       why: "Stops the CO connector from asking for CBMS credentials that a local checkout does not have.",
     },
-    {
+  );
+
+  if (signIn === "keycloak") {
+    settings.push({
       key: "DevelopmentPhoneOverride__Phone",
       value: "",
       why: "The mock households match the phones of the realm's fixture users, and an override would load a household the signed-in user does not own.",
       kind: "neutralize",
-    },
-  );
+    });
+  }
   return settings;
 }
 

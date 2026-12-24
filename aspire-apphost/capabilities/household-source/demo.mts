@@ -11,7 +11,7 @@ import type {
 
 export function demoHouseholdSettings(): ConfigSetting[] {
   return [
-    ...coHouseholdSettings(false),
+    ...coHouseholdSettings(false, "keycloak"),
     {
       key: "Seeding__ClearDataOnStartup",
       value: "true",
