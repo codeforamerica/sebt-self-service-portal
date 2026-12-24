@@ -31,7 +31,7 @@ has_frontend_changes() {
 }
 
 staged_dockerfiles() {
-  git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)(Dockerfile(\.[^/]*)?|[^/]*\.[Dd]ockerfile)$' || true
+  git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)(Dockerfile(\.[^/]*)?|[^/]*\.[Dd]ockerfile)$' | grep -v '\.dockerignore$' || true
 }
 
 # Check if cooldown-exclusion sources were staged (workspace policy or lockfile)
