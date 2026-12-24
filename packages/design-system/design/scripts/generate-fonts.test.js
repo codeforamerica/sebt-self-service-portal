@@ -1,8 +1,15 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from 'fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { describe, expect, it } from 'vitest'
-import { assertLocalFontFilesExist, extractFonts, generateFontsTs } from './generate-fonts.js'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import {
+  LOCAL_FONTS_MAP,
+  assertFontsAvailable,
+  assertLocalFontFilesExist,
+  extractFonts,
+  generateFontsTs,
+  localFontsFor
+} from './generate-fonts.js'
 
 describe('extractFonts', () => {
   it('maps the sans typeface to body and the serif typeface to heading', () => {
@@ -125,5 +132,77 @@ describe('assertLocalFontFilesExist', () => {
     const root = mkdtempSync(join(tmpdir(), 'generate-fonts-test-'))
 
     expect(() => assertLocalFontFilesExist([null, 'some unknown font'], join(root, 'design'))).not.toThrow()
+  })
+})
+
+describe('fonts from the state repo', () => {
+  let fontsDir
+
+  beforeEach(() => {
+    fontsDir = mkdtempSync(join(tmpdir(), 'generate-fonts-external-'))
+    mkdirSync(join(fontsDir, 'museo-slab'))
+    writeFileSync(join(fontsDir, 'museo-slab', 'museo-700.woff2'), '')
+    writeFileSync(
+      join(fontsDir, 'fonts.yaml'),
+      'fonts:\n  Museo Slab:\n    - file: museo-slab/museo-700.woff2\n      weight: 700\n      style: normal\n'
+    )
+  })
+
+  afterEach(() => {
+    rmSync(fontsDir, { recursive: true, force: true })
+  })
+
+  const envFor = () => ({ EXTERNAL_FONTS_DIR_CO: fontsDir })
+
+  describe('localFontsFor', () => {
+    it("is the portal's hosted fonts when the state has none of its own", () => {
+      expect(localFontsFor('co', {})).toEqual(LOCAL_FONTS_MAP)
+    })
+
+    it("adds the state's fonts, replacing a hosted family of the same name", () => {
+      const fonts = localFontsFor('co', envFor())
+
+      expect(fonts['museo slab'].src).toEqual([
+        { path: '../public/fonts/external/co/museo-slab/museo-700.woff2', weight: '700', style: 'normal' }
+      ])
+      expect(fonts.urbanist).toEqual(LOCAL_FONTS_MAP.urbanist)
+    })
+
+    it("leaves other states' fonts alone", () => {
+      expect(localFontsFor('dc', envFor())).toEqual(LOCAL_FONTS_MAP)
+    })
+  })
+
+  it('generateFontsTs loads a state font from where it was copied', () => {
+    const out = generateFontsTs(
+      { body: 'urbanist', heading: 'museo slab' },
+      'co',
+      undefined,
+      localFontsFor('co', envFor())
+    )
+
+    expect(out).toContain("{ path: '../public/fonts/external/co/museo-slab/museo-700.woff2', weight: '700', style: 'normal' }")
+    expect(out).not.toContain('Museo_Slab_500_2-webfont.woff2')
+  })
+
+  it('assertLocalFontFilesExist checks the files of the map it is given', () => {
+    const root = mkdtempSync(join(tmpdir(), 'generate-fonts-test-'))
+
+    expect(() =>
+      assertLocalFontFilesExist(['museo slab'], join(root, 'design'), localFontsFor('co', envFor()))
+    ).toThrow(/fonts\/external\/co\/museo-slab\/museo-700\.woff2/)
+  })
+})
+
+describe('assertFontsAvailable', () => {
+  it('accepts hosted, Google and missing font names', () => {
+    expect(() => assertFontsAvailable(['urbanist', 'inter', null], LOCAL_FONTS_MAP)).not.toThrow()
+  })
+
+  it('throws for a font the portal does not host', () => {
+    expect(() => assertFontsAvailable(['urbanist', 'comic neue'], LOCAL_FONTS_MAP)).toThrow(
+      'The tokens name the font "comic neue", which the portal does not host. ' +
+        "List its files in the state repo's fonts/fonts.yaml, or choose a hosted font."
+    )
   })
 })

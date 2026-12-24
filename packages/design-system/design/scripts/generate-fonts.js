@@ -3,8 +3,8 @@
  * Generate State-Specific Font Configuration for Next.js
  *
  * Reads font families from design tokens and generates fonts.ts, loading each
- * one via next/font/local (vendored files, see LOCAL_FONTS_MAP) or next/font/google
- * (GOOGLE_FONTS_MAP) depending on which map it's found in.
+ * one via next/font/local (vendored files, see LOCAL_FONTS_MAP, plus the state's own
+ * fonts, see state-font-source.js) or next/font/google (GOOGLE_FONTS_MAP).
  *
  * Usage:
  *   node scripts/generate-fonts.js           # Defaults to DC
@@ -20,6 +20,7 @@ import './load-env.js'
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs'
 import { join, dirname, relative } from 'path'
 import { fileURLToPath } from 'url'
+import { resolveExternalStateFonts } from './state-font-source.js'
 import { resolveStateTokens } from './state-token-source.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -131,21 +132,46 @@ export const LOCAL_FONTS_MAP = {
   }
 }
 
+/**
+ * The locally hosted fonts one state can use: LOCAL_FONTS_MAP plus the state's own fonts,
+ * which replace a hosted family of the same name.
+ */
+export function localFontsFor(state, env = process.env) {
+  const external = resolveExternalStateFonts(state, env)
+  return external ? { ...LOCAL_FONTS_MAP, ...external.fonts } : LOCAL_FONTS_MAP
+}
+
+/**
+ * Fails when the tokens name a font neither app could load, rather than letting both fall
+ * back to system fonts unnoticed.
+ */
+export function assertFontsAvailable(fontNames, localFonts) {
+  for (const fontName of fontNames) {
+    if (fontName && !localFonts[fontName] && !GOOGLE_FONTS_MAP[fontName]) {
+      throw new Error(
+        `The tokens name the font "${fontName}", which the portal does not host. ` +
+          "List its files in the state repo's fonts/fonts.yaml, or choose a hosted font."
+      )
+    }
+  }
+}
+
 // Default font weights to load
 const DEFAULT_WEIGHTS = ['400', '600', '700']
 
 /**
- * Verify that every LOCAL_FONTS_MAP src file a state actually references exists
+ * Verify that every local font src file a state actually references exists
  * on disk, relative to the generated design/fonts.ts. A missing vendored font
  * binary would otherwise only surface later as a confusing Turbopack
  * module-not-found inside the gitignored generated file.
  *
  * @param {Array<string|null>} fontNames
  * @param {string} designDir absolute path to the app's design/ directory
+ * @param {object} localFonts the state's locally hosted fonts (see localFontsFor)
  */
-export function assertLocalFontFilesExist(fontNames, designDir) {
+export function assertLocalFontFilesExist(fontNames, designDir, localFonts = LOCAL_FONTS_MAP) {
   for (const fontName of fontNames) {
-    const localConfig = fontName && LOCAL_FONTS_MAP[fontName]
+    const localConfig = fontName && localFonts[fontName]
     if (!localConfig) {
       continue
     }
@@ -205,8 +231,8 @@ function fileHeader(state, sourceLabel) {
  *
  * @returns {{ import: string|null, declaration: string }}
  */
-function buildFontLoader(fontName, { variable, exportName }) {
-  const localConfig = LOCAL_FONTS_MAP[fontName]
+function buildFontLoader(fontName, { variable, exportName, localFonts }) {
+  const localConfig = localFonts[fontName]
   if (localConfig) {
     const srcEntries = localConfig.src
       .map(s => `    { path: '${s.path}', weight: '${s.weight}', style: '${s.style}' }`)
@@ -269,7 +295,7 @@ export const ${exportName} = {
  * heading fonts. When they match (single-font states like DC), `headingFont`
  * aliases `primaryFont` — nothing is loaded twice and importers always get both.
  */
-export function generateFontsTs({ body, heading }, state, sourceLabel) {
+export function generateFontsTs({ body, heading }, state, sourceLabel, localFonts = LOCAL_FONTS_MAP) {
   if (!body && !heading) {
     // No custom fonts - use system fonts only
     return `${fileHeader(state, sourceLabel)}
@@ -285,7 +311,7 @@ export const headingFont = primaryFont
 `
   }
 
-  const bodyLoader = buildFontLoader(body, { variable: '--font-primary', exportName: 'primaryFont' })
+  const bodyLoader = buildFontLoader(body, { variable: '--font-primary', exportName: 'primaryFont', localFonts })
 
   const imports = new Set()
   if (bodyLoader.import) {
@@ -299,7 +325,7 @@ export const headingFont = primaryFont
     blocks.push(`// Single font family - headings share the body font
 export const headingFont = primaryFont`)
   } else {
-    const headingLoader = buildFontLoader(heading, { variable: '--font-heading', exportName: 'headingFont' })
+    const headingLoader = buildFontLoader(heading, { variable: '--font-heading', exportName: 'headingFont', localFonts })
     if (headingLoader.import) {
       imports.add(headingLoader.import)
     }
@@ -337,9 +363,11 @@ function main() {
 
     console.log(`✅ Body font: ${fonts.body ?? 'system'}; heading font: ${fonts.heading ?? 'system'}`)
 
-    assertLocalFontFilesExist([fonts.body, fonts.heading], dirname(outputPath))
+    const localFonts = localFontsFor(state)
+    assertFontsAvailable([fonts.body, fonts.heading], localFonts)
+    assertLocalFontFilesExist([fonts.body, fonts.heading], dirname(outputPath), localFonts)
 
-    const fontsTs = generateFontsTs(fonts, state, source.label)
+    const fontsTs = generateFontsTs(fonts, state, source.label, localFonts)
     mkdirSync(dirname(outputPath), { recursive: true })
     writeFileSync(outputPath, fontsTs, 'utf8')
 

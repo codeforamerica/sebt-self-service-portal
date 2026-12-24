@@ -28,7 +28,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { LOCAL_FONTS_MAP, assertLocalFontFilesExist, extractFonts } from './generate-fonts.js'
+import { assertFontsAvailable, assertLocalFontFilesExist, extractFonts, localFontsFor } from './generate-fonts.js'
 import { resolveStateStyles, resolveStateTokens } from './state-token-source.js'
 import { STATE_CODES } from '../../src/lib/state.ts'
 
@@ -92,9 +92,11 @@ export function compileStateTheme(state, { sass, sassDir, loadPaths }) {
 export function fontCss(state, root = appRoot) {
   const tokens = JSON.parse(readFileSync(resolveStateTokens(state).path, 'utf8'))
   const { body, heading } = extractFonts(tokens)
+  const localFonts = localFontsFor(state)
+  assertFontsAvailable([body, heading], localFonts)
   // Same guard generate-fonts.js applies: a token naming a font whose file is
   // missing would otherwise emit a @font-face and a preload pointing at a 404.
-  assertLocalFontFilesExist([body, heading], join(root, 'design'))
+  assertLocalFontFilesExist([body, heading], join(root, 'design'), localFonts)
   const roles = [
     { name: body, variable: '--font-primary' },
     { name: heading && heading !== body ? heading : null, variable: '--font-heading' }
@@ -106,7 +108,7 @@ export function fontCss(state, root = appRoot) {
 
   for (const { name, variable } of roles) {
     if (!name) continue
-    const local = LOCAL_FONTS_MAP[name]
+    const local = localFonts[name]
     if (!local) {
       console.warn(`   ⚠️  ${state}: "${name}" is not a locally hosted font; leaving ${variable} to fall back`)
       continue
