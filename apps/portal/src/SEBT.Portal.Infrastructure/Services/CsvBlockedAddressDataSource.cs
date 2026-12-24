@@ -5,7 +5,7 @@ using SEBT.Portal.Core.Services;
 namespace SEBT.Portal.Infrastructure.Services;
 
 /// <summary>
-/// Loads blocked-address entries from a CSV embedded as an assembly resource.
+/// Loads blocked-address entries from a CSV, either embedded as an assembly resource or read from disk.
 /// Expected CSV columns (Salesforce export shape):
 /// OFF_ADR_L1__c, OFF_ADR_L2__c, OFF_ADR_CTY__c, OFF_ADR_PO_BOX__c, OFF_ADR_STA__c, OFF_ADR_ZIP__c.
 ///
@@ -20,20 +20,36 @@ namespace SEBT.Portal.Infrastructure.Services;
 public sealed class CsvBlockedAddressDataSource : IBlockedAddressDataSource
 {
     private const string ResourcePrefix = "SEBT.Portal.Infrastructure.BlockedAddresses.";
+    private const string ExpectedHeader =
+        "OFF_ADR_L1__c,OFF_ADR_L2__c,OFF_ADR_CTY__c,OFF_ADR_PO_BOX__c,OFF_ADR_STA__c,OFF_ADR_ZIP__c";
     private static readonly Assembly ResourceAssembly = typeof(CsvBlockedAddressDataSource).Assembly;
 
     private readonly IReadOnlyList<BlockedAddressEntry> _entries;
 
-    private CsvBlockedAddressDataSource(IReadOnlyList<BlockedAddressEntry> entries)
+    private CsvBlockedAddressDataSource(IReadOnlyList<BlockedAddressEntry> entries, int droppedRowCount)
     {
         _entries = entries;
+        DroppedRowCount = droppedRowCount;
     }
+
+    /// <summary>
+    /// Rows skipped for having fewer than 6 columns, no 5-digit ZIP, or neither a street nor a PO box.
+    /// Blank lines are not counted.
+    /// </summary>
+    public int DroppedRowCount { get; }
 
     /// <summary>
     /// Whether a CSV with this file name is embedded from the <c>BlockedAddresses</c> folder.
     /// </summary>
     public static bool EmbeddedFileExists(string fileName) =>
         ResourceAssembly.GetManifestResourceInfo(ResourcePrefix + fileName) is not null;
+
+    /// <summary>
+    /// Resolves a configured file path like <c>StateBackend:ConfigPath</c>: an absolute path is used as is,
+    /// and a relative one starts at the content root.
+    /// </summary>
+    internal static string ResolvePath(string filePath, string contentRootPath) =>
+        Path.GetFullPath(filePath, contentRootPath);
 
     /// <summary>
     /// Loads a CSV embedded from the <c>BlockedAddresses</c> folder.
@@ -45,7 +61,24 @@ public sealed class CsvBlockedAddressDataSource : IBlockedAddressDataSource
             ?? throw new InvalidOperationException(
                 $"Blocked-address file '{fileName}' is not embedded in {ResourceAssembly.GetName().Name}.");
         using var reader = new StreamReader(stream);
-        return new CsvBlockedAddressDataSource(ParseEntries(reader).ToList());
+        return ParseSkippingHeader(reader);
+    }
+
+    /// <summary>
+    /// Loads a CSV from disk. Throws when the file is missing or line 1 is not the expected header,
+    /// so a file in another shape cannot load rows that never match.
+    /// </summary>
+    public static CsvBlockedAddressDataSource FromFile(string path)
+    {
+        using var reader = new StreamReader(path);
+        if (reader.ReadLine() != ExpectedHeader)
+        {
+            // Never quote the line that was found: in a file with no header it is an address.
+            throw new InvalidDataException(
+                $"Blocked-address file '{path}' was not loaded: line 1 is not the expected header '{ExpectedHeader}'.");
+        }
+
+        return ParseRows(reader);
     }
 
     /// <summary>
@@ -55,51 +88,72 @@ public sealed class CsvBlockedAddressDataSource : IBlockedAddressDataSource
     public static CsvBlockedAddressDataSource FromCsv(string csvContent)
     {
         using var reader = new StringReader(csvContent);
-        return new CsvBlockedAddressDataSource(ParseEntries(reader).ToList());
+        return ParseSkippingHeader(reader);
     }
 
     public IReadOnlyCollection<BlockedAddressEntry> GetEntries() => _entries;
 
-    private static IEnumerable<BlockedAddressEntry> ParseEntries(TextReader reader)
+    private static CsvBlockedAddressDataSource ParseSkippingHeader(TextReader reader)
     {
-        var isHeader = true;
+        reader.ReadLine();
+        return ParseRows(reader);
+    }
+
+    private static CsvBlockedAddressDataSource ParseRows(TextReader reader)
+    {
+        var entries = new List<BlockedAddressEntry>();
+        var droppedRowCount = 0;
+
         string? line;
         while ((line = reader.ReadLine()) is not null)
         {
-            if (isHeader)
+            if (string.IsNullOrWhiteSpace(line))
             {
-                isHeader = false;
                 continue;
             }
 
-            if (string.IsNullOrWhiteSpace(line)) continue;
-
-            var fields = line.Split(',');
-            if (fields.Length < 6) continue;
-
-            var l1 = fields[0].Trim();
-            var poBox = fields[3].Trim();
-            var zip = fields[5].Trim();
-
-            var zip5 = ExtractZipFive(zip);
-            if (zip5 is null) continue;
-
-            string street;
-            if (!string.IsNullOrEmpty(l1))
+            if (ParseRow(line) is { } entry)
             {
-                street = l1;
-            }
-            else if (!string.IsNullOrEmpty(poBox))
-            {
-                street = $"PO BOX {poBox}";
+                entries.Add(entry);
             }
             else
             {
-                continue;
+                droppedRowCount++;
             }
-
-            yield return new BlockedAddressEntry(street, zip5);
         }
+
+        return new CsvBlockedAddressDataSource(entries, droppedRowCount);
+    }
+
+    private static BlockedAddressEntry? ParseRow(string line)
+    {
+        var fields = line.Split(',');
+        if (fields.Length < 6)
+        {
+            return null;
+        }
+
+        var l1 = fields[0].Trim();
+        var poBox = fields[3].Trim();
+        var zip = fields[5].Trim();
+
+        var zip5 = ExtractZipFive(zip);
+        if (zip5 is null)
+        {
+            return null;
+        }
+
+        if (!string.IsNullOrEmpty(l1))
+        {
+            return new BlockedAddressEntry(l1, zip5);
+        }
+
+        if (!string.IsNullOrEmpty(poBox))
+        {
+            return new BlockedAddressEntry($"PO BOX {poBox}", zip5);
+        }
+
+        return null;
     }
 
     private static string? ExtractZipFive(string zip)

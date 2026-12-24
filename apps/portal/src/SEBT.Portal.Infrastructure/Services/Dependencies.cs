@@ -88,13 +88,10 @@ internal static class Dependencies
         services.AddScoped<IAddressVerificationDiagnostics, SmartyAddressVerificationDiagnostics>();
 
         // States without a blocked-address CSV rely on the inline AddressValidationData:BlockedAddresses list.
+        services.AddSingleton<BlockedAddressDataSourceFactory>();
         services.AddSingleton<IBlockedAddressDataSource>(sp =>
-        {
-            var blockedAddressFile = sp.GetRequiredService<IOptions<AddressValidationDataSettings>>().Value.BlockedAddressFile;
-            return string.IsNullOrWhiteSpace(blockedAddressFile)
-                ? new EmptyBlockedAddressDataSource()
-                : CsvBlockedAddressDataSource.FromEmbeddedFile(blockedAddressFile);
-        });
+            sp.GetRequiredService<BlockedAddressDataSourceFactory>().Create());
+        services.AddHostedService<BlockedAddressFileStartupLoader>();
 
         // Address validation — checks blocked addresses and street abbreviations per state config
         services.AddSingleton<IAddressValidationService, AddressValidationService>();

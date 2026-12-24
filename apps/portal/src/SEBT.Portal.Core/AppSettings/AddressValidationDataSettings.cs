@@ -23,8 +23,15 @@ public sealed class AddressValidationDataSettings : IHaveConfigSectionName
     /// File name of a blocked-address CSV embedded in the Infrastructure assembly from its
     /// <c>BlockedAddresses</c> folder (e.g. <c>co-undeliverable-addresses.csv</c>). Leave unset
     /// when the state has no such file. A name that matches no embedded file fails startup.
+    /// Ignored when <see cref="BlockedAddressFilePath"/> is set.
     /// </summary>
     public string? BlockedAddressFile { get; set; }
+
+    /// <summary>
+    /// Path to a blocked-address CSV on disk, absolute or relative to the content root
+    /// (e.g. <c>state-assets/co/blocked-addresses.csv</c>). A path with no file fails startup.
+    /// </summary>
+    public string? BlockedAddressFilePath { get; set; }
 
     /// <summary>
     /// Maps long street names to abbreviated forms for addresses that exceed

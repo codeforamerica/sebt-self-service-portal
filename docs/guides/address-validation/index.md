@@ -63,10 +63,12 @@ General Delivery addresses skip the DPV check and are governed by `AddressValida
 After Smarty normalization, a separate [state-rule service](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Infrastructure/Services/AddressValidationService.cs) checks the address against configured reference data. These checks don't call Smarty. Depending on the state configuration, the reference data can include:
 
 - **Inline blocked addresses** (`BlockedAddresses`): matched on street line 1 alone, without ZIP. Common street types are expanded before comparing ("St" matches "Street"). Directions such as NW are kept.
-- **Blocked-address CSV** (`BlockedAddressFile`): matched on street plus 5-digit ZIP. Directions and unit numbers are ignored when comparing, so a CSV row still matches when Smarty adds "N" or leaves "Ste 200" on the street line. The CSV lives in [`SEBT.Portal.Infrastructure/BlockedAddresses/`](https://github.com/codeforamerica/sebt-self-service-portal/tree/main/apps/portal/src/SEBT.Portal.Infrastructure/BlockedAddresses) and is compiled into the build, so changing it requires a rebuild and redeploy.
+- **Blocked-address CSV** (`BlockedAddressFilePath` or `BlockedAddressFile`) matches on street and five-digit ZIP. Directions and unit numbers are ignored when comparing, so a CSV row still matches when Smarty adds "N" or leaves "Ste 200" on the street line. Choose one source for the CSV.
+  - **File on disk** (`BlockedAddressFilePath`). A state can keep its list in its own repository. Specify an absolute path or one relative to the API's content root, such as `state-assets/co/blocked-addresses.csv`.
+  - **Embedded file** (`BlockedAddressFile`). The build compiles the CSV from [`SEBT.Portal.Infrastructure/BlockedAddresses/`](https://github.com/codeforamerica/sebt-self-service-portal/tree/main/apps/portal/src/SEBT.Portal.Infrastructure/BlockedAddresses). Changing it requires a rebuild and redeploy.
 - **Street-length limit** (`MaxStreetAddressLength`, `StreetAbbreviations`): when street line 1 is too long, the API tries the state's abbreviations and offers the shortened version as a suggestion. If no abbreviation makes it fit, the address is rejected.
 
-A state can use both blocked lists at once.
+A state can use the inline list and one CSV at the same time. If you configure both CSV sources, the API uses `BlockedAddressFilePath` and logs a warning. The warning reports whether the embedded file exists, but the API ignores it either way.
 
 These rules address state or downstream delivery constraints. Smarty's USPS validation does not replace them. Conversely, these local rules do not establish that an address is USPS-deliverable.
 
@@ -83,13 +85,16 @@ Configuration is per state and environment. The table shows each key and its def
 | `Smarty:TimeoutSeconds` | `20` | HTTP timeout; validated to be between 1 and 120 seconds. Keep it well under 30: the web tier gives up on any request after 30 seconds, while the API may still be working. |
 | `AddressValidationPolicy:AllowGeneralDelivery` | `true` | Whether General Delivery addresses are accepted. Turning it off can exclude people without a fixed address; make this a state/program policy decision. |
 | `AddressValidationData:BlockedAddresses` | empty | Inline blocked streets for the state. |
-| `AddressValidationData:BlockedAddressFile` | empty | Name of a blocked-address CSV embedded in the infrastructure assembly. A configured name must match an embedded file or startup validation fails. |
+| `AddressValidationData:BlockedAddressFilePath` | empty | Absolute path to a blocked-address CSV or a path relative to the API's content root. When this path is set at startup, the API fails to start if it cannot find or read the file or if the header is wrong. |
+| `AddressValidationData:BlockedAddressFile` | empty | Name of a CSV embedded in the infrastructure assembly. An unknown name fails startup validation only when `BlockedAddressFilePath` is empty. |
 | `AddressValidationData:StreetAbbreviations` | empty map | Full-to-short street-name substitutions used when a line-length limit applies. |
 | `AddressValidationData:MaxStreetAddressLength` | `0` | Maximum line-1 length; zero disables this constraint. |
 | `SMARTY_EMBEDDED_KEY` (web process) | unset | Enables browser autocomplete when non-empty. Omit/empty disables suggestions but keeps manual address entry available. |
 | `SelfServiceRules:AddressUpdate` | state-defined | Controls whether address update is offered and permitted, per issuance type and card status. |
 
-`Smarty:Enabled` and `AddressValidationPolicy` are read on each request, so they take effect when `AppConfig` reloads. `AddressValidationData` is read once at startup, so changes to it require restarting the API.
+`Smarty:Enabled` and `AddressValidationPolicy` are read on each request, so they take effect when `AppConfig` reloads.
+
+Restart the API after changing `AddressValidationData`. If `BlockedAddressFilePath` is set at startup, the API loads the CSV immediately. Otherwise, it selects the CSV source on the first address update, using any path AppConfig has supplied by then. The first update also reads the inline list and street-length rules. Once loaded, these values stay in use until the API restarts.
 
 ### Turning on backend verification
 
@@ -118,7 +123,8 @@ Start with where the failure occurs: API startup, autocomplete while typing, or 
 ### The API won't start
 
 - With `Smarty:Enabled` set to `true`, check that the API receives both `Smarty:AuthId` and `Smarty:AuthToken` from its configuration (Secrets Manager on AWS, `appsettings.Production.json` on IIS) and that `Smarty:TimeoutSeconds` is within 1–120. The [Smarty settings validator](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Infrastructure/Configuration/Validators/SmartySettingsValidator.cs) names the missing or invalid setting in the startup error.
-- If `AddressValidationData:BlockedAddressFile` is set, confirm it names a CSV embedded in the deployed API build. The [address data validator](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Infrastructure/Configuration/Validators/AddressValidationDataSettingsValidator.cs) fails startup if the file is missing.
+- If `AddressValidationData:BlockedAddressFilePath` is set, check the full path in the startup error. Relative paths start at the API's content root (`/app` in the container or the API project folder with `dotnet run`). Confirm the file exists there and the account running the API can read it. If line 1 is wrong, compare it with the exact header in the error message.
+- If `AddressValidationData:BlockedAddressFile` is set and `BlockedAddressFilePath` is empty, confirm the name matches a CSV embedded in the deployed API build. The [address data validator](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Infrastructure/Configuration/Validators/AddressValidationDataSettingsValidator.cs) fails startup if the file is missing.
 
 ### Continue shows a generic error instead of saving
 
@@ -138,7 +144,7 @@ These dependency outcomes are logged at Error level. Use their rate to investiga
 - `NoCandidates`: Smarty found no match. Check the street, unit, city, state, and ZIP.
 - `NotDeliverable`: Smarty returned a candidate, but its logged Delivery Point Validation (DPV) code was missing or wasn’t one of the portal’s accepted codes (`Y`, `S`, `D`).
 - `GeneralDeliveryRejected`: The state disallows General Delivery and Smarty identified the candidate as such. If the entered street lines already identify it as General Delivery, the [verifier rejects it before calling Smarty](https://github.com/codeforamerica/sebt-self-service-portal/blob/0cc97665dda3e10eb4e6c9935b289532f1ce8ff7/apps/portal/src/SEBT.Portal.Infrastructure/Services/SmartyAddressVerificationService.cs#L67-L75), so there’s no lookup event. The same check runs when `Smarty:Enabled` is false.
-- `Verified`: Smarty accepted the address, but the state's blocked list rejected it. A `blocked` result also shows Address Not Found ([address form](https://github.com/codeforamerica/sebt-self-service-portal/blob/0cc97665dda3e10eb4e6c9935b289532f1ce8ff7/apps/portal/src/SEBT.Portal.Web/src/features/address/components/AddressForm/AddressForm.tsx#L257-L262)). Check the state's `BlockedAddresses` and `BlockedAddressFile`.
+- `Verified`: Smarty accepted the address, but the state's blocked list rejected it. A `blocked` result also shows Address Not Found ([address form](https://github.com/codeforamerica/sebt-self-service-portal/blob/0cc97665dda3e10eb4e6c9935b289532f1ce8ff7/apps/portal/src/SEBT.Portal.Web/src/features/address/components/AddressForm/AddressForm.tsx#L257-L262)). Check the state's `BlockedAddresses` list and its CSV. Search the API logs for `Blocked-address CSV loaded` to identify the file in use.
 
 ### No suggestions appear, or an entered typo is saved
 
@@ -148,7 +154,9 @@ These dependency outcomes are logged at Error level. Use their rate to investiga
 
 ### A blocked address gets through, or an abbreviation keeps appearing
 
-- For a missed block, compare the street line the API checks after normalization. The inline list matches normalized street line 1 alone: `St` and `Street` are equivalent, but directions like `NW` are retained. The CSV matches on a looser street comparison plus the five-digit ZIP; it ignores standalone directions and trailing unit information. See the [state address validation service](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Infrastructure/Services/AddressValidationService.cs).
+- For a missed block, search the API logs for `Blocked-address CSV loaded`. It lists the source (`path` or `embedded`), file, entry count, and number of rows dropped. The API logs this when it selects the CSV source, either at startup for a configured path or on the first address update otherwise. If you see `No blocked-address CSV is configured`, only the inline list applies.
+- If the API dropped rows, check that each row has at least six columns, a street or PO box, and at least five digits in the ZIP field. The API uses the first five digits of a ZIP+4. Dropped rows do not count toward the blocked list.
+- If the address is on the list and still gets through, compare it with the street line the API checks after normalization. The inline list matches normalized street line 1 alone: `St` and `Street` are equivalent, but directions like `NW` are retained. The CSV matches on a looser street comparison plus the five-digit ZIP; it ignores standalone directions and trailing unit information. See the [state address validation service](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/apps/portal/src/SEBT.Portal.Infrastructure/Services/AddressValidationService.cs).
 - For an abbreviated suggestion, check `AddressValidationData:MaxStreetAddressLength` and `StreetAbbreviations`. A normalized line over the limit can trigger a shorter suggestion. Choosing the entered address does not bypass state validation: the [update handler](https://github.com/codeforamerica/sebt-self-service-portal/blob/0cc97665dda3e10eb4e6c9935b289532f1ce8ff7/apps/portal/src/SEBT.Portal.UseCases/Household/UpdateAddress/UpdateAddressCommandHandler.cs#L89-L112) checks it separately. If no configured abbreviation fits, the state validator returns `too_long`.
 
 ### Smarty verifies the address, but the update is refused
@@ -162,6 +170,7 @@ A successful lookup does not mean the address was saved. The [update handler](ht
 | `Smarty:Enabled` or `AddressValidationPolicy:AllowGeneralDelivery` via AppConfig | On a new API request after the updated configuration reloads.                                                                         |
 | `AddressValidationData` settings                                                 | After the API restarts with the updated configuration.                                                                                |
 | Contents of an embedded blocked-address CSV                                      | After an API rebuild and redeploy. Restarting the old build is not enough.                                                            |
+| Contents of a blocked-address CSV at `BlockedAddressFilePath`                    | Replace the file and restart the API. If the file is part of the container image, build and deploy a new image.                      |
 | `SMARTY_EMBEDDED_KEY`                                                            | After the web process restarts or is redeployed with the new environment value. No frontend rebuild is needed just to change the key. |
 
 ## Where to go for generated API details
@@ -177,6 +186,7 @@ This guide intentionally avoids duplicating the DocFx-generated class documentat
 
 ## Related documentation
 
+- [Load state-owned files alongside the API](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/adr/0039-load-state-owned-files-with-the-api.md) (ADR), for why the API loads each state's files from its own directory.
 - [Serve browser-facing config at request time](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/adr/0023-runtime-client-config.md) (ADR), for why browser keys are read at request time.
 - [Self-service rules TDD](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/tdd/self-service-rules.md), for who may update an address.
 - [Smarty address autocomplete TDD](https://github.com/codeforamerica/sebt-self-service-portal/blob/main/docs/tdd/smarty-address-autocomplete.md), the original autocomplete design. It predates the runtime config change and still names `NEXT_PUBLIC_SMARTY_EMBEDDED_KEY`.
