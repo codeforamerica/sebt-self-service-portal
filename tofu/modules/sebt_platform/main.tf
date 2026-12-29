@@ -23,7 +23,7 @@ module "logging" {
 # Create a VPC with public and private subnets. Since this is a dev
 # environment, we'll use a single NAT gateway to reduce costs.
 module "vpc" {
-  source = "github.com/codeforamerica/tofu-modules-aws-vpc?ref=1.3.0"
+  source = "github.com/codeforamerica/tofu-modules-aws-vpc?ref=1.3.1"
 
   project            = "${var.project}-${var.state}"
   environment        = var.environment
