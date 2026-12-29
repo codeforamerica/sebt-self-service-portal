@@ -80,7 +80,7 @@ jobs:
           retention-days: 7
 
       - if: github.event_name == 'push'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: docs/docfx/_site
 
@@ -110,7 +110,7 @@ jobs:
           doppler-config: ci
 
       - name: Get docs bot token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         id: docs-token
         with:
           app-id: ${{ steps.doppler.outputs.DOCS_BOT_APP_ID }}
